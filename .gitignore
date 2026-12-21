@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+*.tsbuildinfo
+*.trace.json
+.env
+.env.*
+!.env.example
+.mutation-*/
+.tls-*/
+test-results/
+playwright-report/

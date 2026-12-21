@@ -1,0 +1,1307 @@
+[
+ {
+  "path": "profile.amount",
+  "label": "Amount",
+  "group": "Profile",
+  "min": 0.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "wb.temp",
+  "label": "Temp",
+  "group": "Color",
+  "min": 2000.0,
+  "max": 50000.0,
+  "defaultValue": 6500.0,
+  "step": 50.0
+ },
+ {
+  "path": "wb.tint",
+  "label": "Tint",
+  "group": "Color",
+  "min": -150.0,
+  "max": 150.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "light.exposure",
+  "label": "Exposure",
+  "group": "Light",
+  "min": -5.0,
+  "max": 5.0,
+  "defaultValue": 0.0,
+  "step": 0.01
+ },
+ {
+  "path": "light.contrast",
+  "label": "Contrast",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "light.highlights",
+  "label": "Highlights",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "light.shadows",
+  "label": "Shadows",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "light.whites",
+  "label": "Whites",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "light.blacks",
+  "label": "Blacks",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.max_ev",
+  "label": "HDR Headroom",
+  "group": "Light",
+  "min": 0.0,
+  "max": 5.0,
+  "defaultValue": 3.0,
+  "step": 0.1
+ },
+ {
+  "path": "hdr.sdr_brightness",
+  "label": "SDR Brightness",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.sdr_contrast",
+  "label": "SDR Contrast",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.sdr_highlights",
+  "label": "SDR Highlights",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.sdr_shadows",
+  "label": "SDR Shadows",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.sdr_whites",
+  "label": "SDR Whites",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "hdr.sdr_clarity",
+  "label": "SDR Clarity",
+  "group": "Light",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.highlights",
+  "label": "Highlights",
+  "group": "Curve",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.lights",
+  "label": "Lights",
+  "group": "Curve",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.darks",
+  "label": "Darks",
+  "group": "Curve",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.shadows",
+  "label": "Shadows",
+  "group": "Curve",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.split_shadows",
+  "label": "Shadows split",
+  "group": "Curve",
+  "min": 10.0,
+  "max": 70.0,
+  "defaultValue": 25.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.split_mid",
+  "label": "Midtones split",
+  "group": "Curve",
+  "min": 20.0,
+  "max": 80.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.split_highlights",
+  "label": "Highlights split",
+  "group": "Curve",
+  "min": 30.0,
+  "max": 90.0,
+  "defaultValue": 75.0,
+  "step": 1.0
+ },
+ {
+  "path": "curve.refine_saturation",
+  "label": "Refine Saturation",
+  "group": "Curve",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "color.vibrance",
+  "label": "Vibrance",
+  "group": "Color",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "color.saturation",
+  "label": "Saturation",
+  "group": "Color",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.red.hue",
+  "label": "Red Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.red.sat",
+  "label": "Red Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.red.lum",
+  "label": "Red Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.orange.hue",
+  "label": "Orange Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.orange.sat",
+  "label": "Orange Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.orange.lum",
+  "label": "Orange Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.yellow.hue",
+  "label": "Yellow Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.yellow.sat",
+  "label": "Yellow Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.yellow.lum",
+  "label": "Yellow Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.green.hue",
+  "label": "Green Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.green.sat",
+  "label": "Green Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.green.lum",
+  "label": "Green Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.aqua.hue",
+  "label": "Aqua Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.aqua.sat",
+  "label": "Aqua Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.aqua.lum",
+  "label": "Aqua Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.blue.hue",
+  "label": "Blue Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.blue.sat",
+  "label": "Blue Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.blue.lum",
+  "label": "Blue Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.purple.hue",
+  "label": "Purple Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.purple.sat",
+  "label": "Purple Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.purple.lum",
+  "label": "Purple Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.magenta.hue",
+  "label": "Magenta Hue",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.magenta.sat",
+  "label": "Magenta Saturation",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "mixer.magenta.lum",
+  "label": "Magenta Luminance",
+  "group": "Mixer",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.red",
+  "label": "Red",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.orange",
+  "label": "Orange",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.yellow",
+  "label": "Yellow",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.green",
+  "label": "Green",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.aqua",
+  "label": "Aqua",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.blue",
+  "label": "Blue",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.purple",
+  "label": "Purple",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "bw_mix.magenta",
+  "label": "Magenta",
+  "group": "BwMix",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.shadows.hue",
+  "label": "Shadows Hue",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 360.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.shadows.sat",
+  "label": "Shadows Saturation",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.shadows.lum",
+  "label": "Shadows Luminance",
+  "group": "Grading",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.midtones.hue",
+  "label": "Midtones Hue",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 360.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.midtones.sat",
+  "label": "Midtones Saturation",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.midtones.lum",
+  "label": "Midtones Luminance",
+  "group": "Grading",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.highlights.hue",
+  "label": "Highlights Hue",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 360.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.highlights.sat",
+  "label": "Highlights Saturation",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.highlights.lum",
+  "label": "Highlights Luminance",
+  "group": "Grading",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.global.hue",
+  "label": "Global Hue",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 360.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.global.sat",
+  "label": "Global Saturation",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.global.lum",
+  "label": "Global Luminance",
+  "group": "Grading",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.blending",
+  "label": "Blending",
+  "group": "Grading",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "grading.balance",
+  "label": "Balance",
+  "group": "Grading",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "effects.texture",
+  "label": "Texture",
+  "group": "Effects",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "effects.clarity",
+  "label": "Clarity",
+  "group": "Effects",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "effects.dehaze",
+  "label": "Dehaze",
+  "group": "Effects",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "vignette.amount",
+  "label": "Vignette",
+  "group": "Vignette",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "vignette.midpoint",
+  "label": "Midpoint",
+  "group": "Vignette",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "vignette.roundness",
+  "label": "Roundness",
+  "group": "Vignette",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "vignette.feather",
+  "label": "Feather",
+  "group": "Vignette",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "vignette.highlights",
+  "label": "Highlights",
+  "group": "Vignette",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grain.amount",
+  "label": "Grain",
+  "group": "Grain",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "grain.size",
+  "label": "Size",
+  "group": "Grain",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 25.0,
+  "step": 1.0
+ },
+ {
+  "path": "grain.roughness",
+  "label": "Roughness",
+  "group": "Grain",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.sharpen_amount",
+  "label": "Sharpening",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 150.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.sharpen_radius",
+  "label": "Radius",
+  "group": "Detail",
+  "min": 0.5,
+  "max": 3.0,
+  "defaultValue": 1.0,
+  "step": 0.1
+ },
+ {
+  "path": "detail.sharpen_detail",
+  "label": "Detail",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 25.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.sharpen_masking",
+  "label": "Masking",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_luminance",
+  "label": "Noise Reduction",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_detail",
+  "label": "Detail",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_contrast",
+  "label": "Contrast",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_color",
+  "label": "Color Noise Reduction",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_color_detail",
+  "label": "Detail",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "detail.nr_color_smoothness",
+  "label": "Smoothness",
+  "group": "Detail",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.distortion",
+  "label": "Distortion",
+  "group": "Optics",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.vignetting",
+  "label": "Vignetting",
+  "group": "Optics",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.vignetting_midpoint",
+  "label": "Midpoint",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.profile_distortion",
+  "label": "Profile Distortion",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.profile_vignetting",
+  "label": "Profile Vignetting",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_purple_amount",
+  "label": "Purple Amount",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 20.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_purple_hue_lo",
+  "label": "Purple Hue Low",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 90.0,
+  "defaultValue": 30.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_purple_hue_hi",
+  "label": "Purple Hue High",
+  "group": "Optics",
+  "min": 10.0,
+  "max": 100.0,
+  "defaultValue": 70.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_green_amount",
+  "label": "Green Amount",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 20.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_green_hue_lo",
+  "label": "Green Hue Low",
+  "group": "Optics",
+  "min": 0.0,
+  "max": 90.0,
+  "defaultValue": 40.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.defringe_green_hue_hi",
+  "label": "Green Hue High",
+  "group": "Optics",
+  "min": 10.0,
+  "max": 100.0,
+  "defaultValue": 60.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.ca_red",
+  "label": "Red/Cyan Fringe",
+  "group": "Optics",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "optics.ca_blue",
+  "label": "Blue/Yellow Fringe",
+  "group": "Optics",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "geometry.vertical",
+  "label": "Vertical",
+  "group": "Geometry",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "geometry.horizontal",
+  "label": "Horizontal",
+  "group": "Geometry",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "geometry.rotate",
+  "label": "Rotate",
+  "group": "Geometry",
+  "min": -10.0,
+  "max": 10.0,
+  "defaultValue": 0.0,
+  "step": 0.1
+ },
+ {
+  "path": "geometry.aspect",
+  "label": "Aspect",
+  "group": "Geometry",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "geometry.scale",
+  "label": "Scale",
+  "group": "Geometry",
+  "min": 50.0,
+  "max": 150.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "geometry.offset_x",
+  "label": "Offset X",
+  "group": "Geometry",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 0.1
+ },
+ {
+  "path": "geometry.offset_y",
+  "label": "Offset Y",
+  "group": "Geometry",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 0.1
+ },
+ {
+  "path": "lens_blur.amount",
+  "label": "Blur Amount",
+  "group": "LensBlur",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "lens_blur.boost",
+  "label": "Boost",
+  "group": "LensBlur",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "lens_blur.transition",
+  "label": "Transition",
+  "group": "LensBlur",
+  "min": 0.0,
+  "max": 100.0,
+  "defaultValue": 50.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.shadows_tint",
+  "label": "Shadows Tint",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.red_hue",
+  "label": "Red Hue",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.red_sat",
+  "label": "Red Saturation",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.green_hue",
+  "label": "Green Hue",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.green_sat",
+  "label": "Green Saturation",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.blue_hue",
+  "label": "Blue Hue",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "calibration.blue_sat",
+  "label": "Blue Saturation",
+  "group": "Calibration",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.red.red",
+  "label": "Red from Red",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.red.green",
+  "label": "Red from Green",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.red.blue",
+  "label": "Red from Blue",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.green.red",
+  "label": "Green from Red",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.green.green",
+  "label": "Green from Green",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.green.blue",
+  "label": "Green from Blue",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.blue.red",
+  "label": "Blue from Red",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.blue.green",
+  "label": "Blue from Green",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "channel_mixer.blue.blue",
+  "label": "Blue from Blue",
+  "group": "ChannelMixer",
+  "min": -200.0,
+  "max": 200.0,
+  "defaultValue": 100.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.exposure",
+  "label": "Exposure",
+  "group": "Negative",
+  "min": -5.0,
+  "max": 5.0,
+  "defaultValue": 0.0,
+  "step": 0.01
+ },
+ {
+  "path": "negative.brightness",
+  "label": "Brightness",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.contrast",
+  "label": "Contrast",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.temp",
+  "label": "Temp",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.tint",
+  "label": "Tint",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.saturation",
+  "label": "Saturation",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.highlights",
+  "label": "Highlights",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.shadows",
+  "label": "Shadows",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.whites",
+  "label": "Whites",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.blacks",
+  "label": "Blacks",
+  "group": "Negative",
+  "min": -50.0,
+  "max": 50.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.fade",
+  "label": "Fade",
+  "group": "Negative",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.glow",
+  "label": "Glow",
+  "group": "Negative",
+  "min": -100.0,
+  "max": 100.0,
+  "defaultValue": 0.0,
+  "step": 1.0
+ },
+ {
+  "path": "negative.range",
+  "label": "Dynamic Range",
+  "group": "Negative",
+  "min": 1.0,
+  "max": 10.0,
+  "defaultValue": 3.0,
+  "step": 0.1
+ }
+]

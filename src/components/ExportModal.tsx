@@ -1,0 +1,352 @@
+import { encode, extension, psd, tiff, watermark } from '../engine/encoders';
+import { exportSource } from '../engine/develop';
+import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import { useEditorStore } from '../store/useEditorStore';
+import { getCroppedSize, getRotatedSize } from '../engine/geometry';
+import { getMaxExportLongEdge, renderPhoto } from '../engine/renderer';
+import { getSuggestedExportName } from '../engine/imageLoader';
+import { AdjustmentSlider } from './AdjustmentSlider';
+
+type ExportFormat = typeof psd | typeof tiff | 'image/jpeg' | 'image/png' | 'image/webp';
+
+export function ExportModal() {
+  const open = useEditorStore((s) => s.exportOpen);
+  const setOpen = useEditorStore((s) => s.setExportOpen);
+  const bitmap = useEditorStore((s) => s.bitmap);
+  const meta = useEditorStore((s) => s.meta);
+  const editState = useEditorStore((s) => s.editState);
+  const markExported = useEditorStore((s) => s.markExported);
+  const showToast = useEditorStore((s) => s.showToast);
+
+  const [format, setFormat] = useState<ExportFormat>('image/jpeg');
+  const [mark, setMark] = useState('');
+  const [limit, setLimit] = useState('');
+  const [quality, setQuality] = useState(90);
+  const [sizeMode, setSizeMode] = useState<'original' | 'custom'>('original');
+  const [customLongEdge, setCustomLongEdge] = useState(2048);
+  const [fileName, setFileName] = useState('photo-edited.jpg');
+  const [exportingText, setExportingText] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const maxLongEdge = useMemo(() => getMaxExportLongEdge(), []);
+
+  const naturalOut = useMemo(() => {
+    if (!meta) return { width: 0, height: 0 };
+    const rotated = getRotatedSize(meta.width, meta.height, editState.rotation);
+    return getCroppedSize(rotated.width, rotated.height, editState.crop);
+  }, [meta, editState.rotation, editState.crop]);
+
+  const exceedsLimit = naturalOut.width > maxLongEdge || naturalOut.height > maxLongEdge;
+
+  useEffect(() => {
+    if (!open || !meta) return;
+    setErrorMsg(null);
+    setExportingText(null);
+    const defaultMime: ExportFormat = meta.hasTransparency ? 'image/png' : 'image/jpeg';
+    setFormat(defaultMime);
+    setFileName(getSuggestedExportName(meta.name, defaultMime));
+    const longEdge = Math.max(naturalOut.width, naturalOut.height);
+    if (longEdge > maxLongEdge) {
+      setSizeMode('custom');
+      setCustomLongEdge(maxLongEdge);
+    } else {
+      setSizeMode('original');
+      setCustomLongEdge(Math.min(longEdge, 2048));
+    }
+  }, [open, meta, naturalOut.width, naturalOut.height, maxLongEdge]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !exportingText) setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, exportingText, setOpen]);
+
+  if (!open || !meta || !bitmap) return null;
+
+  const targetDims = (() => {
+    if (sizeMode === 'original' && !exceedsLimit) return naturalOut;
+    const longEdge = Math.max(naturalOut.width, naturalOut.height);
+    const capped = Math.max(64, Math.min(maxLongEdge, customLongEdge || longEdge));
+    if (longEdge <= capped) return naturalOut;
+    const scale = capped / longEdge;
+    return {
+      width: Math.max(1, Math.round(naturalOut.width * scale)),
+      height: Math.max(1, Math.round(naturalOut.height * scale)),
+    };
+  })();
+
+  const handleFormatChange = (nextFormat: ExportFormat) => {
+    setFormat(nextFormat);
+    const ext = extension(nextFormat);
+    const base = fileName.replace(/\.[^/.]+$/, '').trim() || 'photo-edited';
+    setFileName(`${base}.${ext}`);
+  };
+
+  const handleExport = async () => {
+    setErrorMsg(null);
+    setExportingText('Exporting… 20%');
+    await new Promise((r) => window.setTimeout(r, 20));
+    try {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = targetDims.width;
+      outCanvas.height = targetDims.height;
+
+      // Full-resolution render using the exact same pipeline as preview
+      renderPhoto({
+        source: await exportSource(useEditorStore.getState().photoBlob!, meta, editState, bitmap),
+        target: outCanvas,
+        editState,
+        width: targetDims.width,
+        height: targetDims.height,
+        includeCrop: true,
+        includeText: true,
+        fillBackground: format === 'image/jpeg' ? '#FFFFFF' : undefined,
+      });
+
+      setExportingText('Exporting… 70%');
+
+      watermark(outCanvas, mark);
+      let blob = await encode(outCanvas, format, quality);
+      if (Number(limit) > 0 && (format === 'image/jpeg' || format === 'image/webp')) {
+        const max = Number(limit) * 1024;
+        for (let q = quality - 5; blob && blob.size > max && q >= 5; q -= 5)
+          blob = await encode(outCanvas, format, q);
+        if (blob && blob.size > max) {
+          setExportingText(null);
+          setErrorMsg('Reduce the dimensions or increase the file size limit.');
+          return;
+        }
+      }
+      if (!blob) {
+        setExportingText(null);
+        setErrorMsg(
+          "Couldn't encode the image at this size. Try choosing a smaller long edge or another format.",
+        );
+        return;
+      }
+
+      // Check the file type the browser actually produced (e.g. WebP fallback to PNG)
+      let finalName = fileName.trim() || getSuggestedExportName(meta.name, blob.type);
+      const actualMime = blob.type;
+      let fallbackNotice = '';
+      if (format === 'image/webp' && actualMime !== 'image/webp') {
+        const ext = actualMime === 'image/png' ? 'png' : 'jpg';
+        finalName = finalName.replace(/\.webp$/i, `.${ext}`);
+        fallbackNotice = `This browser couldn't encode WebP, so it saved as ${ext.toUpperCase()}.`;
+      } else {
+        const expectedExt = extension(format);
+        if (
+          !finalName.toLowerCase().endsWith(expectedExt) &&
+          !(format === 'image/jpeg' && finalName.toLowerCase().endsWith('.jpeg'))
+        ) {
+          finalName = `${finalName.replace(/\.[^/.]+$/, '')}${expectedExt}`;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = finalName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      setExportingText(null);
+      markExported();
+      setOpen(false);
+      showToast(fallbackNotice || 'Photo saved');
+    } catch {
+      setExportingText(null);
+      setErrorMsg(
+        "Couldn't export this photo. It may exceed your browser's canvas limit — try a smaller custom size.",
+      );
+    }
+  };
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !exportingText) setOpen(false);
+      }}
+    >
+      <div className="modal">
+        <div className="modal-header">
+          <h2 id="export-title" className="modal-title">
+            Export photo
+          </h2>
+          <button
+            type="button"
+            className="tb-btn"
+            aria-label="Close export dialog"
+            disabled={Boolean(exportingText)}
+            onClick={() => setOpen(false)}
+          >
+            <X size={18} strokeWidth={1.75} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div className="form-field">
+            <label className="form-label" htmlFor="exp-name">
+              File name
+            </label>
+            <input
+              id="exp-name"
+              type="text"
+              className="text-field"
+              value={fileName}
+              onChange={(e) => setFileName(e.target.value)}
+            />
+          </div>
+
+          <div className="form-field">
+            <span className="form-label">Format</span>
+            <div className="ratio-grid" role="group" aria-label="Export format">
+              {(
+                [
+                  { id: 'image/jpeg', label: 'JPEG' },
+                  { id: 'image/png', label: 'PNG' },
+                  { id: 'image/webp', label: 'WebP' },
+                  { id: tiff, label: 'TIFF' },
+                  { id: psd, label: 'Flat PSD' },
+                ] as Array<{ id: ExportFormat; label: string }>
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="seg-btn"
+                  aria-pressed={format === f.id}
+                  onClick={() => handleFormatChange(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(format === 'image/jpeg' || format === 'image/webp') && (
+            <AdjustmentSlider
+              id="exp-quality"
+              label="Quality"
+              min={10}
+              max={100}
+              defaultValue={90}
+              unit="%"
+              value={quality}
+              onChange={setQuality}
+              onCommit={() => {}}
+              onReset={() => setQuality(90)}
+            />
+          )}
+
+          {(format === 'image/jpeg' || format === 'image/webp') && (
+            <label className="field">
+              Maximum size in KB
+              <input
+                className="text-field"
+                type="number"
+                min="1"
+                placeholder="No limit"
+                value={limit}
+                onChange={(e) => setLimit(e.target.value)}
+              />
+            </label>
+          )}
+          <label className="field">
+            Watermark
+            <input
+              className="text-field"
+              placeholder="Optional text at bottom right"
+              value={mark}
+              onChange={(e) => setMark(e.target.value)}
+            />
+          </label>
+          {format === 'image/jpeg' && meta.hasTransparency && (
+            <div className="warning-banner">
+              JPEG doesn't support transparency. Transparent areas will be filled with white.
+            </div>
+          )}
+
+          <div className="form-field">
+            <span className="form-label">Size</span>
+            <div className="action-row" role="group" aria-label="Export size">
+              <button
+                type="button"
+                className="seg-btn"
+                disabled={exceedsLimit}
+                aria-pressed={sizeMode === 'original' && !exceedsLimit}
+                onClick={() => setSizeMode('original')}
+              >
+                Original
+              </button>
+              <button
+                type="button"
+                className="seg-btn"
+                aria-pressed={sizeMode === 'custom' || exceedsLimit}
+                onClick={() => setSizeMode('custom')}
+              >
+                Custom long edge
+              </button>
+            </div>
+            {(sizeMode === 'custom' || exceedsLimit) && (
+              <input
+                type="number"
+                className="text-field"
+                min={64}
+                max={maxLongEdge}
+                value={customLongEdge}
+                aria-label="Custom long edge in pixels"
+                onChange={(e) => setCustomLongEdge(Number(e.target.value))}
+              />
+            )}
+          </div>
+
+          {exceedsLimit && (
+            <div className="warning-banner">
+              This photo exceeds your browser's canvas limit ({maxLongEdge} px). Exporting at a smaller
+              long edge prevents a blank file.
+            </div>
+          )}
+
+          <div className="inspector-hint">
+            Output dimensions:{' '}
+            <strong>
+              {targetDims.width} × {targetDims.height} px
+            </strong>
+            . Camera and location metadata are stripped on export.
+          </div>
+
+          {errorMsg && <div className="error-banner">{errorMsg}</div>}
+        </div>
+
+        <div className="modal-footer">
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={Boolean(exportingText)}
+            onClick={() => setOpen(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={Boolean(exportingText)}
+            onClick={() => void handleExport()}
+          >
+            {exportingText ?? 'Export'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
