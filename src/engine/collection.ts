@@ -74,43 +74,105 @@ export async function blend(photos: Photo[]) {
   ctx.putImageData(image, 0, 0);
   return new File([await png(first)], 'Exposure blend.png', { type: 'image/png' });
 }
-export async function contactSheet(photos: Photo[], paper = 'a4', columns = 3) {
-  const rows = columns === 1 ? 1 : columns + 1;
+import {
+  buildPrintPages,
+  fitRect,
+  getPaperSizePt,
+  type PaperKey,
+  type PrintOptions,
+} from './printLayout';
+export type { PrintOptions, PaperKey };
+
+export async function contactSheet(
+  photos: Photo[],
+  paperOrOptions: PaperKey | PrintOptions | string = 'a4',
+  columns = 3,
+) {
+  const opts: PrintOptions =
+    typeof paperOrOptions === 'string'
+      ? { paper: paperOrOptions as PaperKey, columns, style: 'contact', showCaptions: true }
+      : { showCaptions: true, ...paperOrOptions };
+  const paperKey = opts.paper ?? 'a4';
+  const orientation = opts.orientation ?? 'portrait';
+  const sizePt = getPaperSizePt(paperKey, orientation);
+  const scale = 3; // crisp ~216 DPI print raster
   const canvas = document.createElement('canvas');
-  canvas.width = 1800;
-  canvas.height = paper === 'letter' ? 2329 : 2546;
-  const cw = canvas.width / columns,
-    ch = canvas.height / rows;
+  canvas.width = Math.round(sizePt.w * scale);
+  canvas.height = Math.round(sizePt.h * scale);
   const ctx = canvas.getContext('2d')!;
-  ctx.font = '24px Inter';
-  ctx.textAlign = 'center';
+  const pages = buildPrintPages(photos.length, opts);
+  if (!pages.length) return;
   const { jsPDF } = await import('jspdf');
-  const pdf = new jsPDF({ unit: 'pt', format: paper });
-  for (const [i, p] of photos.entries()) {
-    const offset = i % (columns * rows);
-    if (offset === 0) {
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const pdf = new jsPDF({
+    unit: 'pt',
+    orientation,
+    format: [sizePt.w, sizePt.h],
+  });
+  const cache = new Map<number, HTMLCanvasElement>();
+  const getPhotoCanvas = async (idx: number, maxDim: number) => {
+    const prev = cache.get(idx);
+    if (prev && Math.max(prev.width, prev.height) >= maxDim * 0.9) return prev;
+    const rendered = await renderEntry(photos[idx], Math.min(2400, Math.max(320, Math.round(maxDim))));
+    cache.set(idx, rendered);
+    return rendered;
+  };
+  for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (opts.headerTitle?.trim()) {
+      ctx.fillStyle = '#111827';
+      ctx.font = `600 ${Math.round(13 * scale)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.headerTitle.trim(), canvas.width / 2, Math.round(28 * scale), canvas.width - 40 * scale);
     }
-    const photo = await renderEntry(p, Math.floor(Math.min(cw, ch) - 80));
-    const x = ((offset % columns) + 0.5) * cw,
-      y = (Math.floor(offset / columns) + 0.5) * ch - 20;
-    ctx.drawImage(photo, x - photo.width / 2, y - photo.height / 2);
-    ctx.fillStyle = 'black';
-    ctx.fillText(p.file.name, x, y + ch / 2 - 3, cw - 32);
-    if (offset === columns * rows - 1 || i === photos.length - 1) {
-      if (i >= columns * rows) pdf.addPage();
-      pdf.addImage(
-        canvas.toDataURL('image/jpeg', 0.94),
-        'JPEG',
-        0,
-        0,
-        pdf.internal.pageSize.width,
-        pdf.internal.pageSize.height,
+    for (const cell of pages[pIdx]) {
+      const boxX = cell.x * scale;
+      const boxY = cell.y * scale;
+      const boxW = cell.w * scale;
+      const boxH = cell.h * scale;
+      const captionH = opts.showCaptions && opts.style !== 'picturePackage' ? 16 * scale : 0;
+      const imgH = Math.max(12, boxH - captionH);
+      const rendered = await getPhotoCanvas(cell.photoIndex, Math.max(boxW, imgH));
+      const r = fitRect(rendered.width, rendered.height, boxW, imgH, opts.fillMode ?? 'fit');
+      ctx.drawImage(
+        rendered,
+        r.sx,
+        r.sy,
+        r.sw,
+        r.sh,
+        boxX + r.dx,
+        boxY + r.dy,
+        r.dw,
+        r.dh,
       );
+      if (captionH > 0) {
+        ctx.fillStyle = '#111827';
+        ctx.font = `${Math.round(9 * scale)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          photos[cell.photoIndex].file.name,
+          boxX + boxW / 2,
+          boxY + boxH - 4 * scale,
+          boxW - 8 * scale,
+        );
+      }
     }
+    if (opts.pageNumbers) {
+      ctx.fillStyle = '#4b5563';
+      ctx.font = `${Math.round(9 * scale)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${pIdx + 1} / ${pages.length}`, canvas.width / 2, canvas.height - 12 * scale);
+    }
+    if (pIdx > 0) pdf.addPage([sizePt.w, sizePt.h], orientation);
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, sizePt.w, sizePt.h);
   }
-  pdf.save('contact-sheet.pdf');
+  const outName =
+    opts.style === 'picturePackage'
+      ? 'picture-package.pdf'
+      : opts.style === 'single'
+        ? 'print-layout.pdf'
+        : 'contact-sheet.pdf';
+  pdf.save(outName);
 }
 
 export function clampSeamGain(gain: number): number {
@@ -277,7 +339,179 @@ function matchSeamExposure(
   nCtx.putImageData(img, 0, 0);
 }
 
-export async function panorama(photos: Photo[]) {
+export type PanoramaProjection = 'planar' | 'cylindrical' | 'spherical' | 'perspective';
+export type PanoramaOptions = {
+  projection?: PanoramaProjection;
+  hfovDeg?: number;
+  boundaryWarp?: number; // 0..100
+  autoCrop?: boolean;
+};
+
+function sampleBilinear(
+  src: Uint8ClampedArray,
+  w: number,
+  h: number,
+  sx: number,
+  sy: number,
+  dst: Uint8ClampedArray,
+  di: number,
+) {
+  if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < 0 || sy < 0 || sx > w - 1 || sy > h - 1) {
+    dst[di] = 0;
+    dst[di + 1] = 0;
+    dst[di + 2] = 0;
+    dst[di + 3] = 0;
+    return;
+  }
+  const x0 = Math.floor(sx);
+  const y0 = Math.floor(sy);
+  const x1 = Math.min(w - 1, x0 + 1);
+  const y1 = Math.min(h - 1, y0 + 1);
+  const fx = sx - x0;
+  const fy = sy - y0;
+  const i00 = (y0 * w + x0) * 4;
+  const i10 = (y0 * w + x1) * 4;
+  const i01 = (y1 * w + x0) * 4;
+  const i11 = (y1 * w + x1) * 4;
+  const w00 = (1 - fx) * (1 - fy);
+  const w10 = fx * (1 - fy);
+  const w01 = (1 - fx) * fy;
+  const w11 = fx * fy;
+  for (let c = 0; c < 4; c++) {
+    dst[di + c] = Math.round(src[i00 + c] * w00 + src[i10 + c] * w10 + src[i01 + c] * w01 + src[i11 + c] * w11);
+  }
+}
+
+/**
+ * Pure pixel warp supporting planar, cylindrical, spherical, and perspective projections,
+ * optional boundary warp (0..100) to pull curved borders out to rectangle edges, and optional
+ * inscribed auto-crop removing transparent corners.
+ */
+export function warpPanoramaPixels(
+  src: Uint8ClampedArray,
+  w: number,
+  h: number,
+  options: PanoramaOptions = {},
+): { data: Uint8ClampedArray; width: number; height: number } {
+  const projection = options.projection ?? 'planar';
+  const hfovDeg = Math.max(20, Math.min(160, Number.isFinite(options.hfovDeg) ? options.hfovDeg! : 75));
+  const boundaryWarp = Math.max(0, Math.min(100, Number.isFinite(options.boundaryWarp) ? options.boundaryWarp! : 0)) / 100;
+  const autoCrop = Boolean(options.autoCrop);
+  if (w < 4 || h < 4 || (projection === 'planar' && boundaryWarp === 0 && !autoCrop)) {
+    return { data: new Uint8ClampedArray(src), width: w, height: h };
+  }
+
+  const out = new Uint8ClampedArray(w * h * 4);
+  const cx = (w - 1) / 2;
+  const cy = (h - 1) / 2;
+  const halfFov = ((hfovDeg * Math.PI) / 180) * 0.5;
+  const focal = cx / Math.max(0.15, Math.tan(halfFov));
+
+  // First pass: map output pixel (x,y) -> unwarped source pixel (sx,sy)
+  for (let y = 0; y < h; y++) {
+    const ny = (y - cy) / Math.max(1, cy); // -1..1
+    for (let x = 0; x < w; x++) {
+      const nx = (x - cx) / Math.max(1, cx); // -1..1
+      let sx = x;
+      let sy = y;
+
+      if (projection === 'cylindrical') {
+        const theta = nx * halfFov;
+        const c = Math.cos(theta);
+        const rawX = cx + Math.tan(theta) * focal;
+        const rawY = cy + (y - cy) / Math.max(0.25, c);
+        sx = rawX;
+        sy = rawY;
+      } else if (projection === 'spherical') {
+        const theta = nx * halfFov;
+        const vHalf = Math.min(1.25, halfFov * (h / Math.max(1, w)));
+        const phi = ny * vHalf;
+        const denom = Math.max(0.25, Math.cos(theta) * Math.cos(phi));
+        sx = cx + Math.tan(theta) * focal;
+        sy = cy + (Math.sin(phi) / denom) * focal;
+      } else if (projection === 'perspective') {
+        // Gentle rectilinear bow-tie expansion so wide stitches straighten verticals
+        const r2 = nx * nx + ny * ny;
+        const k = 0.14 * Math.tan(halfFov);
+        const denom = 1 + k * r2;
+        sx = cx + (x - cx) / denom;
+        sy = cy + (y - cy) / denom;
+      }
+
+      if (boundaryWarp > 0) {
+        // Pull warped coordinates inward toward the source bounds smoothly near borders
+        const clampedX = Math.max(0, Math.min(w - 1, sx));
+        const clampedY = Math.max(0, Math.min(h - 1, sy));
+        const pullY = projection === 'cylindrical' || projection === 'spherical'
+          ? Math.max(0, 1 - Math.abs(nx) * 0.28)
+          : 1;
+        const edgeScaleX = 1 / Math.max(0.5, 1 + boundaryWarp * (Math.abs(sx - cx) / Math.max(1, cx) - 1) * 0.75);
+        const warpedY = cy + (y - cy) * (1 - boundaryWarp * (1 - pullY));
+        sx = sx * (1 - boundaryWarp * 0.65) + (cx + (clampedX - cx) * edgeScaleX) * (boundaryWarp * 0.65);
+        sy = sy * (1 - boundaryWarp * 0.75) + warpedY * (boundaryWarp * 0.75);
+        if (sx < 0 || sx > w - 1 || sy < 0 || sy > h - 1) {
+          sx = clampedX;
+          sy = clampedY;
+        }
+      }
+
+      sampleBilinear(src, w, h, sx, sy, out, (y * w + x) * 4);
+    }
+  }
+
+  if (!autoCrop) return { data: out, width: w, height: h };
+
+  // Find tightest inscribed box where all 4 borders are opaque (alpha > 200)
+  let top = 0;
+  let bottom = h - 1;
+  let left = 0;
+  let right = w - 1;
+  const rowOpaque = (y: number, x0: number, x1: number) => {
+    for (let x = x0; x <= x1; x++) if (out[(y * w + x) * 4 + 3] < 200) return false;
+    return true;
+  };
+  const colOpaque = (x: number, y0: number, y1: number) => {
+    for (let y = y0; y <= y1; y++) if (out[(y * w + x) * 4 + 3] < 200) return false;
+    return true;
+  };
+  for (let iter = 0; iter < Math.max(w, h) && top < bottom && left < right; iter++) {
+    let changed = false;
+    if (!rowOpaque(top, left, right)) { top++; changed = true; }
+    if (top < bottom && !rowOpaque(bottom, left, right)) { bottom--; changed = true; }
+    if (left < right && !colOpaque(left, top, bottom)) { left++; changed = true; }
+    if (left < right && !colOpaque(right, top, bottom)) { right--; changed = true; }
+    if (!changed) break;
+  }
+  const cw = right - left + 1;
+  const ch = bottom - top + 1;
+  if (cw < 4 || ch < 4 || (cw === w && ch === h)) return { data: out, width: w, height: h };
+  const cropped = new Uint8ClampedArray(cw * ch * 4);
+  for (let y = 0; y < ch; y++) {
+    const srcOff = ((y + top) * w + left) * 4;
+    cropped.set(out.subarray(srcOff, srcOff + cw * 4), y * cw * 4);
+  }
+  return { data: cropped, width: cw, height: ch };
+}
+
+function warpPanoramaCanvas(source: HTMLCanvasElement, options: PanoramaOptions): HTMLCanvasElement {
+  if (
+    (!options.projection || options.projection === 'planar') &&
+    !options.boundaryWarp &&
+    !options.autoCrop
+  ) {
+    return source;
+  }
+  const ctx = source.getContext('2d')!;
+  const img = ctx.getImageData(0, 0, source.width, source.height);
+  const warped = warpPanoramaPixels(img.data, source.width, source.height, options);
+  const out = document.createElement('canvas');
+  out.width = warped.width;
+  out.height = warped.height;
+  out.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(warped.data), warped.width, warped.height), 0, 0);
+  return out;
+}
+
+export async function panorama(photos: Photo[], options: PanoramaOptions = {}) {
   const frames: HTMLCanvasElement[] = [],
     positions = [{ x: 0, y: 0 }];
   let isVertical = false;
@@ -338,7 +572,8 @@ export async function panorama(photos: Photo[]) {
     }
     ctx.drawImage(c, x, y);
   });
-  return new File([await png(out)], 'Panorama.png', { type: 'image/png' });
+  const finalCanvas = warpPanoramaCanvas(out, options);
+  return new File([await png(finalCanvas)], 'Panorama.png', { type: 'image/png' });
 }
 
 import { accumulate, estimateOffset, radiance, shiftImageData } from './brackets';

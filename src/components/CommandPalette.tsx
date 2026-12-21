@@ -1,10 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
+import { createDefaultEditState } from '../types/editor';
 import { useUiExtras } from '../store/useUiExtras';
 import { ALL_TIER1_PRESETS, loadCatalogue } from '../data/presets';
 import { presets as lcPresets } from '../data/looks.json';
+import controlSpecs from '../data/controls.json';
 import { flatten } from '../engine/presetFiles';
+import { runJsonlBatch, type CommandContext } from '../engine/commandRegistry';
 import { change } from './DevelopPanel';
 import { TOOLS } from './LeftPanel';
 import { useDialogA11y } from './useDialogA11y';
@@ -42,15 +45,72 @@ export function CommandPalette({
   const showToast = useEditorStore((s) => s.showToast);
 
   const [query, setQuery] = useState('');
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [jsonlInput, setJsonlInput] = useState(
+    '{"cmd":"command.list"}\n{"cmd":"photo.get"}',
+  );
+  const [jsonlOut, setJsonlOut] = useState('');
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(open, dialogRef, () => {
     setQuery('');
+    setConsoleOpen(false);
     setOpen(false);
   });
+
+  const runConsole = async () => {
+    await loadCatalogue();
+    const ctx: CommandContext = {
+      getPhotoMeta: () => {
+        const m = useEditorStore.getState().meta;
+        return m ? { name: m.name, width: m.width, height: m.height, mimeType: m.mimeType } : null;
+      },
+      getEditState: () => useEditorStore.getState().editState,
+      listControls: () => controlSpecs.map((c) => ({ path: c.path, label: c.label, group: c.group })),
+      listPresets: () => lcPresets.map((p) => ({ id: p.id, name: p.name, group: p.group })),
+      applyEdit: (patch, label) => {
+        const s = useEditorStore.getState();
+        const next = structuredClone(s.editState);
+        if (patch.adjust) Object.assign(next.adjust, patch.adjust);
+        if (patch.develop) Object.assign(next.develop, patch.develop);
+        if (patch.rotation !== undefined) next.rotation = patch.rotation;
+        if (patch.straighten !== undefined) next.straighten = patch.straighten;
+        s.commitState(next, label);
+      },
+      setFilter: (id, intensity = 100) => {
+        const s = useEditorStore.getState();
+        if (!id) {
+          s.setFilter(null);
+          return;
+        }
+        const match = ALL_TIER1_PRESETS.find((p) => p.id === id);
+        if (match) {
+          s.setFilter(match.id, match.name);
+          if (intensity !== 100) {
+            s.previewFilterIntensity(intensity);
+            s.commitFilterIntensity();
+          }
+        }
+      },
+      setTool: (tool) => useEditorStore.getState().setActiveTool(tool),
+      setView: (view) => {
+        if (view.zoom !== undefined) useEditorStore.getState().setZoom(view.zoom);
+        if (view.sideBySide !== undefined) useUiExtras.getState().setSideBySide(view.sideBySide);
+        if (view.split !== undefined) {
+          onToggleSplit();
+        }
+      },
+      undo: () => useEditorStore.getState().undo(),
+      redo: () => useEditorStore.getState().redo(),
+      reset: () => useEditorStore.getState().commitState(createDefaultEditState(), 'Reset edits'),
+    };
+    const results = runJsonlBatch(jsonlInput, ctx);
+    setJsonlOut(results.map((r) => JSON.stringify(r)).join('\n'));
+  };
 
   const items = useMemo<CommandItem[]>(() => {
     if (!open) return [];
     const base: CommandItem[] = [
+      { id: 'jsonl', group: 'Automation', label: 'Open JSONL command console', hint: 'JSONL', run: () => setConsoleOpen(true) },
       { id: 'open', group: 'File', label: 'Open photo', hint: '⌘/Ctrl+O', run: onOpenPhoto },
       { id: 'lib', group: 'File', label: 'Open library', run: onLibrary },
       ...(meta
@@ -162,59 +222,108 @@ export function CommandPalette({
       }}
     >
       <div className="modal command-modal" ref={dialogRef}>
-        <div className="command-head">
-          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
-          <input
-            type="search"
-            className="command-input"
-            placeholder="Jump to tool, preset, filter, or action…"
-            aria-label="Search commands"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && filtered[0]) {
-                e.preventDefault();
-                void loadCatalogue().finally(() => {
-                  filtered[0].run();
+        {consoleOpen ? (
+          <div className="jsonl-console">
+            <div className="modal-header">
+              <h2 className="modal-title">JSONL command console</h2>
+              <button
+                type="button"
+                className="tb-btn"
+                aria-label="Close command console"
+                onClick={() => setConsoleOpen(false)}
+              >
+                <X size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <label className="form-field">
+                <span className="form-label">Commands (one JSON object per line)</span>
+                <textarea
+                  className="jsonl-textarea"
+                  rows={5}
+                  aria-label="JSONL commands"
+                  value={jsonlInput}
+                  onChange={(e) => setJsonlInput(e.target.value)}
+                />
+              </label>
+              <div className="action-row">
+                <button type="button" className="btn-primary" onClick={() => void runConsole()}>
+                  Run batch
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => setConsoleOpen(false)}>
+                  Back to palette
+                </button>
+              </div>
+              {jsonlOut && (
+                <pre className="jsonl-output" role="status" aria-label="JSONL output">
+                  {jsonlOut}
+                </pre>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="command-head">
+              <Search size={16} strokeWidth={1.75} aria-hidden="true" />
+              <input
+                type="search"
+                className="command-input"
+                placeholder="Jump to tool, preset, filter, or action…"
+                aria-label="Search commands"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filtered[0]) {
+                    e.preventDefault();
+                    void loadCatalogue().finally(() => {
+                      const target = filtered[0];
+                      target.run();
+                      if (target.id !== 'jsonl') {
+                        setQuery('');
+                        setOpen(false);
+                      }
+                    });
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="tb-btn"
+                aria-label="Close command palette"
+                onClick={() => {
                   setQuery('');
+                  setConsoleOpen(false);
                   setOpen(false);
-                });
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="tb-btn"
-            aria-label="Close command palette"
-            onClick={() => {
-              setQuery('');
-              setOpen(false);
-            }}
-          >
-            <X size={16} strokeWidth={1.75} />
-          </button>
-        </div>
-        <div className="command-list" role="listbox" aria-label="Matching commands">
-          {filtered.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="command-row"
-              onClick={() => {
-                item.run();
-                setQuery('');
-                setOpen(false);
-              }}
-            >
-              <span>
-                <strong>{item.label}</strong>
-                <small>{item.group}</small>
-              </span>
-              {item.hint && <span className="kbd">{item.hint}</span>}
-            </button>
-          ))}
-          {!filtered.length && <p className="inspector-hint">No matching commands.</p>}
-        </div>
+                }}
+              >
+                <X size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+            <div className="command-list" role="listbox" aria-label="Matching commands">
+              {filtered.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="command-row"
+                  onClick={() => {
+                    item.run();
+                    if (item.id !== 'jsonl') {
+                      setQuery('');
+                      setOpen(false);
+                    }
+                  }}
+                >
+                  <span>
+                    <strong>{item.label}</strong>
+                    <small>{item.group}</small>
+                  </span>
+                  {item.hint && <span className="kbd">{item.hint}</span>}
+                </button>
+              ))}
+              {!filtered.length && <p className="inspector-hint">No matching commands.</p>}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

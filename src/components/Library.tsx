@@ -2,7 +2,32 @@ import { labels, metadata, type Info, searchPhotos, sortPhotos } from '../engine
 import { Places } from './Places';
 import { distance, type Position } from '../engine/location';
 import { faces, matches } from '../engine/people';
-import { hdr, batch, blend, contactSheet, renderEntry, panorama } from '../engine/collection';
+import {
+  hdr,
+  batch,
+  blend,
+  contactSheet,
+  renderEntry,
+  panorama,
+  type PanoramaProjection,
+} from '../engine/collection';
+import {
+  PAPER_LABELS,
+  type PaperKey,
+  type PrintFillMode,
+  type PrintOrientation,
+  type PrintStyle,
+} from '../engine/printLayout';
+import {
+  codecLabel,
+  exportSlideshowVideo,
+  pickSlideshowMime,
+} from '../engine/slideshowExport';
+import {
+  isFileSystemAccessSupported,
+  startWatchedFolder,
+  type FolderWatcher,
+} from '../engine/watchedFolder';
 import {
   saveDevelopPreset,
   saveFile,
@@ -369,8 +394,19 @@ export function Library({ close }: { close: () => void }) {
     ),
     [paper, sheet] = useState('a4'),
     [layout, grid] = useState(3),
+    [printStyle, setPrintStyle] = useState<PrintStyle>('contact'),
+    [printOrient, setPrintOrient] = useState<PrintOrientation>('portrait'),
+    [printFill, setPrintFill] = useState<PrintFillMode>('fit'),
+    [printTitle, setPrintTitle] = useState(''),
+    [printPages, setPrintPages] = useState(true),
+    [panoProj, setPanoProj] = useState<PanoramaProjection>('planar'),
+    [panoWarp, setPanoWarp] = useState(false),
+    [watchingName, setWatchingName] = useState(''),
+    [videoBusy, setVideoBusy] = useState(false),
     [speed, pace] = useState(3200),
     [shuffle, mix] = useState(false);
+  const watcherRef = useRef<FolderWatcher | null>(null);
+  const videoAbortRef = useRef<AbortController | null>(null);
   const [items, set] = useState<Entry[]>([]);
   const [query, search] = useState('');
   const [rank, rate] = useState(0);
@@ -391,7 +427,12 @@ export function Library({ close }: { close: () => void }) {
     const node = dialog.current!;
     node.showModal();
     storage().then(set).catch(failure);
-    return () => node.close();
+    return () => {
+      watcherRef.current?.stop();
+      watcherRef.current = null;
+      videoAbortRef.current?.abort();
+      node.close();
+    };
   }, []);
   const matchesQuery = searchPhotos(query);
   const defaultStateJson = JSON.stringify(createDefaultEditState());
@@ -534,7 +575,17 @@ export function Library({ close }: { close: () => void }) {
     notify('Working…');
     try {
       if (action === 'zip') await batch(photos, notify);
-      if (action === 'pdf') await contactSheet(photos, paper, layout);
+      if (action === 'pdf')
+        await contactSheet(photos, {
+          paper: paper as PaperKey,
+          orientation: printOrient,
+          style: printStyle,
+          columns: layout,
+          fillMode: printFill,
+          headerTitle: printTitle,
+          pageNumbers: printPages,
+          showCaptions: true,
+        });
       if (action === 'hdr') await hdr(photos, ev, { align: hdrAlign, deghost: hdrDeghost });
       if (action === 'backup') {
         await exportLibraryBackup(items, notify);
@@ -566,7 +617,14 @@ export function Library({ close }: { close: () => void }) {
         );
         return;
       }
-      if (action === 'panorama') await add([await panorama(photos)]);
+      if (action === 'panorama')
+        await add([
+          await panorama(photos, {
+            projection: panoProj,
+            boundaryWarp: panoWarp ? 65 : 0,
+            autoCrop: panoWarp,
+          }),
+        ]);
       if (action === 'blend') await add([await blend(photos)]);
       if (action === 'compare') {
         const urls = [];
@@ -784,6 +842,38 @@ export function Library({ close }: { close: () => void }) {
         <button className="btn-ghost" disabled={busy} onClick={() => void run('migrate')}>
           Import legacy LightCraft
         </button>
+        <button
+          className="btn-ghost"
+          disabled={busy && !watchingName}
+          title={
+            isFileSystemAccessSupported()
+              ? 'Read-only polling of a local folder for newly added photos'
+              : 'Requires a Chromium browser with File System Access support'
+          }
+          onClick={async () => {
+            if (watcherRef.current) {
+              watcherRef.current.stop();
+              watcherRef.current = null;
+              setWatchingName('');
+              notify('Stopped watching folder.');
+              return;
+            }
+            try {
+              const handle = await startWatchedFolder(async (incoming) => {
+                await add(incoming);
+                notify(`Imported ${incoming.length} new photo${incoming.length === 1 ? '' : 's'} from watched folder.`);
+              });
+              watcherRef.current = handle;
+              setWatchingName(handle.folderName);
+              notify(`Watching “${handle.folderName}” (read-only).`);
+            } catch (err) {
+              if (err instanceof DOMException && err.name === 'AbortError') return;
+              notify(err instanceof Error ? err.message : 'Could not watch folder.');
+            }
+          }}
+        >
+          {watchingName ? 'Stop watching' : 'Watch folder'}
+        </button>
         <input
           type="file"
           accept=".gpx,application/gpx+xml"
@@ -983,14 +1073,35 @@ export function Library({ close }: { close: () => void }) {
                 >
                   Panorama
                 </button>
+                <select
+                  aria-label="Panorama projection"
+                  value={panoProj}
+                  onChange={(e) => setPanoProj(e.target.value as PanoramaProjection)}
+                >
+                  <option value="planar">Planar</option>
+                  <option value="cylindrical">Cylindrical</option>
+                  <option value="spherical">Spherical</option>
+                  <option value="perspective">Perspective</option>
+                </select>
+                <label className="batch-check" title="Pull curved borders outward and auto-crop blank corners">
+                  <input
+                    type="checkbox"
+                    checked={panoWarp}
+                    onChange={(e) => setPanoWarp(e.target.checked)}
+                  />
+                  Boundary warp
+                </label>
               </>
             )}
             <button className="btn-secondary" disabled={busy} onClick={() => void run('zip')}>
               Export ZIP
             </button>
             <select aria-label="Paper" value={paper} onChange={(e) => sheet(e.target.value)}>
-              <option value="a4">A4</option>
-              <option value="letter">Letter</option>
+              {PAPER_LABELS.map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.label}
+                </option>
+              ))}
             </select>
             <select aria-label="Layout" value={layout} onChange={(e) => grid(+e.target.value)}>
               {[1, 2, 3, 4].map((n) => (
@@ -999,6 +1110,45 @@ export function Library({ close }: { close: () => void }) {
                 </option>
               ))}
             </select>
+            <select
+              aria-label="Print style"
+              value={printStyle}
+              onChange={(e) => setPrintStyle(e.target.value as PrintStyle)}
+            >
+              <option value="contact">Contact sheet</option>
+              <option value="picturePackage">Picture package</option>
+              <option value="single">Framed single</option>
+            </select>
+            <select
+              aria-label="Orientation"
+              value={printOrient}
+              onChange={(e) => setPrintOrient(e.target.value as PrintOrientation)}
+            >
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+            <select
+              aria-label="Image fit"
+              value={printFill}
+              onChange={(e) => setPrintFill(e.target.value as PrintFillMode)}
+            >
+              <option value="fit">Fit</option>
+              <option value="fill">Fill</option>
+            </select>
+            <input
+              aria-label="Print header"
+              placeholder="Header title (optional)"
+              value={printTitle}
+              onChange={(e) => setPrintTitle(e.target.value)}
+            />
+            <label className="batch-check">
+              <input
+                type="checkbox"
+                checked={printPages}
+                onChange={(e) => setPrintPages(e.target.checked)}
+              />
+              Page #
+            </label>
             <button className="btn-secondary" disabled={busy} onClick={() => void run('pdf')}>
               Contact sheet
             </button>
@@ -1271,6 +1421,55 @@ export function Library({ close }: { close: () => void }) {
                     <input type="checkbox" checked={shuffle} onChange={(e) => mix(e.target.checked)} />{' '}
                     Shuffle
                   </label>
+                  <button
+                    className="btn-secondary"
+                    disabled={busy && !videoBusy}
+                    onClick={async () => {
+                      if (videoBusy) {
+                        videoAbortRef.current?.abort();
+                        return;
+                      }
+                      const list = filtered.length ? filtered : items.filter((e) => !e.deleted);
+                      if (!list.length) return;
+                      const ctrl = new AbortController();
+                      videoAbortRef.current = ctrl;
+                      setVideoBusy(true);
+                      wait(true);
+                      try {
+                        const detected = pickSlideshowMime();
+                        notify(
+                          detected
+                            ? `Exporting ${codecLabel(detected)} slideshow video…`
+                            : 'Checking video support…',
+                        );
+                        const { blob, codec } = await exportSlideshowVideo(
+                          (idx) => renderEntry(list[idx], 1280),
+                          list.length,
+                          {
+                            slideMs: Math.min(3500, speed),
+                            fadeMs: 400,
+                            onProgress: notify,
+                            signal: ctrl.signal,
+                          },
+                        );
+                        saveFile(blob, `slideshow-${codec.toLowerCase()}.webm`);
+                        notify(`Saved ${codec} slideshow video (${(blob.size / 1024).toFixed(0)} KB).`);
+                      } catch (err) {
+                        notify(err instanceof Error ? err.message : 'Could not export slideshow video.');
+                      } finally {
+                        videoAbortRef.current = null;
+                        setVideoBusy(false);
+                        wait(false);
+                      }
+                    }}
+                  >
+                    {videoBusy ? 'Cancel video' : 'Export video (WebM)'}
+                  </button>
+                  <small>
+                    {pickSlideshowMime()
+                      ? `Browser codec: ${codecLabel(pickSlideshowMime()!)} WebM`
+                      : 'WebM video export unavailable in this browser.'}
+                  </small>
                 </details>
                 <button className="btn-secondary" onClick={() => play(!slide)}>
                   Slideshow

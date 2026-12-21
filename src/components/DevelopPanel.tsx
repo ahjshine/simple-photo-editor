@@ -192,6 +192,19 @@ function Curve() {
           select(-1);
           store.getState().commitAdjust('Point curve');
         }}
+        onDoubleClick={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - box.left) / box.width;
+          const y = 1 - (e.clientY - box.top) / box.height;
+          const i = points.findIndex(
+            (p, idx) => idx > 0 && idx < points.length - 1 && Math.hypot(p.x - x, p.y - y) < 0.075,
+          );
+          if (i > 0 && i < points.length - 1) {
+            const next = points.filter((_, j) => j !== i);
+            select(-1);
+            change({ [key]: next }, 'Remove curve point');
+          }
+        }}
       >
         <polyline
           points={points.map((p) => p.x * 200 + ',' + (1 - p.y) * 200).join(' ')}
@@ -206,12 +219,6 @@ function Curve() {
             cy={200 * (1 - p.y)}
             r={5}
             fill="var(--accent)"
-            onDoubleClick={(ev) => {
-              ev.stopPropagation();
-              if (i === 0 || i === points.length - 1) return;
-              const next = points.filter((_, j) => j !== i);
-              change({ [key]: next }, 'Remove curve point');
-            }}
           >
             <title>{i === 0 || i === points.length - 1 ? 'Endpoint' : 'Double-click to remove point'}</title>
           </circle>

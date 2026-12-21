@@ -1,4 +1,15 @@
-import { encode, extension, psd, tiff, watermark } from '../engine/encoders';
+import {
+  avif,
+  dng,
+  encode,
+  extension,
+  hdrMime,
+  psd,
+  tiff,
+  tiff16,
+  tiff32f,
+  watermark,
+} from '../engine/encoders';
 import { exportSource } from '../engine/develop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -20,7 +31,17 @@ export function sanitizeDownloadName(raw: string, extWithDot: string): string {
   return `${base}${extWithDot}`;
 }
 
-type ExportFormat = typeof psd | typeof tiff | 'image/jpeg' | 'image/png' | 'image/webp';
+type ExportFormat =
+  | typeof psd
+  | typeof tiff
+  | typeof tiff16
+  | typeof tiff32f
+  | typeof dng
+  | typeof hdrMime
+  | typeof avif
+  | 'image/jpeg'
+  | 'image/png'
+  | 'image/webp';
 
 export function ExportModal() {
   const open = useEditorStore((s) => s.exportOpen);
@@ -130,7 +151,11 @@ export function ExportModal() {
       watermark(outCanvas, mark);
       let blob = await encode(outCanvas, format, quality);
       const maxKb = Number(limit);
-      if (Number.isFinite(maxKb) && maxKb > 0 && (format === 'image/jpeg' || format === 'image/webp')) {
+      if (
+        Number.isFinite(maxKb) &&
+        maxKb > 0 &&
+        (format === 'image/jpeg' || format === 'image/webp' || format === avif)
+      ) {
         const max = maxKb * 1024;
         for (let q = quality - 5; blob && blob.size > max && q >= 5; q -= 5)
           blob = await encode(outCanvas, format, q);
@@ -148,14 +173,15 @@ export function ExportModal() {
         return;
       }
 
-      // Check the file type the browser actually produced (e.g. WebP fallback to PNG)
+      // Check the file type the browser actually produced (e.g. WebP / AVIF fallback to PNG)
       const actualMime = blob.type;
       let fallbackNotice = '';
       let expectedExt = extension(format);
-      if (format === 'image/webp' && actualMime !== 'image/webp') {
+      if ((format === 'image/webp' || format === avif) && actualMime !== format) {
         const ext = actualMime === 'image/png' ? 'png' : 'jpg';
+        const wanted = format === avif ? 'AVIF' : 'WebP';
         expectedExt = `.${ext}`;
-        fallbackNotice = `This browser couldn't encode WebP, so it saved as ${ext.toUpperCase()}.`;
+        fallbackNotice = `This browser couldn't encode ${wanted}, so it saved as ${ext.toUpperCase()}.`;
       }
       const expandedName = formatExportTemplate(
         fileName.trim() || getSuggestedExportName(meta.name, actualMime),
@@ -242,13 +268,18 @@ export function ExportModal() {
 
           <div className="form-field">
             <span className="form-label">Format</span>
-            <div className="ratio-grid" role="group" aria-label="Export format">
+            <div className="ratio-grid export-format-grid" role="group" aria-label="Export format">
               {(
                 [
                   { id: 'image/jpeg', label: 'JPEG' },
                   { id: 'image/png', label: 'PNG' },
                   { id: 'image/webp', label: 'WebP' },
+                  { id: avif, label: 'AVIF' },
                   { id: tiff, label: 'TIFF' },
+                  { id: tiff16, label: 'TIFF 16' },
+                  { id: tiff32f, label: 'Float TIFF' },
+                  { id: dng, label: 'DNG' },
+                  { id: hdrMime, label: 'HDR' },
                   { id: psd, label: 'Flat PSD' },
                 ] as Array<{ id: ExportFormat; label: string }>
               ).map((f) => (
@@ -265,7 +296,7 @@ export function ExportModal() {
             </div>
           </div>
 
-          {(format === 'image/jpeg' || format === 'image/webp') && (
+          {(format === 'image/jpeg' || format === 'image/webp' || format === avif) && (
             <AdjustmentSlider
               id="exp-quality"
               label="Quality"
@@ -280,7 +311,7 @@ export function ExportModal() {
             />
           )}
 
-          {(format === 'image/jpeg' || format === 'image/webp') && (
+          {(format === 'image/jpeg' || format === 'image/webp' || format === avif) && (
             <label className="field">
               Maximum size in KB
               <input

@@ -1,5 +1,6 @@
 import { type Position, position, readGps } from '../engine/location';
-import { useState, useEffect } from 'react';
+import { parseGeoNamesTsv, reverseGeocode, type CityEntry } from '../engine/geocode';
+import { useRef, useState, useEffect } from 'react';
 
 type MapPin = { id: string; name: string; point: Position };
 
@@ -38,11 +39,16 @@ export function Places({
   const [lat, x] = useState(String(point?.lat ?? ''));
   const [lon, y] = useState(String(point?.lon ?? ''));
   const [error, warn] = useState('');
+  const [customCities, setCustomCities] = useState<CityEntry[]>();
+  const [geoNote, setGeoNote] = useState('');
+  const geoRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     x(String(point?.lat ?? ''));
     y(String(point?.lon ?? ''));
   }, [point?.lat, point?.lon]);
+
+  const place = point ? reverseGeocode(point, customCities) : null;
 
   function save(p?: Position) {
     x(String(p?.lat ?? ''));
@@ -141,6 +147,39 @@ export function Places({
       >
         Read GPS from photo
       </button>
+      {place && (
+        <small className="geo-place" role="status">
+          Nearest: <strong>{place.name}</strong>
+          {place.country ? `, ${place.country}` : ''} ({place.distanceKm} km ·{' '}
+          {place.source === 'geonames' ? 'GeoNames' : 'offline index'})
+        </small>
+      )}
+      <input
+        ref={geoRef}
+        type="file"
+        accept=".txt,.tsv"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
+          try {
+            const entries = parseGeoNamesTsv(await f.text());
+            if (!entries.length) {
+              setGeoNote('No valid GeoNames rows found.');
+              return;
+            }
+            setCustomCities(entries);
+            setGeoNote(`Loaded ${entries.length.toLocaleString()} offline places.`);
+          } catch (err) {
+            setGeoNote(err instanceof Error ? err.message : 'Could not read GeoNames file.');
+          }
+        }}
+      />
+      <button className="btn-ghost" type="button" onClick={() => geoRef.current?.click()}>
+        Load GeoNames file
+      </button>
+      {geoNote && <small role="status">{geoNote}</small>}
       {point && (
         <>
           <button className="btn-ghost" onClick={nearby}>
