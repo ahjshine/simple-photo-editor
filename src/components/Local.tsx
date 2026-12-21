@@ -50,10 +50,11 @@ function position(p: Point) {
   };
 }
 function sample(p: Point) {
-  const canvas = document.querySelector<HTMLCanvasElement>('.photo-stage>canvas')!;
-  const rgb = canvas
-    .getContext('2d')!
-    .getImageData(Math.floor(p.x * canvas.width), Math.floor(p.y * canvas.height), 1, 1).data;
+  const canvas = document.querySelector<HTMLCanvasElement>('.photo-stage>canvas');
+  if (!canvas || canvas.width <= 0 || canvas.height <= 0) return [0.5, 0, 0];
+  const sx = Math.max(0, Math.min(canvas.width - 1, Math.floor(p.x * canvas.width)));
+  const sy = Math.max(0, Math.min(canvas.height - 1, Math.floor(p.y * canvas.height)));
+  const rgb = canvas.getContext('2d')!.getImageData(sx, sy, 1, 1).data;
   const [r, g, b] = Array.from(rgb, (x) => x / 255).map((x) =>
     x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
   );
@@ -292,7 +293,8 @@ export function LocalPanel() {
     ? 'hue_shift sat_shift lum_shift variance range hue_range sat_range lum_range'
     : 'exposure contrast highlights shadows whites blacks temp tint texture clarity dehaze hue saturation sharpness noise moire defringe lens_blur';
   function remove(key: string, i: number) {
-    const next = (d[key] as object[]).filter((_, j) => j !== i);
+    const arr = Array.isArray(d[key]) ? (d[key] as object[]) : [];
+    const next = arr.filter((_, j) => j !== i);
     patch({ index: Math.max(0, i - 1), op: 'New' });
     change({ [key]: next.length ? next : undefined }, 'Delete correction');
   }

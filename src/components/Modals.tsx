@@ -74,8 +74,15 @@ const SHORTCUTS: Array<[string, string]> = [
   ['Export', '⌘ / Ctrl + S'],
   ['Crop tool', 'C'],
   ['Adjust tool', 'A'],
+  ['Tone tool', 'Q'],
+  ['Color tool', 'H'],
+  ['Detail tool', 'D'],
+  ['Optics tool', 'O'],
+  ['Masks tool', 'M'],
+  ['Retouch tool', 'R'],
   ['Filters tool', 'F'],
   ['Text tool', 'T'],
+  ['Versions tool', 'V'],
   ['Fit photo', '0'],
   ['Compare original', 'Hold \\'],
   ['Reset slider', 'Double-click label'],
@@ -341,6 +348,15 @@ export function ConfirmReplaceModal() {
   const file = useEditorStore((s) => s.confirmReplaceFile);
   const confirmReplace = useEditorStore((s) => s.confirmReplace);
   const cancelReplace = useEditorStore((s) => s.cancelReplace);
+
+  useEffect(() => {
+    if (!file) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancelReplace();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [file, cancelReplace]);
 
   if (!file) return null;
 

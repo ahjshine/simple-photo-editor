@@ -26,12 +26,21 @@ export function validatePhotoFile(file: File): void {
   }
 }
 
-function inferMimeType(file: File): string {
+export function inferMimeType(file: File): string {
   const mime = file.type.toLowerCase();
   if (ACCEPTED_TYPES.has(mime)) return mime;
   const lower = file.name.toLowerCase();
   if (lower.endsWith('.png')) return 'image/png';
   if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.tif') || lower.endsWith('.tiff')) return 'image/tiff';
+  if (lower.endsWith('.dng')) return 'image/x-adobe-dng';
+  if (lower.endsWith('.avif')) return 'image/avif';
+  if (lower.endsWith('.jxl')) return 'image/jxl';
+  if (lower.endsWith('.heic')) return 'image/heic';
+  if (lower.endsWith('.heif')) return 'image/heif';
+  if (lower.endsWith('.bmp')) return 'image/bmp';
+  if (/\.(cr2|cr3|arw|nef|nrw|raf|rw2|orf|pef|srw)$/i.test(lower)) return 'application/octet-stream';
+  if (mime) return mime;
   return 'image/jpeg';
 }
 

@@ -22,14 +22,23 @@ Lighthouse ran on the empty editor. The scores are automated category checks. Mo
 
 ## Checks and results
 
-- Latest full check run (21 Dec 2026) passed after adding multi-preset/XMP import review, HDR translational alignment/EXIF EV/deghosting, bidirectional/exposure-matched panorama stitching, offline SVG coordinate map, library backup/restore/legacy migration, people batch tagging/clustering, and lazy scratch canvas initialization:
-  - **15/15 unit tests passed** (`tests/math.test.ts` + `tests/extra.test.ts`), including aborted/obsolete worker jobs, backup traversal rejection, quota errors, XMP curves/flags/unsupported keys, HDR alignment & deghosting, panorama seam gain clamping, and face clustering.
-  - **14/14 mutants detected** (`npm run test:mutation`).
-  - **Production build clean** (`tsc -b && vite build`, 1.64 s).
-  - **Local TLS & Brotli headers passed** (`tests/headers.mjs`, WASM Brotli 16,278,028 bytes).
-  - **Render check passed** (`tests/render.mjs`): Default `{ unique: 209, unchanged: 0, errors: [], runs: 211 }`, CPU `{ unique: 209, unchanged: 0, errors: [], runs: 0 }`.
-  - **Browser & accessibility checks passed** (`tests/browser.mjs`): 0 axe violations on `startup`, `library`, `filters`, `export`, and `mobile`; 0 CSP violations; offline `.local-map` and `Backup library` ZIP manifest verified.
-  - **Full RAW & workflow check passed** (`tests/workflow.mjs`): RAW DNG decode, undo/redo, clipping/export isolation, masks, retouch, versions, preset validation, 5 export formats (JPEG, PNG, WebP, TIFF, flat PSD), and session reload.
+- Latest full check run (21 Dec 2026 — post universal QA & formal model verification pass) passed with **21/21 tests** (`tests/math.test.ts`, `tests/extra.test.ts`, `tests/model.test.ts`), **14/14 mutants**, **88.76% line / 81.33% branch** Node unit coverage (plus Playwright browser/WebGL/CPU/workflow execution for DOM & canvas modules), clean production build (`tsc -b && vite build`, 1.75 s), **6/6 HTTPS TLS + Brotli WASM checks**, **209 WebGL + 209 CPU filters + 211 LightCraft worker runs**, **0 axe violations** on all 5 tested views (`startup`, `library`, `filters`, `export`, `mobile`), **0 CSP violations**, and **0 runtime console/page errors**.
+- Measured cold-start performance after lazy `scratchCanvas` (3 fresh Chrome contexts per config, cache disabled):
+  - Desktop (`1360 × 850`): **52 ms median LCP** (samples: 84, 52, 52 ms), **0 CLS**, **0 long tasks**.
+  - Throttled mobile (`390 × 844`, 4× CPU, 80 ms latency, 1 MB/s): **436 ms median LCP** (samples: 452, 436, 436 ms), **0 CLS**, max task **56 ms** (`0` long tasks on 2/3 runs).
+  - Initial resource transfer: **192,026 bytes**.
+- Defects discovered and eliminated in the full-codebase QA pass (all verified via regression tests or live Playwright audits):
+  - **BUG-01 (HIGH):** Export format switching produced double/triple dots (`..png`, `...tif`, `....psd`) because `extension()` already included a leading dot. Fixed in `ExportModal.tsx` with regression test.
+  - **BUG-04C (HIGH):** Keyboard resize on all 8 crop handles bubbled into `.crop-box` `move`, completely breaking keyboard crop resizing; `w`/`n` handles also drifted at minimum size. Fixed in `CanvasStage.tsx` with `stopPropagation()` and anchor clamping.
+  - **BUG-05 (HIGH):** `openFile` lacked a staleness serial guard (race condition closing newer bitmaps); `jumpToHistory` left dangling `selectedTextId` (reproduced by 400-step random state machine model at step 28); `discardSession` left `saveTimer`/`developed`/`developing` active. Fixed in `useEditorStore.ts`.
+  - **BUG-06A/B/C/D/F/G (MEDIUM–HIGH):** Library `storage()` missing `onerror` + DB close; stale `items` closure in `update()`; uncontrolled `People` input losing batch-tag sync; file inputs not cleared on early return / import; shallow clone in `sync`; `Backup & migrate` hidden in empty library. Fixed in `Library.tsx`.
+  - **BUG-07 (HIGH):** Right-to-left panorama `matchSeamExposure` sampled wrong edges; missing `out.height < 1` vertical guard; `hdr()` required actual EV spread (`>= 0.05`) before trusting EXIF EV deltas. Fixed in `collection.ts`.
+  - **BUG-10/11/14/15 (LOW–MEDIUM):** `ConfirmReplaceModal` `Escape` handler; native color picker commit on change; `Local.tsx` safe `remove()` & clamped `sample()`; mobile `DevelopPanel` sheet close button; `HelpModal` now lists all 11 tool shortcuts.
+  - **BUG-12 (HIGH):** `inferMimeType` mapped RAW/TIFF/AVIF/JXL files to `image/jpeg`; `develop.ts` `finally` cleanup could mask the original worker error. Fixed in `imageLoader.ts` & `develop.ts`.
+  - **BUG-13 (MEDIUM):** Backup manifest allowed duplicate IDs and unvalidated `versions[i].state`. Fixed in `backup.ts`.
+  - **BUG-16 (MEDIUM):** Three XMP mappings (`detail.nr_luminance_detail`, `detail.nr_luminance_contrast`, `calibration.shadow_tint`) missed `controls.json` paths (`detail.nr_detail`, `detail.nr_contrast`, `calibration.shadows_tint`), and non-word keys threw instead of reporting unsupported. Fixed in `presetFiles.ts`.
+  - **BUG-17 (HIGH):** Centered bottom `.toast-stack` intercepted clicks on `ExportModal`'s primary button when a persistent error toast was open. Repositioned to top-center in `app.css`.
+  - **BUG-18/19 (LOW):** Clamped `autoTone()` values, guarded negative `lensBlur` radius, added explicit `rel="noopener noreferrer"` on `FilterStrip` external link, reset pinch `initial` on `touchend`/`touchcancel`, and snapshotted fresh store state / guarded negative KB limit in `ExportModal`.
 
 - Eight white-box test groups passed. Coverage includes 5,000 deterministic geometry cases, inverse transformed corners, crop bounds and centering, image orientation, sRGB transfer, exposure factors, independent decoding of RGBE scanlines, GPS distances, face threshold math, settings, library queries, history isolation, clipping and malformed inputs.
 - All 14 deliberate faults in isolated source copies triggered the intended failing test. A clean copy had to pass first. A surviving mutation, timeout, compiler failure or unrelated test failure cannot count as success.

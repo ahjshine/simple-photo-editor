@@ -66,13 +66,16 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
     throw Error('Unrecognized library backup format.');
   }
   const entries: BackupEntryRecord[] = [];
+  const seenIds = new Set<string>();
   for (const item of obj.entries) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
     const e = item as Record<string, unknown>;
     if (typeof e.id !== 'string' || !e.id.trim() || typeof e.fileName !== 'string' || typeof e.filePath !== 'string') {
       continue;
     }
+    if (seenIds.has(e.id)) continue;
     if (!e.filePath.startsWith('files/') || e.filePath.includes('..')) continue;
+    seenIds.add(e.id);
     let edits = createDefaultEditState();
     try {
       if (e.edits && typeof e.edits === 'object') {
@@ -81,6 +84,20 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       }
     } catch {
       edits = createDefaultEditState();
+    }
+    const validVersions: { name: string; state: EditState }[] = [];
+    if (Array.isArray(e.versions)) {
+      for (const v of e.versions) {
+        if (!v || typeof v !== 'object') continue;
+        const vr = v as { name?: unknown; state?: unknown };
+        if (typeof vr.name !== 'string' || !vr.state || typeof vr.state !== 'object') continue;
+        try {
+          validatePreset({ version: 1, ...(vr.state as Record<string, unknown>) });
+          validVersions.push({ name: vr.name, state: vr.state as EditState });
+        } catch {
+          // Skip invalid version snapshot rather than smuggling malformed EditState
+        }
+      }
     }
     const point =
       e.point &&
@@ -113,12 +130,7 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       captured: typeof e.captured === 'string' ? e.captured : undefined,
       added: typeof e.added === 'number' && Number.isFinite(e.added) ? e.added : undefined,
       modified: typeof e.modified === 'number' && Number.isFinite(e.modified) ? e.modified : undefined,
-      versions: Array.isArray(e.versions)
-        ? e.versions.filter(
-            (v): v is { name: string; state: EditState } =>
-              Boolean(v) && typeof v === 'object' && typeof (v as { name?: unknown }).name === 'string' && Boolean((v as { state?: unknown }).state),
-          )
-        : [],
+      versions: validVersions,
     });
   }
   return {

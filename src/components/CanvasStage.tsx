@@ -73,11 +73,18 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
       e.preventDefault();
       useEditorStore.getState().setZoom(Math.min(3, Math.max(0.25, (scale * distance(e)) / initial)));
     }
+    function end() {
+      initial = 0;
+    }
     viewport.addEventListener('touchstart', start);
     viewport.addEventListener('touchmove', move, { passive: false });
+    viewport.addEventListener('touchend', end);
+    viewport.addEventListener('touchcancel', end);
     return () => {
       viewport.removeEventListener('touchstart', start);
       viewport.removeEventListener('touchmove', move);
+      viewport.removeEventListener('touchend', end);
+      viewport.removeEventListener('touchcancel', end);
     };
   }, []);
   // Track viewport size for Fit zoom calculation
@@ -323,25 +330,29 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
       else if (e.key === 'ArrowDown') dy = step;
       else return;
       e.preventDefault();
+      e.stopPropagation();
 
       const next = { ...activeCrop };
       if (dir === 'move') {
         next.x = Math.max(0, Math.min(1 - next.width, next.x + dx));
         next.y = Math.max(0, Math.min(1 - next.height, next.y + dy));
       } else {
+        const right = next.x + next.width;
+        const bottom = next.y + next.height;
+        const minSize = 0.05;
         if (dir.includes('w')) {
-          next.x += dx;
-          next.width -= dx;
+          next.x = Math.max(0, Math.min(right - minSize, next.x + dx));
+          next.width = right - next.x;
         }
         if (dir.includes('e')) {
-          next.width += dx;
+          next.width = Math.max(minSize, Math.min(1 - next.x, next.width + dx));
         }
         if (dir.includes('n')) {
-          next.y += dy;
-          next.height -= dy;
+          next.y = Math.max(0, Math.min(bottom - minSize, next.y + dy));
+          next.height = bottom - next.y;
         }
         if (dir.includes('s')) {
-          next.height += dy;
+          next.height = Math.max(minSize, Math.min(1 - next.y, next.height + dy));
         }
       }
       updateCropDraft({ crop: clampCropRect(next) });

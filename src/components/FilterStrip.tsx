@@ -296,7 +296,7 @@ export function FilterDetails() {
                 <p key={n}>{n}</p>
               ))}
               <p>
-                <a className="inline-link" href={active.reelUrl} target="_blank" rel="noreferrer">
+                <a className="inline-link" href={active.reelUrl} target="_blank" rel="noopener noreferrer">
                   @ayitsphotography ↗
                 </a>
               </p>

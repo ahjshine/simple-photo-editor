@@ -128,6 +128,7 @@ type EditorStore = {
   dismissToast: (id: string) => void;
 };
 
+let openSerial = 0;
 let saveTimer: number | undefined;
 function scheduleSave(blob: Blob | null, meta: PhotoMeta | null, editState: EditState) {
   if (saveTimer) window.clearTimeout(saveTimer);
@@ -206,13 +207,20 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       set({ confirmReplaceFile: file });
       return;
     }
+    const reqId = ++openSerial;
     set({ loadingText: 'Opening photo…', confirmReplaceFile: null });
     try {
       const [decoded] = await Promise.all([loadPhotoFile(file), loadCatalogue()]);
-      if (current.bitmap) current.bitmap.close();
+      if (reqId !== openSerial) {
+        decoded.bitmap.close();
+        return;
+      }
+      const prevBitmap = get().bitmap;
+      if (prevBitmap) prevBitmap.close();
       const fresh = createDefaultEditState();
       set({
         developed: null,
+        developing: false,
         photoBlob: file,
         bitmap: decoded.bitmap,
         previewSource: decoded.previewSource,
@@ -227,17 +235,18 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         comparing: false,
         selectedTextId: null,
         cropDraft:
-          current.activeTool === 'crop'
+          get().activeTool === 'crop'
             ? { crop: null, rotation: 0, straighten: 0, flip: { x: false, y: false }, ratio: 'free' }
             : null,
         sessionRestored: false,
       });
       scheduleSave(file, decoded.meta, fresh);
     } catch (err) {
+      if (reqId !== openSerial) return;
       const msg =
         err instanceof PhotoLoadError
           ? err.message
-          : "Couldn't open this photo. Choose a valid JPEG, PNG or WebP.";
+          : "Couldn't open this photo. Choose a valid JPEG, PNG, WebP, TIFF or supported RAW file.";
       set({ loadingText: null });
       get().showToast(msg, 'error');
     }
@@ -294,11 +303,19 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   },
 
   discardSession: async () => {
+    openSerial++;
+    if (saveTimer) {
+      window.clearTimeout(saveTimer);
+      saveTimer = undefined;
+    }
     const current = get();
     if (current.bitmap) current.bitmap.close();
     await clearSession();
     const fresh = createDefaultEditState();
     set({
+      developed: null,
+      developing: false,
+      loadingText: null,
       photoBlob: null,
       bitmap: null,
       previewSource: null,
@@ -558,6 +575,9 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       historyIndex: index,
       editState: cloned,
       hasUnsavedChanges: !editStatesEqual(cloned, createDefaultEditState()),
+      selectedTextId: cloned.texts.some((t) => t.id === state.selectedTextId)
+        ? state.selectedTextId
+        : (cloned.texts[0]?.id ?? null),
     });
     scheduleSave(state.photoBlob, state.meta, cloned);
   },

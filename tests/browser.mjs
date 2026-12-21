@@ -127,7 +127,6 @@ try {
   assert.equal(await l('.photo-cell').count(), 1);
   await l('.local-map').waitFor();
   await click('button:has-text("Within 25")');
-  await click('summary:has-text("Backup & migrate")');
   const backupZip = unzipSync(await download('Backup library'));
   assert.ok(backupZip['manifest.json']);
   const manifestJson = JSON.parse(Buffer.from(backupZip['manifest.json']).toString('utf8'));

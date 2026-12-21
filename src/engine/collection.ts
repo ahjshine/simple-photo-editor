@@ -239,6 +239,7 @@ function matchSeamExposure(
   overlapX: number,
   vertical: boolean,
   overlapY: number,
+  reverseX = false,
 ) {
   const pw = prev.width,
     ph = prev.height;
@@ -247,8 +248,10 @@ function matchSeamExposure(
   const ovW = vertical ? Math.min(pw, next.width) : Math.max(4, Math.min(overlapX, pw, next.width));
   const ovH = vertical ? Math.max(4, Math.min(overlapY, ph, next.height)) : Math.min(ph, next.height);
   if (ovW < 4 || ovH < 4) return;
-  const pData = pCtx.getImageData(vertical ? 0 : pw - ovW, vertical ? ph - ovH : 0, ovW, ovH).data;
-  const nData = nCtx.getImageData(0, 0, ovW, ovH).data;
+  const pX = vertical ? 0 : reverseX ? 0 : pw - ovW;
+  const nX = vertical ? 0 : reverseX ? next.width - ovW : 0;
+  const pData = pCtx.getImageData(pX, vertical ? ph - ovH : 0, ovW, ovH).data;
+  const nData = nCtx.getImageData(nX, 0, ovW, ovH).data;
   let sumP = 0,
     sumN = 0,
     count = 0;
@@ -299,11 +302,11 @@ export async function panorama(photos: Photo[]) {
   if (isVertical) {
     out.width = frames[0].width + minX - maxX;
     out.height = maxY - minY + frames[0].height;
-    if (out.width < 1) throw Error('The frames have too much horizontal drift.');
+    if (out.width < 1 || out.height < 1) throw Error('The frames have too much horizontal drift.');
   } else {
     out.width = maxX - minX + frames[0].width;
     out.height = frames[0].height + minY - maxY;
-    if (out.height < 1) throw Error('The frames have too much vertical drift.');
+    if (out.height < 1 || out.width < 1) throw Error('The frames have too much vertical drift.');
   }
   const ctx = out.getContext('2d')!;
   frames.forEach((c, i) => {
@@ -315,7 +318,8 @@ export async function panorama(photos: Photo[]) {
       const prevY = positions[i - 1].y - (isVertical ? minY : maxY);
       const overlapX = Math.max(0, Math.min(prevX + prev.width, x + c.width) - Math.max(prevX, x));
       const overlapY = Math.max(0, Math.min(prevY + prev.height, y + c.height) - Math.max(prevY, y));
-      matchSeamExposure(prev, c, overlapX, isVertical, overlapY);
+      const reverseX = !isVertical && positions[i].x < positions[i - 1].x;
+      matchSeamExposure(prev, c, overlapX, isVertical, overlapY, reverseX);
       const layer = c.getContext('2d')!;
       layer.globalCompositeOperation = 'destination-in';
       const g = isVertical
@@ -374,7 +378,9 @@ export async function hdr(photos: Photo[], step: number, options: HdrOptions = {
     const relEv = await readExposureMeta(p.file);
     frames.push({ p, level: level / d.length, relEv });
   }
-  const hasFullExif = frames.every((f) => f.relEv !== null);
+  const sortedExif = frames.every((f) => f.relEv !== null);
+  const exifValues = sortedExif ? frames.map((f) => f.relEv!).sort((a, b) => a - b) : [];
+  const hasFullExif = sortedExif && exifValues[exifValues.length - 1] - exifValues[0] >= 0.05;
   frames.sort((a, b) =>
     hasFullExif ? (a.relEv ?? 0) - (b.relEv ?? 0) : a.level - b.level,
   );

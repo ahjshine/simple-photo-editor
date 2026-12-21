@@ -54,7 +54,14 @@ function storage(entry?: Entry | string, refresh = true): Promise<Entry[]> {
         r.result.close();
         resolve(all?.result ?? []);
       };
-      t.onabort = () => reject(t.error);
+      t.onerror = () => {
+        r.result.close();
+        reject(t.error);
+      };
+      t.onabort = () => {
+        r.result.close();
+        reject(t.error);
+      };
     };
   });
 }
@@ -256,8 +263,9 @@ export function Versions() {
               setPendingPresets(null);
             } catch {
               showToast('Choose an editor preset, LightCraft preset or supported XMP file.', 'error');
+            } finally {
+              e.target.value = '';
             }
-            e.target.value = '';
           }}
         />
       </label>
@@ -401,9 +409,17 @@ export function Library({ close }: { close: () => void }) {
     return () => clearTimeout(id);
   }, [slide, item, filtered, speed, shuffle]);
   function update(patch: Partial<Entry>) {
-    const next = { ...item, ...patch };
-    set(items.map((e) => (e.id === item.id ? next : e)));
-    storage(next, false).catch(failure);
+    if (!item) return;
+    const targetId = item.id;
+    let updated: Entry | undefined;
+    set((prev) =>
+      prev.map((e) => {
+        if (e.id !== targetId) return e;
+        updated = { ...e, ...patch };
+        return updated;
+      }),
+    );
+    if (updated) storage(updated, false).catch(failure);
   }
   async function open(e: Entry) {
     wait(true);
@@ -516,12 +532,17 @@ export function Library({ close }: { close: () => void }) {
       ) {
         for (const e of photos) {
           if (e.id === item.id) continue;
-          const { develop, adjust, filter } = item.edits;
+          const cloned = cloneEditState(item.edits);
           const synced: Entry = {
             ...e,
             modified: Date.now(),
-            edits: { ...e.edits, develop, adjust, filter },
-            versions: [...e.versions, { name: 'Before sync', state: e.edits }],
+            edits: {
+              ...e.edits,
+              develop: cloned.develop,
+              adjust: cloned.adjust,
+              filter: cloned.filter,
+            },
+            versions: [...e.versions, { name: 'Before sync', state: cloneEditState(e.edits) }],
           };
           await storage(synced, false);
           set((prev) => prev.map((row) => (row.id === e.id ? synced : row)));
@@ -613,8 +634,68 @@ export function Library({ close }: { close: () => void }) {
           multiple
           hidden
           ref={importRef}
-          onChange={(e) => void add(Array.from(e.target.files ?? []))}
+          onChange={(e) => {
+            const list = Array.from(e.target.files ?? []);
+            e.target.value = '';
+            void add(list);
+          }}
         />
+        <input
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+          ref={restoreRef}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            wait(true);
+            notify('Reading backup…');
+            try {
+              const existingIds = new Set(items.map((x) => x.id));
+              const { imported, skipped, invalid } = await readLibraryBackup(file, existingIds);
+              for (const rec of imported) {
+                await storage(rec as Entry, false);
+              }
+              if (imported.length) {
+                set((prev) => [...prev, ...(imported as Entry[])]);
+              }
+              notify(
+                `Restored ${imported.length} photo${imported.length === 1 ? '' : 's'}` +
+                  (skipped ? `, ${skipped} already present` : '') +
+                  (invalid ? `, ${invalid} skipped` : '') +
+                  '.',
+              );
+            } catch (err) {
+              notify(
+                isQuotaError(err)
+                  ? 'Browser storage is full. Free space and retry restore.'
+                  : err instanceof Error
+                    ? err.message
+                    : 'Could not restore backup ZIP.',
+              );
+            } finally {
+              wait(false);
+            }
+          }}
+        />
+        <button
+          className="btn-ghost"
+          disabled={busy || !items.length}
+          onClick={() => void run('backup')}
+        >
+          Backup library
+        </button>
+        <button
+          className="btn-ghost"
+          disabled={busy}
+          onClick={() => restoreRef.current?.click()}
+        >
+          Restore backup
+        </button>
+        <button className="btn-ghost" disabled={busy} onClick={() => void run('migrate')}>
+          Import legacy LightCraft
+        </button>
         {meta && (
           <button
             className="btn-secondary"
@@ -924,10 +1005,13 @@ export function Library({ close }: { close: () => void }) {
                 <details className="catalog-options">
                   <summary>People</summary>
                   <input
+                    key={item.id + ':' + (item.people ?? '')}
                     aria-label="People"
                     placeholder="Names"
                     defaultValue={item.people ?? ''}
-                    onBlur={(e) => update({ people: e.target.value })}
+                    onBlur={(e) => {
+                      if (e.target.value !== (item.people ?? '')) update({ people: e.target.value });
+                    }}
                   />
                   <small>
                     Compare faces in this photo with visible photos on this device. Replaces your
@@ -974,73 +1058,6 @@ export function Library({ close }: { close: () => void }) {
                       </button>
                     </div>
                   )}
-                </details>
-                <details className="catalog-options">
-                  <summary>Backup & migrate</summary>
-                  <small>Export or restore all library photos, edits, ratings and tags locally.</small>
-                  <button
-                    className="btn-secondary"
-                    disabled={busy || !items.length}
-                    onClick={() => void run('backup')}
-                  >
-                    Backup library
-                  </button>
-                  <button
-                    className="btn-secondary"
-                    disabled={busy}
-                    onClick={() => restoreRef.current?.click()}
-                  >
-                    Restore backup
-                  </button>
-                  <input
-                    type="file"
-                    accept=".zip,application/zip"
-                    hidden
-                    ref={restoreRef}
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = '';
-                      if (!file) return;
-                      wait(true);
-                      notify('Reading backup…');
-                      try {
-                        const existingIds = new Set(items.map((x) => x.id));
-                        const { imported, skipped, invalid } = await readLibraryBackup(
-                          file,
-                          existingIds,
-                        );
-                        for (const rec of imported) {
-                          await storage(rec as Entry, false);
-                        }
-                        if (imported.length) {
-                          set((prev) => [...prev, ...(imported as Entry[])]);
-                        }
-                        notify(
-                          `Restored ${imported.length} photo${imported.length === 1 ? '' : 's'}` +
-                            (skipped ? `, ${skipped} already present` : '') +
-                            (invalid ? `, ${invalid} skipped` : '') +
-                            '.',
-                        );
-                      } catch (err) {
-                        notify(
-                          isQuotaError(err)
-                            ? 'Browser storage is full. Free space and retry restore.'
-                            : err instanceof Error
-                              ? err.message
-                              : 'Could not restore backup ZIP.',
-                        );
-                      } finally {
-                        wait(false);
-                      }
-                    }}
-                  />
-                  <button
-                    className="btn-ghost"
-                    disabled={busy}
-                    onClick={() => void run('migrate')}
-                  >
-                    Import legacy LightCraft
-                  </button>
                 </details>
                 <details className="catalog-options">
                   <summary>Playback</summary>

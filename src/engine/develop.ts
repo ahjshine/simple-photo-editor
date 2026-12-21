@@ -130,7 +130,7 @@ async function run(
       }
       return canvas;
     } finally {
-      if (staged) await stage(key);
+      if (staged) await stage(key).catch(() => {});
     }
   } catch (e) {
     cached = '';

@@ -43,7 +43,7 @@ export function lensBlur(canvas: HTMLCanvasElement, a: AdjustValues) {
   // Use a soft falloff between the chosen focal area and its surroundings.
   const x = (0.5 + a.focusX / 200) * W,
     y = (0.5 + a.focusY / 200) * H;
-  const size = Math.min(W, H) * (0.2 + a.focusSize / 550);
+  const size = Math.max(1, Math.min(W, H) * (0.2 + a.focusSize / 550));
   const mask = dest.createRadialGradient(x, y, size * 0.7, x, y, size + Math.min(W, H) * 0.22);
   mask.addColorStop(0, '#000');
   mask.addColorStop(1, 'transparent');

@@ -83,12 +83,22 @@ export function ExportModal() {
     setFormat(nextFormat);
     const ext = extension(nextFormat);
     const base = fileName.replace(/\.[^/.]+$/, '').trim() || 'photo-edited';
-    setFileName(`${base}.${ext}`);
+    setFileName(`${base}${ext}`);
   };
 
   const handleExport = async () => {
     setErrorMsg(null);
     setExportingText('Exporting… 20%');
+    const snap = useEditorStore.getState();
+    const snapBlob = snap.photoBlob;
+    const snapMeta = snap.meta ?? meta;
+    const snapBitmap = snap.bitmap ?? bitmap;
+    const snapState = snap.editState;
+    if (!snapBlob) {
+      setExportingText(null);
+      setErrorMsg('No photo is currently open.');
+      return;
+    }
     await new Promise((r) => window.setTimeout(r, 20));
     try {
       const outCanvas = document.createElement('canvas');
@@ -97,9 +107,9 @@ export function ExportModal() {
 
       // Full-resolution render using the exact same pipeline as preview
       renderPhoto({
-        source: await exportSource(useEditorStore.getState().photoBlob!, meta, editState, bitmap),
+        source: await exportSource(snapBlob, snapMeta, snapState, snapBitmap),
         target: outCanvas,
-        editState,
+        editState: snapState,
         width: targetDims.width,
         height: targetDims.height,
         includeCrop: true,
@@ -111,8 +121,9 @@ export function ExportModal() {
 
       watermark(outCanvas, mark);
       let blob = await encode(outCanvas, format, quality);
-      if (Number(limit) > 0 && (format === 'image/jpeg' || format === 'image/webp')) {
-        const max = Number(limit) * 1024;
+      const maxKb = Number(limit);
+      if (Number.isFinite(maxKb) && maxKb > 0 && (format === 'image/jpeg' || format === 'image/webp')) {
+        const max = maxKb * 1024;
         for (let q = quality - 5; blob && blob.size > max && q >= 5; q -= 5)
           blob = await encode(outCanvas, format, q);
         if (blob && blob.size > max) {

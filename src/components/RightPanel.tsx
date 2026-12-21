@@ -80,8 +80,9 @@ export function RightPanel() {
     if (!pixels.length) return;
     pixels.sort((a, b) => a - b);
     const percentile = (n: number) => pixels[Math.floor(n * pixels.length)];
+    const clamp100 = (n: number) => Math.max(-100, Math.min(100, Math.round(n)));
     const exposure = Math.max(-40, Math.min(40, Math.round((115 - percentile(0.5)) * 0.45)));
-    const contrast = Math.round((210 - percentile(0.98) + percentile(0.02)) * 0.15);
+    const contrast = clamp100((210 - percentile(0.98) + percentile(0.02)) * 0.15);
     commitState(
       {
         ...editState,
@@ -89,8 +90,8 @@ export function RightPanel() {
           ...editState.adjust,
           exposure,
           contrast,
-          shadows: Math.round((38 - percentile(0.08)) * 0.26),
-          highlights: Math.round((210 - percentile(0.92)) * 0.35),
+          shadows: clamp100((38 - percentile(0.08)) * 0.26),
+          highlights: clamp100((210 - percentile(0.92)) * 0.35),
         },
       },
       'Auto light',
@@ -605,8 +606,9 @@ export function RightPanel() {
                           className="color-input"
                           aria-label="Custom text color"
                           value={activeText.color}
-                          onChange={(e) => updateText(activeText.id, { color: e.target.value }, false)}
-                          onBlur={() => commitTextChange('Text color')}
+                          onChange={(e) =>
+                            updateText(activeText.id, { color: e.target.value }, true, 'Text color')
+                          }
                         />
                       </div>
                     </div>

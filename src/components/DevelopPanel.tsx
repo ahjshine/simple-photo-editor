@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useClipping } from '../engine/clipping';
 import { profiles, presets } from '../data/looks.json';
 import { flatten } from '../engine/presetFiles';
@@ -436,7 +437,7 @@ function Controls({ name }: { name: string }) {
 }
 export function DevelopPanel({ tool }: { tool: Panel }) {
   const [name, set] = useState(sections[tool][0]);
-  const { editState, meta } = store();
+  const { editState, meta, mobileSheetOpen, setMobileSheetOpen } = store();
   const keys = Object.keys(editState.develop).filter((k) => belongs(tool, k));
   const title = {
     tone: 'Tone',
@@ -448,18 +449,31 @@ export function DevelopPanel({ tool }: { tool: Panel }) {
     versions: 'Versions',
   }[tool];
   return (
-    <aside className="panel right-panel sheet-open dev-panel" aria-label={title + ' inspector'}>
+    <aside
+      className={`panel right-panel${mobileSheetOpen ? ' sheet-open' : ''} dev-panel`}
+      aria-label={title + ' inspector'}
+    >
       <div className="inspector-header">
         <h2 className="inspector-title">{title}</h2>
-        {tool !== 'versions' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {tool !== 'versions' && (
+            <button
+              className="btn-ghost"
+              disabled={!keys.length}
+              onClick={() => change(Object.fromEntries(keys.map((k) => [k, undefined])), 'Reset ' + title)}
+            >
+              Reset
+            </button>
+          )}
           <button
-            className="btn-ghost"
-            disabled={!keys.length}
-            onClick={() => change(Object.fromEntries(keys.map((k) => [k, undefined])), 'Reset ' + title)}
+            type="button"
+            className="btn-ghost mobile-sheet-close"
+            aria-label="Close panel"
+            onClick={() => setMobileSheetOpen(false)}
           >
-            Reset
+            <X size={16} strokeWidth={2} />
           </button>
-        )}
+        </div>
       </div>
       {!meta ? (
         <p className="inspector-hint">Open a photo to use {title.toLowerCase()}.</p>

@@ -63,11 +63,11 @@ const fields: Record<string, string> = {
   SharpenRadius: 'detail.sharpen_radius',
   SharpenDetail: 'detail.sharpen_detail',
   SharpenEdgeMasking: 'detail.sharpen_masking',
-  LuminanceNoiseReductionDetail: 'detail.nr_luminance_detail',
-  LuminanceNoiseReductionContrast: 'detail.nr_luminance_contrast',
+  LuminanceNoiseReductionDetail: 'detail.nr_detail',
+  LuminanceNoiseReductionContrast: 'detail.nr_contrast',
   ColorNoiseReductionDetail: 'detail.nr_color_detail',
   ColorNoiseReductionSmoothness: 'detail.nr_color_smoothness',
-  ShadowTint: 'calibration.shadow_tint',
+  ShadowTint: 'calibration.shadows_tint',
   RedHue: 'calibration.red_hue',
   RedSaturation: 'calibration.red_sat',
   GreenHue: 'calibration.green_hue',
@@ -195,6 +195,24 @@ export function fromXmpDetailed(text: string): PresetImportReport {
 export function fromXmp(text: string) {
   return fromXmpDetailed(text).settings;
 }
+function flattenSafe(obj: Settings, prefix = ''): { flat: Settings; skipped: string[] } {
+  const flat: Settings = {};
+  const skipped: string[] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (!/^\w+$/.test(k) || k in Object.prototype) {
+      skipped.push(prefix + k);
+      continue;
+    }
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const sub = flattenSafe(v as Settings, prefix + k + '.');
+      Object.assign(flat, sub.flat);
+      skipped.push(...sub.skipped);
+    } else if (v !== null) {
+      flat[prefix + k] = v;
+    }
+  }
+  return { flat, skipped };
+}
 export function parseLightCraftPresets(data: unknown): PresetImportReport[] {
   if (!record(data)) invalid();
   const list = Array.isArray(data.presets)
@@ -206,9 +224,9 @@ export function parseLightCraftPresets(data: unknown): PresetImportReport[] {
   const out: PresetImportReport[] = [];
   for (const raw of list) {
     if (!record(raw) || !record(raw.settings)) continue;
-    const flat = flatten(raw.settings);
+    const { flat, skipped } = flattenSafe(raw.settings);
     const valid: Settings = {};
-    const unsupported: string[] = [];
+    const unsupported: string[] = [...skipped];
     for (const [k, v] of Object.entries(flat)) {
       try {
         Object.assign(valid, checked({ [k]: v }));
