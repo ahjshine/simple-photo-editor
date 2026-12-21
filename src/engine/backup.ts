@@ -192,13 +192,37 @@ export async function exportLibraryBackup(
   );
 }
 
+const MAX_BACKUP_ZIP_BYTES = 512 * 1024 * 1024;
+const MAX_BACKUP_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
+const MAX_BACKUP_ENTRIES = 5000;
+
 export async function readLibraryBackup(
   zipFile: File,
   existingIds: Set<string>,
 ): Promise<{ imported: BackupEntryInput[]; skipped: number; invalid: number }> {
+  if (zipFile.size === 0 || zipFile.size > MAX_BACKUP_ZIP_BYTES) {
+    throw Error('Backup ZIP is empty or exceeds the 512 MB safety limit.');
+  }
   const { unzipSync, strFromU8 } = await import('fflate');
   const bytes = new Uint8Array(await zipFile.arrayBuffer());
-  const files = unzipSync(bytes);
+  let totalUncompressed = 0;
+  let entryCount = 0;
+  const files = unzipSync(bytes, {
+    filter(file) {
+      entryCount++;
+      if (entryCount > MAX_BACKUP_ENTRIES) {
+        throw Error('Backup ZIP contains too many entries.');
+      }
+      if (file.name !== 'manifest.json' && (!file.name.startsWith('files/') || file.name.includes('..'))) {
+        return false;
+      }
+      totalUncompressed += file.originalSize || 0;
+      if (totalUncompressed > MAX_BACKUP_UNCOMPRESSED_BYTES) {
+        throw Error('Backup ZIP uncompressed contents exceed the 512 MB safety limit.');
+      }
+      return true;
+    },
+  });
   const manifestBytes = files['manifest.json'];
   if (!manifestBytes) throw Error('Backup ZIP is missing manifest.json.');
   const manifest = validateBackupManifest(JSON.parse(strFromU8(manifestBytes)));

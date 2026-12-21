@@ -10,6 +10,22 @@ import { inferMimeType } from '../src/engine/imageLoader';
 import { zipSync, strToU8 } from 'fflate';
 import specs from '../src/data/controls.json';
 
+test('regression SEC-XML & SEC-ZIP: blocks XXE/DOCTYPE/oversized XMP and empty backup ZIP', async () => {
+  assert.throws(() => fromXmpDetailed('<!DOCTYPE foo [<!ENTITY xxe "boom">]><x/>'));
+  assert.throws(() => fromXmpDetailed('<!ENTITY lol "a"><x/>'));
+  assert.throws(() => fromXmpDetailed('a'.repeat(513_000)));
+  await assert.rejects(() => readLibraryBackup(new File([], 'empty.zip'), new Set()));
+  // Filter skips entries outside files/ and manifest.json
+  const z = zipSync({
+    'manifest.json': strToU8(
+      JSON.stringify({ format: 'simple-photo-editor.library', version: 1, createdAt: 1, entries: [] }),
+    ),
+    '../../etc/passwd': new Uint8Array([1, 2, 3]),
+  });
+  const out = await readLibraryBackup(new File([new Uint8Array(z)], 'ok.zip'), new Set());
+  assert.equal(out.imported.length, 0);
+});
+
 test('model: editor history state machine invariants across 400 random transitions', () => {
   let seed = 1337;
   const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32;

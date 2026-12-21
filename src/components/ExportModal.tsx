@@ -1,12 +1,23 @@
 import { encode, extension, psd, tiff, watermark } from '../engine/encoders';
 import { exportSource } from '../engine/develop';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { getCroppedSize, getRotatedSize } from '../engine/geometry';
 import { getMaxExportLongEdge, renderPhoto } from '../engine/renderer';
 import { getSuggestedExportName } from '../engine/imageLoader';
 import { AdjustmentSlider } from './AdjustmentSlider';
+import { useDialogA11y } from './useDialogA11y';
+
+export function sanitizeDownloadName(raw: string, extWithDot: string): string {
+  const cleaned = raw
+    .replace(/[\x00-\x1f\x7f/\\:*?"<>|]/g, '')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^\.+/, '')
+    .trim();
+  const base = cleaned.replace(/\.[^/.]+$/, '').trim().slice(0, 120) || 'photo-edited';
+  return `${base}${extWithDot}`;
+}
 
 type ExportFormat = typeof psd | typeof tiff | 'image/jpeg' | 'image/png' | 'image/webp';
 
@@ -56,14 +67,8 @@ export function ExportModal() {
     }
   }, [open, meta, naturalOut.width, naturalOut.height, maxLongEdge]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !exportingText) setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, exportingText, setOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(open && Boolean(meta && bitmap), dialogRef, exportingText ? undefined : () => setOpen(false));
 
   if (!open || !meta || !bitmap) return null;
 
@@ -141,22 +146,18 @@ export function ExportModal() {
       }
 
       // Check the file type the browser actually produced (e.g. WebP fallback to PNG)
-      let finalName = fileName.trim() || getSuggestedExportName(meta.name, blob.type);
       const actualMime = blob.type;
       let fallbackNotice = '';
+      let expectedExt = extension(format);
       if (format === 'image/webp' && actualMime !== 'image/webp') {
         const ext = actualMime === 'image/png' ? 'png' : 'jpg';
-        finalName = finalName.replace(/\.webp$/i, `.${ext}`);
+        expectedExt = `.${ext}`;
         fallbackNotice = `This browser couldn't encode WebP, so it saved as ${ext.toUpperCase()}.`;
-      } else {
-        const expectedExt = extension(format);
-        if (
-          !finalName.toLowerCase().endsWith(expectedExt) &&
-          !(format === 'image/jpeg' && finalName.toLowerCase().endsWith('.jpeg'))
-        ) {
-          finalName = `${finalName.replace(/\.[^/.]+$/, '')}${expectedExt}`;
-        }
       }
+      const finalName = sanitizeDownloadName(
+        fileName.trim() || getSuggestedExportName(meta.name, actualMime),
+        expectedExt,
+      );
 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -189,7 +190,7 @@ export function ExportModal() {
         if (e.target === e.currentTarget && !exportingText) setOpen(false);
       }}
     >
-      <div className="modal">
+      <div className="modal" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="export-title" className="modal-title">
             Export photo

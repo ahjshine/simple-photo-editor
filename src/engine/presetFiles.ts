@@ -150,12 +150,16 @@ function parseToneCurveSeq(el: Element): { x: number; y: number }[] | null {
   return clean;
 }
 export function fromXmpDetailed(text: string): PresetImportReport {
+  if (text.length > 512_000) throw Error('XMP file is too large.');
+  if (/<!(?:DOCTYPE|ENTITY)\b/i.test(text)) throw Error('Unsupported XML declarations in XMP.');
   const xml = new DOMParser().parseFromString(text, 'application/xml');
   if (xml.getElementsByTagName('parsererror').length > 0) throw Error('Invalid XMP XML');
+  const elements = Array.from(xml.getElementsByTagName('*'));
+  if (elements.length > 4000) throw Error('XMP file is too complex.');
   const settings: Settings = {};
   const unsupported = new Set<string>();
   let name = 'XMP preset';
-  for (const el of Array.from(xml.getElementsByTagName('*'))) {
+  for (const el of elements) {
     if (el.localName === 'Name' && el.textContent?.trim()) name = el.textContent.trim();
     if (el.localName in XMP_CURVE_FIELDS) {
       const pts = parseToneCurveSeq(el);

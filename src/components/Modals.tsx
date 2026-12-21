@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { ALL_TIER1_PRESETS, TIER2_DEMOS, formatViews } from '../data/presets';
+import { useDialogA11y } from './useDialogA11y';
 
 export function HistoryModal() {
   const open = useEditorStore((s) => s.historyOpen);
@@ -9,15 +10,8 @@ export function HistoryModal() {
   const history = useEditorStore((s) => s.history);
   const historyIndex = useEditorStore((s) => s.historyIndex);
   const jumpToHistory = useEditorStore((s) => s.jumpToHistory);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, setOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(open, dialogRef, () => setOpen(false));
 
   if (!open) return null;
 
@@ -29,7 +23,7 @@ export function HistoryModal() {
       aria-labelledby="history-title"
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
-      <div className="modal">
+      <div className="modal" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="history-title" className="modal-title">
             History
@@ -92,15 +86,8 @@ const SHORTCUTS: Array<[string, string]> = [
 export function HelpModal() {
   const open = useEditorStore((s) => s.helpOpen);
   const setOpen = useEditorStore((s) => s.setHelpOpen);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, setOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(open, dialogRef, () => setOpen(false));
 
   if (!open) return null;
 
@@ -112,7 +99,7 @@ export function HelpModal() {
       aria-labelledby="help-title"
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
-      <div className="modal">
+      <div className="modal" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="help-title" className="modal-title">
             Help & shortcuts
@@ -169,15 +156,8 @@ export function CatalogueModal() {
   const [tab, setTab] = useState<'runnable' | 'panels' | 'tier2'>('runnable');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'new' | 'views' | 'az'>('new');
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, setOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(open, dialogRef, () => setOpen(false));
 
   const tier1Filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -211,7 +191,7 @@ export function CatalogueModal() {
       aria-labelledby="cat-title"
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
-      <div className="modal wide">
+      <div className="modal wide" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="cat-title" className="modal-title">
             @ayitsphotography preset catalogue
@@ -348,15 +328,8 @@ export function ConfirmReplaceModal() {
   const file = useEditorStore((s) => s.confirmReplaceFile);
   const confirmReplace = useEditorStore((s) => s.confirmReplace);
   const cancelReplace = useEditorStore((s) => s.cancelReplace);
-
-  useEffect(() => {
-    if (!file) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancelReplace();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [file, cancelReplace]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(Boolean(file), dialogRef, cancelReplace);
 
   if (!file) return null;
 
@@ -368,7 +341,7 @@ export function ConfirmReplaceModal() {
       aria-labelledby="replace-title"
       onClick={(e) => e.target === e.currentTarget && cancelReplace()}
     >
-      <div className="modal">
+      <div className="modal" ref={dialogRef}>
         <div className="modal-header">
           <h2 id="replace-title" className="modal-title">
             Replace current photo?

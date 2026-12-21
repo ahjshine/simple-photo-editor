@@ -1348,15 +1348,15 @@ textarea.text-field {
 /* Toasts (Component I) */
 .toast-stack {
   position: fixed;
-  top: var(--s-4);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: var(--s-6);
+  right: var(--s-6);
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: var(--s-2);
   z-index: 80;
   pointer-events: none;
-  max-width: min(92vw, 440px);
+  max-width: min(92vw, 380px);
 }
 
 .toast {
@@ -1538,8 +1538,11 @@ textarea.text-field {
   }
 
   .toast-stack {
-    top: max(12px, env(safe-area-inset-top));
+    top: calc(64px + env(safe-area-inset-top));
     bottom: auto;
+    left: 12px;
+    right: 12px;
+    align-items: stretch;
   }
 }
 
@@ -2250,8 +2253,8 @@ textarea.text-field {
 }
 .library-actions select,
 .library-actions input:not([hidden]) {
-  flex: 1;
-  min-width: 105px;
+  flex: 0 1 170px;
+  min-width: 112px;
 }
 .library-body {
   display: flex;
