@@ -1,7 +1,8 @@
 import { labels, metadata, type Info, searchPhotos, sortPhotos } from '../engine/catalog';
 import { Places } from './Places';
 import { distance, type Position } from '../engine/location';
-import { faces, matches } from '../engine/people';
+import { detectFacesWithBoxes, faces, matches, type FaceTag } from '../engine/people';
+import { validateIccProfile } from '../engine/colorOutput';
 import {
   hdr,
   batch,
@@ -62,6 +63,7 @@ type Entry = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  faceTags?: FaceTag[];
   title?: string;
   caption?: string;
   copyright?: string;
@@ -401,12 +403,15 @@ export function Library({ close }: { close: () => void }) {
     [printPages, setPrintPages] = useState(true),
     [panoProj, setPanoProj] = useState<PanoramaProjection>('planar'),
     [panoWarp, setPanoWarp] = useState(false),
+    [panoMultiRow, setPanoMultiRow] = useState(false),
+    [iccData, setIccData] = useState<{ bytes: Uint8Array; name: string } | null>(null),
     [watchingName, setWatchingName] = useState(''),
     [videoBusy, setVideoBusy] = useState(false),
     [speed, pace] = useState(3200),
     [shuffle, mix] = useState(false);
   const watcherRef = useRef<FolderWatcher | null>(null);
   const videoAbortRef = useRef<AbortController | null>(null);
+  const iccRef = useRef<HTMLInputElement>(null);
   const [items, set] = useState<Entry[]>([]);
   const [query, search] = useState('');
   const [rank, rate] = useState(0);
@@ -585,6 +590,9 @@ export function Library({ close }: { close: () => void }) {
           headerTitle: printTitle,
           pageNumbers: printPages,
           showCaptions: true,
+          embedIcc: true,
+          iccBytes: iccData?.bytes,
+          iccName: iccData?.name,
         });
       if (action === 'hdr') await hdr(photos, ev, { align: hdrAlign, deghost: hdrDeghost });
       if (action === 'backup') {
@@ -623,6 +631,7 @@ export function Library({ close }: { close: () => void }) {
             projection: panoProj,
             boundaryWarp: panoWarp ? 65 : 0,
             autoCrop: panoWarp,
+            multiRow: panoMultiRow,
           }),
         ]);
       if (action === 'blend') await add([await blend(photos)]);
@@ -1091,6 +1100,14 @@ export function Library({ close }: { close: () => void }) {
                   />
                   Boundary warp
                 </label>
+                <label className="batch-check" title="Solve 2D spanning tree across overlapping multi-row frames">
+                  <input
+                    type="checkbox"
+                    checked={panoMultiRow}
+                    onChange={(e) => setPanoMultiRow(e.target.checked)}
+                  />
+                  Multi-row
+                </label>
               </>
             )}
             <button className="btn-secondary" disabled={busy} onClick={() => void run('zip')}>
@@ -1149,6 +1166,34 @@ export function Library({ close }: { close: () => void }) {
               />
               Page #
             </label>
+            <input
+              ref={iccRef}
+              type="file"
+              accept=".icc,.icm"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                try {
+                  const bytes = new Uint8Array(await f.arrayBuffer());
+                  const info = validateIccProfile(bytes);
+                  const cleanName = f.name.replace(/\.[^.]+$/, '');
+                  setIccData({ bytes, name: cleanName });
+                  notify(`Attached ${info.colorSpace} ICC profile (${cleanName}).`);
+                } catch (err) {
+                  notify(err instanceof Error ? err.message : 'Invalid ICC profile.');
+                }
+              }}
+            />
+            <button
+              className="btn-ghost"
+              disabled={busy}
+              title={iccData ? `Embedded printer profile: ${iccData.name}` : 'Optional .icc/.icm printer profile (defaults to sRGB ICC v2.4)'}
+              onClick={() => iccRef.current?.click()}
+            >
+              {iccData ? `ICC: ${iccData.name.slice(0, 12)}` : 'Load ICC'}
+            </button>
             <button className="btn-secondary" disabled={busy} onClick={() => void run('pdf')}>
               Contact sheet
             </button>
@@ -1218,15 +1263,31 @@ export function Library({ close }: { close: () => void }) {
         </div>
         {item && (
           <div key={item.id} className="photo-meta">
-            <img
-              className={slide ? 'show-slide' : ''}
-              onClick={() => play(false)}
-              src={url || item.thumb}
-              onError={(e) => {
-                if (e.currentTarget.src !== item.thumb) e.currentTarget.src = item.thumb;
-              }}
-              alt={item.file.name}
-            />
+            <div className="face-stage">
+              <img
+                className={slide ? 'show-slide' : ''}
+                onClick={() => play(false)}
+                src={url || item.thumb}
+                onError={(e) => {
+                  if (e.currentTarget.src !== item.thumb) e.currentTarget.src = item.thumb;
+                }}
+                alt={item.file.name}
+              />
+              {(item.faceTags ?? []).map((ft, idx) => (
+                <div
+                  key={idx}
+                  className="face-box"
+                  style={{
+                    left: `${ft.box.x * 100}%`,
+                    top: `${ft.box.y * 100}%`,
+                    width: `${ft.box.width * 100}%`,
+                    height: `${ft.box.height * 100}%`,
+                  }}
+                >
+                  <span>{ft.name || `Face ${idx + 1}`}</span>
+                </div>
+              ))}
+            </div>
             {trash ? (
               <>
                 <button className="btn-secondary" onClick={() => update({ deleted: false })}>
@@ -1365,6 +1426,57 @@ export function Library({ close }: { close: () => void }) {
                   <button className="btn-secondary" disabled={busy} onClick={() => void run('faces')}>
                     Find similar faces
                   </button>
+                  <button
+                    className="btn-ghost"
+                    disabled={busy}
+                    onClick={async () => {
+                      wait(true);
+                      notify('Detecting face boxes…');
+                      try {
+                        const detected = await detectFacesWithBoxes(item.file);
+                        if (!detected.length) {
+                          notify('No faces detected in this photo.');
+                          return;
+                        }
+                        const tags: FaceTag[] = detected.map((d, idx) => ({
+                          box: d.box,
+                          name: item.faceTags?.[idx]?.name ?? '',
+                        }));
+                        update({ faceTags: tags });
+                        notify(`Found ${tags.length} face${tags.length === 1 ? '' : 's'}. Label each box below.`);
+                      } catch (err) {
+                        failure(err);
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  >
+                    Tag faces in photo
+                  </button>
+                  {(item.faceTags ?? []).map((ft, idx) => (
+                    <div className="people-tag-row" key={idx}>
+                      <input
+                        aria-label={`Face ${idx + 1} name`}
+                        placeholder={`Face ${idx + 1}`}
+                        defaultValue={ft.name}
+                        onBlur={(e) => {
+                          const name = e.target.value.trim();
+                          const nextTags = (item.faceTags ?? []).map((t, j) =>
+                            j === idx ? { ...t, name } : t,
+                          );
+                          const mergedPeople = [
+                            ...new Set(
+                              [
+                                ...(item.people ?? '').split(',').map((s) => s.trim()),
+                                ...nextTags.map((t) => t.name.trim()),
+                              ].filter(Boolean),
+                            ),
+                          ].join(', ');
+                          update({ faceTags: nextTags, people: mergedPeople });
+                        }}
+                      />
+                    </div>
+                  ))}
                   {selectedEntries.length > 0 && (
                     <div className="people-tag-row">
                       <input

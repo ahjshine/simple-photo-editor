@@ -1,24 +1,31 @@
-import { Library } from './components/Library';
-import { useDevelop } from './store/useDevelop';
-import { sections, DevelopPanel, type Panel } from './components/DevelopPanel';
-import { Images, FolderOpen } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
-
+import { Images, FolderOpen } from 'lucide-react';
+import { useDevelop } from './store/useDevelop';
+import { sections, type Panel } from './engine/developHelpers';
 import { LeftPanel, TOOLS } from './components/LeftPanel';
 import { FilterStrip } from './components/FilterStrip';
 import { Toolbar } from './components/Toolbar';
 import { CanvasStage } from './components/CanvasStage';
-
 import { RightPanel } from './components/RightPanel';
-const ExportModal = React.lazy(async () => ({
-  default: (await import('./components/ExportModal')).ExportModal,
-}));
 import { CatalogueModal, ConfirmReplaceModal, HelpModal, HistoryModal } from './components/Modals';
 import { ToastStack } from './components/ToastStack';
-import { CommandPalette } from './components/CommandPalette';
 import { useEditorStore } from './store/useEditorStore';
 import { useUiExtras } from './store/useUiExtras';
 import { loadCatalogue } from './data/presets';
+
+const Library = React.lazy(async () => ({
+  default: (await import('./components/Library')).Library,
+}));
+const DevelopPanel = React.lazy(async () => ({
+  default: (await import('./components/DevelopPanel')).DevelopPanel,
+}));
+const ExportModal = React.lazy(async () => ({
+  default: (await import('./components/ExportModal')).ExportModal,
+}));
+const CommandPalette = React.lazy(async () => ({
+  default: (await import('./components/CommandPalette')).CommandPalette,
+}));
+const DEVELOP_PANELS = new Set(Object.keys(sections));
 
 export function App() {
   useDevelop();
@@ -27,6 +34,7 @@ export function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeTool = useEditorStore((s) => s.activeTool);
+  const commandOpen = useUiExtras((s) => s.commandOpen);
   const meta = useEditorStore((s) => s.meta);
   const [split, setSplit] = React.useState(false);
   useEffect(() => {
@@ -180,8 +188,10 @@ export function App() {
         {activeTool === 'filters' && meta && <FilterStrip />}
       </div>
 
-      {activeTool in sections ? (
-        <DevelopPanel key={activeTool} tool={activeTool as Panel} />
+      {DEVELOP_PANELS.has(activeTool) ? (
+        <React.Suspense fallback={<aside className="inspector" />}>
+          <DevelopPanel key={activeTool} tool={activeTool as Panel} />
+        </React.Suspense>
       ) : (
         <RightPanel />
       )}
@@ -194,7 +204,7 @@ export function App() {
           <span>Open</span>
         </button>
         {[...TOOLS]
-          .sort((a, b) => Number(a.id in sections) - Number(b.id in sections))
+          .sort((a, b) => Number(DEVELOP_PANELS.has(a.id)) - Number(DEVELOP_PANELS.has(b.id)))
           .map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -217,7 +227,11 @@ export function App() {
           Library
         </button>
       </nav>
-      {library && <Library close={() => setLibrary(false)} />}
+      {library && (
+        <React.Suspense fallback={null}>
+          <Library close={() => setLibrary(false)} />
+        </React.Suspense>
+      )}
 
       {exportOpen && (
         <React.Suspense fallback={null}>
@@ -228,11 +242,15 @@ export function App() {
       <HelpModal />
       <CatalogueModal />
       <ConfirmReplaceModal />
-      <CommandPalette
-        onOpenPhoto={triggerOpen}
-        onLibrary={() => setLibrary(true)}
-        onToggleSplit={() => setSplit((v) => !v)}
-      />
+      {commandOpen && (
+        <React.Suspense fallback={null}>
+          <CommandPalette
+            onOpenPhoto={triggerOpen}
+            onLibrary={() => setLibrary(true)}
+            onToggleSplit={() => setSplit((v) => !v)}
+          />
+        </React.Suspense>
+      )}
       <ToastStack />
     </div>
   );

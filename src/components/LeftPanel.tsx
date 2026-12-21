@@ -1,4 +1,4 @@
-import { belongs, sections, type Panel } from './DevelopPanel';
+import { belongs, sections, type Panel } from '../engine/developHelpers';
 import {
   Images,
   Spline,

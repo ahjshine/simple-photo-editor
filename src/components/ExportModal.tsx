@@ -3,13 +3,16 @@ import {
   dng,
   encode,
   extension,
+  gainMapJpeg,
   hdrMime,
+  jxl,
   psd,
   tiff,
   tiff16,
   tiff32f,
   watermark,
 } from '../engine/encoders';
+import { detectHdrDisplay, type HdrTransfer } from '../engine/colorOutput';
 import { exportSource } from '../engine/develop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -39,6 +42,8 @@ type ExportFormat =
   | typeof dng
   | typeof hdrMime
   | typeof avif
+  | typeof jxl
+  | typeof gainMapJpeg
   | 'image/jpeg'
   | 'image/png'
   | 'image/webp';
@@ -53,6 +58,7 @@ export function ExportModal() {
   const showToast = useEditorStore((s) => s.showToast);
 
   const [format, setFormat] = useState<ExportFormat>('image/jpeg');
+  const [transfer, setTransfer] = useState<HdrTransfer>('srgb');
   const [mark, setMark] = useState('');
   const [sharpen, setSharpen] = useState<'none' | 'low' | 'standard' | 'high'>('none');
   const [limit, setLimit] = useState('');
@@ -64,6 +70,7 @@ export function ExportModal() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const maxLongEdge = useMemo(() => getMaxExportLongEdge(), []);
+  const hdrCaps = useMemo(() => detectHdrDisplay(), []);
 
   const naturalOut = useMemo(() => {
     if (!meta) return { width: 0, height: 0 };
@@ -142,23 +149,27 @@ export function ExportModal() {
         height: targetDims.height,
         includeCrop: true,
         includeText: true,
-        fillBackground: format === 'image/jpeg' ? '#FFFFFF' : undefined,
+        fillBackground: format === 'image/jpeg' || format === gainMapJpeg ? '#FFFFFF' : undefined,
       });
 
       setExportingText('Exporting… 70%');
 
       applyOutputSharpening(outCanvas, sharpen);
       watermark(outCanvas, mark);
-      let blob = await encode(outCanvas, format, quality);
+      let blob = await encode(outCanvas, format, quality, { transfer });
       const maxKb = Number(limit);
       if (
         Number.isFinite(maxKb) &&
         maxKb > 0 &&
-        (format === 'image/jpeg' || format === 'image/webp' || format === avif)
+        (format === 'image/jpeg' ||
+          format === gainMapJpeg ||
+          format === 'image/webp' ||
+          format === avif ||
+          format === jxl)
       ) {
         const max = maxKb * 1024;
         for (let q = quality - 5; blob && blob.size > max && q >= 5; q -= 5)
-          blob = await encode(outCanvas, format, q);
+          blob = await encode(outCanvas, format, q, { transfer });
         if (blob && blob.size > max) {
           setExportingText(null);
           setErrorMsg('Reduce the dimensions or increase the file size limit.');
@@ -173,13 +184,13 @@ export function ExportModal() {
         return;
       }
 
-      // Check the file type the browser actually produced (e.g. WebP / AVIF fallback to PNG)
+      // Check the file type the browser actually produced (e.g. WebP / AVIF / JXL fallback to PNG)
       const actualMime = blob.type;
       let fallbackNotice = '';
       let expectedExt = extension(format);
-      if ((format === 'image/webp' || format === avif) && actualMime !== format) {
+      if ((format === 'image/webp' || format === avif || format === jxl) && actualMime !== format) {
         const ext = actualMime === 'image/png' ? 'png' : 'jpg';
-        const wanted = format === avif ? 'AVIF' : 'WebP';
+        const wanted = format === avif ? 'AVIF' : format === jxl ? 'JXL' : 'WebP';
         expectedExt = `.${ext}`;
         fallbackNotice = `This browser couldn't encode ${wanted}, so it saved as ${ext.toUpperCase()}.`;
       }
@@ -272,9 +283,11 @@ export function ExportModal() {
               {(
                 [
                   { id: 'image/jpeg', label: 'JPEG' },
+                  { id: gainMapJpeg, label: 'HDR JPEG' },
                   { id: 'image/png', label: 'PNG' },
                   { id: 'image/webp', label: 'WebP' },
                   { id: avif, label: 'AVIF' },
+                  { id: jxl, label: 'JXL' },
                   { id: tiff, label: 'TIFF' },
                   { id: tiff16, label: 'TIFF 16' },
                   { id: tiff32f, label: 'Float TIFF' },
@@ -296,7 +309,11 @@ export function ExportModal() {
             </div>
           </div>
 
-          {(format === 'image/jpeg' || format === 'image/webp' || format === avif) && (
+          {(format === 'image/jpeg' ||
+            format === gainMapJpeg ||
+            format === 'image/webp' ||
+            format === avif ||
+            format === jxl) && (
             <AdjustmentSlider
               id="exp-quality"
               label="Quality"
@@ -311,7 +328,11 @@ export function ExportModal() {
             />
           )}
 
-          {(format === 'image/jpeg' || format === 'image/webp' || format === avif) && (
+          {(format === 'image/jpeg' ||
+            format === gainMapJpeg ||
+            format === 'image/webp' ||
+            format === avif ||
+            format === jxl) && (
             <label className="field">
               Maximum size in KB
               <input
@@ -325,6 +346,23 @@ export function ExportModal() {
             </label>
           )}
           <label className="field">
+            Transfer function
+            <select
+              className="select-field"
+              value={transfer}
+              onChange={(e) => setTransfer(e.target.value as HdrTransfer)}
+              disabled={format === dng || format === hdrMime || format === tiff32f || format === gainMapJpeg}
+            >
+              <option value="srgb">SDR · sRGB</option>
+              <option value="pq">HDR · BT.2100 PQ (ST 2084)</option>
+              <option value="hlg">HDR · BT.2100 HLG</option>
+            </select>
+            <span className="inspector-hint">
+              Display: {hdrCaps.summary}
+              {format === gainMapJpeg ? ' · embeds ISO 21496-1 + MPF gain map' : ''}
+            </span>
+          </label>
+          <label className="field">
             Watermark
             <input
               className="text-field"
@@ -333,7 +371,7 @@ export function ExportModal() {
               onChange={(e) => setMark(e.target.value)}
             />
           </label>
-          {format === 'image/jpeg' && meta.hasTransparency && (
+          {(format === 'image/jpeg' || format === gainMapJpeg) && meta.hasTransparency && (
             <div className="warning-banner">
               JPEG doesn't support transparency. Transparent areas will be filled with white.
             </div>

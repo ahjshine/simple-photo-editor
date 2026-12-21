@@ -2766,12 +2766,59 @@ textarea.text-field {
   border-radius: 6px;
 }
 .export-format-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 @media (max-width: 560px) {
   .export-format-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+.face-stage {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+.face-stage img {
+  width: 100%;
+  display: block;
+}
+.face-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8);
+}
+.face-box span {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 2px);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.tile-map-wrap {
+  position: relative;
+}
+.tile-pin-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.tile-map-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
 }
 .sync-groups {
   display: flex;

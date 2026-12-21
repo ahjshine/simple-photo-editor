@@ -1,8 +1,10 @@
 import { markClipped, useClipping } from '../engine/clipping';
 import { visualizeSpotsPixels } from '../engine/enhance';
 import { useUiExtras } from '../store/useUiExtras';
-import { Drawing } from './Local';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const Drawing = React.lazy(async () => ({
+  default: (await import('./Local')).Drawing,
+}));
 import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { renderPhoto } from '../engine/renderer';
@@ -538,7 +540,11 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
               (shadows || highlights) && (
                 <canvas aria-hidden="true" className="clipping" ref={warning} />
               )}
-            {!split && !comparing && <Drawing />}
+            {!split && !comparing && ['mask', 'repair', 'color'].includes(activeTool) && (
+              <React.Suspense fallback={null}>
+                <Drawing />
+              </React.Suspense>
+            )}
             {split && !comparing && !isCropMode && (
               <div className="split">
                 <canvas

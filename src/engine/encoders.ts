@@ -1,4 +1,10 @@
 import { linear, radiance } from './brackets';
+import {
+  applyHdrTransfer,
+  buildGainMapPixels,
+  encodeGainMapJpegBytes,
+  type HdrTransfer,
+} from './colorOutput';
 
 export const tiff = 'image/tiff';
 export const tiff16 = 'image/tiff;bits=16';
@@ -6,6 +12,8 @@ export const tiff32f = 'image/tiff;bits=32';
 export const dng = 'image/x-adobe-dng';
 export const hdrMime = 'image/vnd.radiance';
 export const avif = 'image/avif';
+export const jxl = 'image/jxl';
+export const gainMapJpeg = 'image/jpeg;hdr=gainmap';
 export const psd = 'image/vnd.adobe.photoshop';
 
 export function extension(type: string) {
@@ -23,7 +31,9 @@ export function extension(type: string) {
               ? '.webp'
               : type === avif
                 ? '.avif'
-                : '.jpg';
+                : type === jxl
+                  ? '.jxl'
+                  : '.jpg';
 }
 
 const LINEAR_LUT = Float32Array.from({ length: 256 }, (_, i) => linear(i / 255));
@@ -209,7 +219,54 @@ export function encodeHdrBytes(pixel: Uint8ClampedArray, w: number, h: number): 
   return radiance(sum, w, h);
 }
 
-export async function encode(canvas: HTMLCanvasElement, type: string, quality: number) {
+export async function encode(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality: number,
+  options?: { transfer?: HdrTransfer; headroomStops?: number },
+) {
+  let workCanvas = canvas;
+  const transfer = options?.transfer ?? 'srgb';
+  if (
+    transfer !== 'srgb' &&
+    type !== dng &&
+    type !== hdrMime &&
+    type !== tiff32f &&
+    type !== gainMapJpeg
+  ) {
+    workCanvas = document.createElement('canvas');
+    workCanvas.width = canvas.width;
+    workCanvas.height = canvas.height;
+    const ctx = canvas.getContext('2d')!;
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const enc = applyHdrTransfer(img.data, transfer);
+    workCanvas
+      .getContext('2d')!
+      .putImageData(new ImageData(new Uint8ClampedArray(enc), canvas.width, canvas.height), 0, 0);
+  }
+  if (type === gainMapJpeg) {
+    const primaryBlob = await new Promise<Blob | null>((ok) =>
+      canvas.toBlob(ok, 'image/jpeg', quality / 100),
+    );
+    if (!primaryBlob) return null;
+    const { width: w, height: h } = canvas;
+    const sdr = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
+    const { minLog2, maxLog2, pixels } = buildGainMapPixels(sdr, w, h, options?.headroomStops ?? 2.0);
+    const gmCanvas = document.createElement('canvas');
+    gmCanvas.width = w;
+    gmCanvas.height = h;
+    gmCanvas
+      .getContext('2d')!
+      .putImageData(new ImageData(new Uint8ClampedArray(pixels), w, h), 0, 0);
+    const gmBlob = await new Promise<Blob | null>((ok) =>
+      gmCanvas.toBlob(ok, 'image/jpeg', Math.min(0.88, Math.max(0.6, quality / 100))),
+    );
+    if (!gmBlob) return primaryBlob;
+    const primaryBytes = new Uint8Array(await primaryBlob.arrayBuffer());
+    const gmBytes = new Uint8Array(await gmBlob.arrayBuffer());
+    const merged = encodeGainMapJpegBytes(primaryBytes, gmBytes, minLog2, maxLog2);
+    return new Blob([new Uint8Array(merged)], { type: 'image/jpeg' });
+  }
   if (
     type !== psd &&
     type !== tiff &&
@@ -218,9 +275,9 @@ export async function encode(canvas: HTMLCanvasElement, type: string, quality: n
     type !== dng &&
     type !== hdrMime
   )
-    return new Promise<Blob | null>((ok) => canvas.toBlob(ok, type, quality / 100));
-  const { width: w, height: h } = canvas;
-  const pixel = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
+    return new Promise<Blob | null>((ok) => workCanvas.toBlob(ok, type, quality / 100));
+  const { width: w, height: h } = workCanvas;
+  const pixel = workCanvas.getContext('2d')!.getImageData(0, 0, w, h).data;
   if (type === tiff16) return new Blob([new Uint8Array(encodeTiff16Bytes(pixel, w, h))], { type: tiff });
   if (type === tiff32f) return new Blob([new Uint8Array(encodeTiff32fBytes(pixel, w, h))], { type: tiff });
   if (type === dng) return new Blob([new Uint8Array(encodeLinearDngBytes(pixel, w, h))], { type: dng });

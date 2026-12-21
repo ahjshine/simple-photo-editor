@@ -74,6 +74,7 @@ export async function blend(photos: Photo[]) {
   ctx.putImageData(image, 0, 0);
   return new File([await png(first)], 'Exposure blend.png', { type: 'image/png' });
 }
+import { buildSrgbIccProfile, embedIccIntoPdfBytes } from './colorOutput';
 import {
   buildPrintPages,
   fitRect,
@@ -83,15 +84,21 @@ import {
 } from './printLayout';
 export type { PrintOptions, PaperKey };
 
+export type PdfIccOptions = {
+  iccBytes?: Uint8Array;
+  iccName?: string;
+  embedIcc?: boolean;
+};
+
 export async function contactSheet(
   photos: Photo[],
-  paperOrOptions: PaperKey | PrintOptions | string = 'a4',
+  paperOrOptions: PaperKey | (PrintOptions & PdfIccOptions) | string = 'a4',
   columns = 3,
 ) {
-  const opts: PrintOptions =
+  const opts: PrintOptions & PdfIccOptions =
     typeof paperOrOptions === 'string'
-      ? { paper: paperOrOptions as PaperKey, columns, style: 'contact', showCaptions: true }
-      : { showCaptions: true, ...paperOrOptions };
+      ? { paper: paperOrOptions as PaperKey, columns, style: 'contact', showCaptions: true, embedIcc: true }
+      : { showCaptions: true, embedIcc: true, ...paperOrOptions };
   const paperKey = opts.paper ?? 'a4';
   const orientation = opts.orientation ?? 'portrait';
   const sizePt = getPaperSizePt(paperKey, orientation);
@@ -172,7 +179,14 @@ export async function contactSheet(
       : opts.style === 'single'
         ? 'print-layout.pdf'
         : 'contact-sheet.pdf';
-  pdf.save(outName);
+  if (opts.embedIcc !== false) {
+    const rawPdf = new Uint8Array(pdf.output('arraybuffer'));
+    const icc = opts.iccBytes ?? buildSrgbIccProfile();
+    const taggedPdf = embedIccIntoPdfBytes(rawPdf, icc, opts.iccName ?? 'sRGB IEC61966-2.1');
+    saveFile(new Blob([new Uint8Array(taggedPdf)], { type: 'application/pdf' }), outName);
+  } else {
+    pdf.save(outName);
+  }
 }
 
 export function clampSeamGain(gain: number): number {
@@ -198,7 +212,7 @@ function thumbnailLuma(source: HTMLCanvasElement, h = 112) {
 function matchPair(
   left: HTMLCanvasElement,
   right: HTMLCanvasElement,
-): { x: number; y: number; vertical?: boolean } {
+): { x: number; y: number; vertical?: boolean; score: number } {
   const h = 112;
   const a = thumbnailLuma(left, h);
   const b = thumbnailLuma(right, h);
@@ -243,6 +257,7 @@ function matchPair(
     return {
       x: Math.round((fwd.dx * left.width) / a.width),
       y: Math.round((fwd.dy * left.height) / h),
+      score: fwd.best,
     };
   }
   const rev = scanHorizontal(b, a);
@@ -250,6 +265,7 @@ function matchPair(
     return {
       x: -Math.round((rev.dx * left.width) / a.width),
       y: -Math.round((rev.dy * left.height) / h),
+      score: rev.best,
     };
   }
 
@@ -288,6 +304,7 @@ function matchPair(
       x: Math.round((vx * left.width) / a.width),
       y: Math.round((vy * left.height) / h),
       vertical: true,
+      score: bestV,
     };
   }
   throw Error(
@@ -345,7 +362,60 @@ export type PanoramaOptions = {
   hfovDeg?: number;
   boundaryWarp?: number; // 0..100
   autoCrop?: boolean;
+  multiRow?: boolean;
 };
+
+export type GridEdge = { from: number; to: number; dx: number; dy: number; score: number };
+
+/**
+ * Solves 2D positions for arbitrary multi-row panorama grids (e.g. 2x2, 2x3, snake captures)
+ * by building a maximum-correlation spanning tree rooted at frame 0.
+ */
+export function solvePanoramaGrid(
+  count: number,
+  edges: GridEdge[],
+): Array<{ x: number; y: number; connected: boolean }> {
+  if (count <= 0) return [];
+  const adj: Array<Array<{ to: number; dx: number; dy: number; score: number }>> = Array.from(
+    { length: count },
+    () => [],
+  );
+  for (const e of edges) {
+    if (e.from < 0 || e.from >= count || e.to < 0 || e.to >= count || e.from === e.to) continue;
+    adj[e.from].push({ to: e.to, dx: e.dx, dy: e.dy, score: e.score });
+    adj[e.to].push({ to: e.from, dx: -e.dx, dy: -e.dy, score: e.score });
+  }
+  const positions = Array.from({ length: count }, () => ({ x: 0, y: 0, connected: false }));
+  positions[0].connected = true;
+  const visited = new Set<number>([0]);
+  while (visited.size < count) {
+    let best: { to: number; x: number; y: number; score: number } | null = null;
+    for (const u of visited) {
+      for (const e of adj[u]) {
+        if (visited.has(e.to)) continue;
+        if (!best || e.score > best.score) {
+          best = { to: e.to, x: positions[u].x + e.dx, y: positions[u].y + e.dy, score: e.score };
+        }
+      }
+    }
+    if (!best) break;
+    positions[best.to] = { x: best.x, y: best.y, connected: true };
+    visited.add(best.to);
+  }
+  return positions;
+}
+
+function tryMatchPair(
+  left: HTMLCanvasElement,
+  right: HTMLCanvasElement,
+): { x: number; y: number; vertical: boolean; score: number } | null {
+  try {
+    const m = matchPair(left, right);
+    return { x: m.x, y: m.y, vertical: Boolean(m.vertical), score: m.score };
+  } catch {
+    return null;
+  }
+}
 
 function sampleBilinear(
   src: Uint8ClampedArray,
@@ -512,28 +582,53 @@ function warpPanoramaCanvas(source: HTMLCanvasElement, options: PanoramaOptions)
 }
 
 export async function panorama(photos: Photo[], options: PanoramaOptions = {}) {
-  const frames: HTMLCanvasElement[] = [],
-    positions = [{ x: 0, y: 0 }];
-  let isVertical = false;
-  for (const [i, photo] of photos.entries()) {
+  const frames: HTMLCanvasElement[] = [];
+  for (const photo of photos) {
     const c = await renderEntry(photo, Math.min(2400, Math.floor(12000 / photos.length)));
-    if (i) {
-      const prev = frames[i - 1];
-      if (prev.width !== c.width || prev.height !== c.height)
-        throw Error('Choose frames of the same dimensions.');
-      const offset = matchPair(prev, c);
-      if (i === 1 && offset.vertical) isVertical = true;
-      positions.push({ x: positions[i - 1].x + offset.x, y: positions[i - 1].y + offset.y });
+    if (frames.length && (frames[0].width !== c.width || frames[0].height !== c.height)) {
+      throw Error('Choose frames of the same dimensions.');
     }
     frames.push(c);
   }
+  let positions: Array<{ x: number; y: number }> = [{ x: 0, y: 0 }];
+  let isVertical = false;
+  let isGrid = false;
+
+  if (options.multiRow && frames.length >= 3 && frames.length <= 12) {
+    const edges: GridEdge[] = [];
+    for (let i = 0; i < frames.length; i++) {
+      for (let j = i + 1; j < frames.length; j++) {
+        const m = tryMatchPair(frames[i], frames[j]);
+        if (m) edges.push({ from: i, to: j, dx: m.x, dy: m.y, score: m.score });
+      }
+    }
+    const solved = solvePanoramaGrid(frames.length, edges);
+    if (solved.some((p) => !p.connected)) {
+      throw Error('Could not connect all frames in the panorama grid. Ensure every frame overlaps a neighbor.');
+    }
+    positions = solved.map(({ x, y }) => ({ x, y }));
+    const spanX = Math.max(...positions.map((p) => p.x)) - Math.min(...positions.map((p) => p.x));
+    const spanY = Math.max(...positions.map((p) => p.y)) - Math.min(...positions.map((p) => p.y));
+    isGrid = spanX > frames[0].width * 0.15 && spanY > frames[0].height * 0.15;
+    isVertical = !isGrid && spanY > spanX;
+  } else {
+    for (let i = 1; i < frames.length; i++) {
+      const offset = matchPair(frames[i - 1], frames[i]);
+      if (i === 1 && offset.vertical) isVertical = true;
+      positions.push({ x: positions[i - 1].x + offset.x, y: positions[i - 1].y + offset.y });
+    }
+  }
+
   // Normalize coordinates so every frame starts at >= 0
   const minX = Math.min(...positions.map((p) => p.x));
   const minY = Math.min(...positions.map((p) => p.y));
   const maxX = Math.max(...positions.map((p) => p.x));
   const maxY = Math.max(...positions.map((p) => p.y));
   const out = document.createElement('canvas');
-  if (isVertical) {
+  if (isGrid) {
+    out.width = maxX - minX + frames[0].width;
+    out.height = maxY - minY + frames[0].height;
+  } else if (isVertical) {
     out.width = frames[0].width + minX - maxX;
     out.height = maxY - minY + frames[0].height;
     if (out.width < 1 || out.height < 1) throw Error('The frames have too much horizontal drift.');
@@ -544,31 +639,52 @@ export async function panorama(photos: Photo[], options: PanoramaOptions = {}) {
   }
   const ctx = out.getContext('2d')!;
   frames.forEach((c, i) => {
-    const x = positions[i].x - (isVertical ? maxX : minX);
-    const y = positions[i].y - (isVertical ? minY : maxY);
+    const x = positions[i].x - (isGrid ? minX : isVertical ? maxX : minX);
+    const y = positions[i].y - (isGrid ? minY : isVertical ? minY : maxY);
     if (i) {
       const prev = frames[i - 1];
-      const prevX = positions[i - 1].x - (isVertical ? maxX : minX);
-      const prevY = positions[i - 1].y - (isVertical ? minY : maxY);
+      const prevX = positions[i - 1].x - (isGrid ? minX : isVertical ? maxX : minX);
+      const prevY = positions[i - 1].y - (isGrid ? minY : isVertical ? minY : maxY);
       const overlapX = Math.max(0, Math.min(prevX + prev.width, x + c.width) - Math.max(prevX, x));
       const overlapY = Math.max(0, Math.min(prevY + prev.height, y + c.height) - Math.max(prevY, y));
       const reverseX = !isVertical && positions[i].x < positions[i - 1].x;
-      matchSeamExposure(prev, c, overlapX, isVertical, overlapY, reverseX);
-      const layer = c.getContext('2d')!;
-      layer.globalCompositeOperation = 'destination-in';
-      const g = isVertical
-        ? layer.createLinearGradient(0, 0, 0, Math.max(1, overlapY))
-        : positions[i].x >= positions[i - 1].x
-          ? layer.createLinearGradient(0, 0, Math.max(1, overlapX), 0)
-          : layer.createLinearGradient(c.width, 0, c.width - Math.max(1, overlapX), 0);
-      // Smooth cosine-like ramp
-      g.addColorStop(0.0, 'rgba(0,0,0,0)');
-      g.addColorStop(0.25, 'rgba(0,0,0,0.2)');
-      g.addColorStop(0.5, 'rgba(0,0,0,0.5)');
-      g.addColorStop(0.75, 'rgba(0,0,0,0.8)');
-      g.addColorStop(1.0, 'rgba(0,0,0,1)');
-      layer.fillStyle = g;
-      layer.fillRect(0, 0, c.width, c.height);
+      if (isGrid) {
+        // 2D feathered blending for multi-row grids so row & column seams both dissolve smoothly
+        const feather = Math.max(8, Math.min(64, Math.floor(Math.min(c.width, c.height) * 0.12)));
+        const layer = c.getContext('2d')!;
+        layer.globalCompositeOperation = 'destination-in';
+        const gx = layer.createLinearGradient(0, 0, c.width, 0);
+        gx.addColorStop(0, 'rgba(0,0,0,0.05)');
+        gx.addColorStop(feather / c.width, 'rgba(0,0,0,1)');
+        gx.addColorStop(1 - feather / c.width, 'rgba(0,0,0,1)');
+        gx.addColorStop(1, 'rgba(0,0,0,0.05)');
+        layer.fillStyle = gx;
+        layer.fillRect(0, 0, c.width, c.height);
+        const gy = layer.createLinearGradient(0, 0, 0, c.height);
+        gy.addColorStop(0, 'rgba(0,0,0,0.05)');
+        gy.addColorStop(feather / c.height, 'rgba(0,0,0,1)');
+        gy.addColorStop(1 - feather / c.height, 'rgba(0,0,0,1)');
+        gy.addColorStop(1, 'rgba(0,0,0,0.05)');
+        layer.fillStyle = gy;
+        layer.fillRect(0, 0, c.width, c.height);
+      } else {
+        matchSeamExposure(prev, c, overlapX, isVertical, overlapY, reverseX);
+        const layer = c.getContext('2d')!;
+        layer.globalCompositeOperation = 'destination-in';
+        const g = isVertical
+          ? layer.createLinearGradient(0, 0, 0, Math.max(1, overlapY))
+          : positions[i].x >= positions[i - 1].x
+            ? layer.createLinearGradient(0, 0, Math.max(1, overlapX), 0)
+            : layer.createLinearGradient(c.width, 0, c.width - Math.max(1, overlapX), 0);
+        // Smooth cosine-like ramp
+        g.addColorStop(0.0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.25, 'rgba(0,0,0,0.2)');
+        g.addColorStop(0.5, 'rgba(0,0,0,0.5)');
+        g.addColorStop(0.75, 'rgba(0,0,0,0.8)');
+        g.addColorStop(1.0, 'rgba(0,0,0,1)');
+        layer.fillStyle = g;
+        layer.fillRect(0, 0, c.width, c.height);
+      }
     }
     ctx.drawImage(c, x, y);
   });

@@ -1,10 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
 import { create } from 'zustand';
 import { useEditorStore as store } from '../store/useEditorStore';
-import { change } from './DevelopPanel';
+import { change } from '../engine/developHelpers';
 import { AdjustmentSlider as Slider } from './AdjustmentSlider';
 import { getRotatedSize, getStraightenCoverScale } from '../engine/geometry';
 import { computeWbFromNeutralRgb } from '../engine/enhance';
+import { inspectLocalOnnxHeader, OPTIONAL_AI_MODELS } from '../engine/aiModels';
 import { useUiExtras } from '../store/useUiExtras';
 type Point = { x: number; y: number };
 type Mask = {
@@ -332,6 +333,8 @@ export function Drawing() {
 }
 export function LocalPanel() {
   const [threshold, setThreshold] = useState(50);
+  const [modelNote, setModelNote] = useState('');
+  const onnxRef = useRef<HTMLInputElement>(null);
   const {
     activeTool: tool,
     editState: { develop: d },
@@ -402,18 +405,49 @@ export function LocalPanel() {
         />
       )}
       {auto ? (
-        <button
-          className="btn-secondary"
-          onClick={() =>
-            addShape(
-              mode === 'Luminance range'
-                ? { kind: 'luminanceRange', lo: threshold / 100, hi: 1, lo_feather: 0.15, hi_feather: 0 }
-                : { kind: mode.toLowerCase() },
-            )
-          }
-        >
-          Apply {mode.toLowerCase()}
-        </button>
+        <>
+          <button
+            className="btn-secondary"
+            onClick={() =>
+              addShape(
+                mode === 'Luminance range'
+                  ? { kind: 'luminanceRange', lo: threshold / 100, hi: 1, lo_feather: 0.15, hi_feather: 0 }
+                  : { kind: mode.toLowerCase() },
+              )
+            }
+          >
+            Apply {mode.toLowerCase()}
+          </button>
+          {mode !== 'Luminance range' && (
+            <div className="note-box">
+              {OPTIONAL_AI_MODELS[0].name} weights (~{OPTIONAL_AI_MODELS[0].approxSizeMb} MB) are not
+              bundled. Using built-in local mask engine; supply a local <code>.onnx</code> to inspect
+              compatibility.
+              <input
+                ref={onnxRef}
+                type="file"
+                accept=".onnx"
+                hidden
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  const head = new Uint8Array(await f.slice(0, 64).arrayBuffer());
+                  const check = inspectLocalOnnxHeader(head);
+                  setModelNote(
+                    check.valid
+                      ? `Valid ONNX header (${(f.size / 1048576).toFixed(1)} MB). Runtime execution requires WebGPU ONNX backend.`
+                      : check.reason ?? 'Unrecognized model file.',
+                  );
+                }}
+              />
+              <button className="btn-ghost" type="button" onClick={() => onnxRef.current?.click()}>
+                Check local .onnx
+              </button>
+              {modelNote && <small role="status">{modelNote}</small>}
+            </div>
+          )}
+        </>
       ) : (
         <p className="inspector-hint">
           {mode === 'Clone'
