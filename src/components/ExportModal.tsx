@@ -8,6 +8,7 @@ import { getMaxExportLongEdge, renderPhoto } from '../engine/renderer';
 import { getSuggestedExportName } from '../engine/imageLoader';
 import { AdjustmentSlider } from './AdjustmentSlider';
 import { useDialogA11y } from './useDialogA11y';
+import { applyOutputSharpening, formatExportTemplate } from '../engine/enhance';
 
 export function sanitizeDownloadName(raw: string, extWithDot: string): string {
   const cleaned = raw
@@ -32,6 +33,7 @@ export function ExportModal() {
 
   const [format, setFormat] = useState<ExportFormat>('image/jpeg');
   const [mark, setMark] = useState('');
+  const [sharpen, setSharpen] = useState<'none' | 'low' | 'standard' | 'high'>('none');
   const [limit, setLimit] = useState('');
   const [quality, setQuality] = useState(90);
   const [sizeMode, setSizeMode] = useState<'original' | 'custom'>('original');
@@ -124,6 +126,7 @@ export function ExportModal() {
 
       setExportingText('Exporting… 70%');
 
+      applyOutputSharpening(outCanvas, sharpen);
       watermark(outCanvas, mark);
       let blob = await encode(outCanvas, format, quality);
       const maxKb = Number(limit);
@@ -154,10 +157,11 @@ export function ExportModal() {
         expectedExt = `.${ext}`;
         fallbackNotice = `This browser couldn't encode WebP, so it saved as ${ext.toUpperCase()}.`;
       }
-      const finalName = sanitizeDownloadName(
+      const expandedName = formatExportTemplate(
         fileName.trim() || getSuggestedExportName(meta.name, actualMime),
-        expectedExt,
+        { name: snapMeta.name, filter: snapState.filter?.id ?? 'original' },
       );
+      const finalName = sanitizeDownloadName(expandedName, expectedExt);
 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -218,7 +222,23 @@ export function ExportModal() {
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
             />
+            <span className="inspector-hint">
+              Tokens: <code>{'{name}'}</code>, <code>{'{date}'}</code>, <code>{'{filter}'}</code>
+            </span>
           </div>
+          <label className="field">
+            Output sharpening
+            <select
+              className="select-field"
+              value={sharpen}
+              onChange={(e) => setSharpen(e.target.value as typeof sharpen)}
+            >
+              <option value="none">None</option>
+              <option value="low">Low (screen)</option>
+              <option value="standard">Standard</option>
+              <option value="high">High (print)</option>
+            </select>
+          </label>
 
           <div className="form-field">
             <span className="form-label">Format</span>
@@ -255,7 +275,7 @@ export function ExportModal() {
               unit="%"
               value={quality}
               onChange={setQuality}
-              onCommit={() => {}}
+              onCommit={() => { }}
               onReset={() => setQuality(90)}
             />
           )}

@@ -199,6 +199,69 @@ export function fromXmpDetailed(text: string): PresetImportReport {
 export function fromXmp(text: string) {
   return fromXmpDetailed(text).settings;
 }
+const reverseFields: Record<string, string> = Object.fromEntries(
+  Object.entries(fields).map(([xmpKey, devPath]) => [devPath, xmpKey]),
+);
+function xmlEscape(s: string): string {
+  return s
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+/**
+ * Generates an Adobe Camera Raw-compatible XMP sidecar from LightCraft develop settings.
+ */
+export function toXmpSidecar(develop: Settings, title?: string): string {
+  const attrs: string[] = ['xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"'];
+  const children: string[] = [];
+  if (title) attrs.push(`crs:Name="${xmlEscape(title)}"`);
+  attrs.push('crs:ProcessVersion="11.0"');
+  for (const [k, v] of Object.entries(develop)) {
+    if (k === 'treatment' && (v === 'bw' || v === 'color')) {
+      attrs.push(`crs:ConvertToGrayscale="${v === 'bw' ? 'True' : 'False'}"`);
+      continue;
+    }
+    if (k === 'optics.remove_ca' && typeof v === 'boolean') {
+      attrs.push(`crs:AutoLateralCA="${v ? '1' : '0'}"`);
+      continue;
+    }
+    if (k === 'optics.lens_profile' && typeof v === 'boolean') {
+      attrs.push(`crs:LensProfileEnable="${v ? '1' : '0'}"`);
+      continue;
+    }
+    if (k === 'geometry.constrain_crop' && typeof v === 'boolean') {
+      attrs.push(`crs:ConstrainCrop="${v ? 'True' : 'False'}"`);
+      continue;
+    }
+    const curveTag = Object.entries(XMP_CURVE_FIELDS).find(([, path]) => path === k)?.[0];
+    if (curveTag && Array.isArray(v)) {
+      const items = (v as { x: number; y: number }[])
+        .filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y))
+        .map((p) => `          <rdf:li>${Math.round(p.x * 255)}, ${Math.round(p.y * 255)}</rdf:li>`)
+        .join('\n');
+      if (items) {
+        children.push(`      <crs:${curveTag}>\n        <rdf:Seq>\n${items}\n        </rdf:Seq>\n      </crs:${curveTag}>`);
+      }
+      continue;
+    }
+    const xmpKey = reverseFields[k];
+    if (xmpKey && typeof v === 'number' && Number.isFinite(v)) {
+      attrs.push(`crs:${xmpKey}="${Number(v.toFixed(4))}"`);
+    }
+  }
+  const attrStr = attrs.map((a) => `      ${a}`).join('\n');
+  const body = children.length ? `>\n${children.join('\n')}\n    </rdf:Description>` : ' />';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about=""
+${attrStr}${body}
+  </rdf:RDF>
+</x:xmpmeta>
+`;
+}
 function flattenSafe(obj: Settings, prefix = ''): { flat: Settings; skipped: string[] } {
   const flat: Settings = {};
   const skipped: string[] = [];

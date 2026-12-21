@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { FilterDetails } from './FilterStrip';
 import { useEditorStore } from '../store/useEditorStore';
+import { useUiExtras, type CropOverlay } from '../store/useUiExtras';
+import { detectAutoStraightenAngle } from '../engine/enhance';
 import { AdjustmentSlider } from './AdjustmentSlider';
 import { DEFAULT_ADJUST, type AdjustKey, type TextAlign, type TextFont } from '../types/editor';
 import { fitAspectCrop, getRotatedSize } from '../engine/geometry';
@@ -50,7 +52,7 @@ const TEXT_FONTS: Array<{ id: TextFont; label: string }> = [
 ];
 
 const RATIOS: Array<{
-  id: 'free' | 'original' | '1:1' | '4:5' | '16:9';
+  id: 'free' | 'original' | '1:1' | '4:5' | '5:7' | '2:3' | '4:3' | '16:9' | '16:10';
   label: string;
   aspect: number | null;
 }> = [
@@ -58,7 +60,11 @@ const RATIOS: Array<{
   { id: 'original', label: 'Original', aspect: -1 },
   { id: '1:1', label: '1:1', aspect: 1 },
   { id: '4:5', label: '4:5', aspect: 4 / 5 },
+  { id: '5:7', label: '5:7', aspect: 5 / 7 },
+  { id: '2:3', label: '2:3', aspect: 2 / 3 },
+  { id: '4:3', label: '4:3', aspect: 4 / 3 },
   { id: '16:9', label: '16:9', aspect: 16 / 9 },
+  { id: '16:10', label: '16:10', aspect: 16 / 10 },
 ];
 
 const groups = ['Light', 'Color', 'Detail', 'Effects', 'Lens blur'];
@@ -157,9 +163,34 @@ export function RightPanel() {
 
   const activePreset = getPresetById(editState.filter?.id);
   const activeText = editState.texts.find((t) => t.id === selectedTextId) ?? editState.texts[0] ?? null;
+  const cropOverlay = useUiExtras((s) => s.cropOverlay);
+  const setCropOverlay = useUiExtras((s) => s.setCropOverlay);
+
+  const handleAutoStraighten = () => {
+    const src = useEditorStore.getState().previewSource;
+    if (!src) return;
+    const c = document.createElement('canvas');
+    const maxEdge = 240;
+    const scale = Math.min(1, maxEdge / Math.max(src.width, src.height));
+    c.width = Math.max(8, Math.round(src.width * scale));
+    c.height = Math.max(8, Math.round(src.height * scale));
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    const angle = detectAutoStraightenAngle(
+      ctx.getImageData(0, 0, c.width, c.height).data,
+      c.width,
+      c.height,
+      15,
+    );
+    updateCropDraft({ straighten: angle });
+    useEditorStore
+      .getState()
+      .showToast(angle === 0 ? 'Horizon already level' : `Straightened ${angle > 0 ? '+' : ''}${angle}°`);
+  };
 
   const handleRatioSelect = (
-    ratioId: 'free' | 'original' | '1:1' | '4:5' | '16:9',
+    ratioId: 'free' | 'original' | '1:1' | '4:5' | '5:7' | '2:3' | '4:3' | '16:9' | '16:10',
     aspect: number | null,
   ) => {
     if (!meta) return;
@@ -385,12 +416,30 @@ export function RightPanel() {
                   label="Straighten"
                   min={-45}
                   max={45}
+                  step={0.5}
                   unit="°"
                   value={cropDraft?.straighten ?? 0}
                   onChange={(v) => updateCropDraft({ straighten: v })}
                   onCommit={() => {}}
                   onReset={() => updateCropDraft({ straighten: 0 })}
                 />
+                <button type="button" className="btn-secondary" onClick={handleAutoStraighten}>
+                  Auto straighten
+                </button>
+                <label className="field">
+                  Guide overlay
+                  <select
+                    className="select-field"
+                    value={cropOverlay}
+                    onChange={(e) => setCropOverlay(e.target.value as CropOverlay)}
+                  >
+                    <option value="thirds">Rule of thirds</option>
+                    <option value="grid">Grid</option>
+                    <option value="golden">Golden ratio</option>
+                    <option value="diagonal">Diagonal</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
 
                 <div className="action-row">
                   <button

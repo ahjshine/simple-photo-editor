@@ -1,4 +1,6 @@
 import { markClipped, useClipping } from '../engine/clipping';
+import { visualizeSpotsPixels } from '../engine/enhance';
+import { useUiExtras } from '../store/useUiExtras';
 import { Drawing } from './Local';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
@@ -21,12 +23,21 @@ const RATIO_VALUE: Record<string, number | null> = {
   original: null,
   '1:1': 1,
   '4:5': 4 / 5,
+  '5:7': 5 / 7,
+  '2:3': 2 / 3,
+  '4:3': 4 / 3,
   '16:9': 16 / 9,
+  '16:10': 16 / 10,
 };
 
 export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
   const warning = useRef<HTMLCanvasElement>(null);
+  const spotsRef = useRef<HTMLCanvasElement>(null);
+  const sideRef = useRef<HTMLCanvasElement>(null);
   const { shadows, highlights } = useClipping();
+  const cropOverlay = useUiExtras((s) => s.cropOverlay);
+  const visualizeSpots = useUiExtras((s) => s.visualizeSpots);
+  const sideBySide = useUiExtras((s) => s.sideBySide);
   const original = useRef<HTMLCanvasElement>(null);
   const [position, setPosition] = useState(50);
   const previewSource = useEditorStore((s) => s.previewSource);
@@ -195,6 +206,34 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     editState,
     comparing,
   ]);
+
+  useEffect(() => {
+    const overlay = spotsRef.current,
+      source = canvasRef.current;
+    if (!overlay || !source || !source.width || !source.height) return;
+    overlay.width = source.width;
+    overlay.height = source.height;
+    const pixels = source.getContext('2d')!.getImageData(0, 0, source.width, source.height);
+    const vis = visualizeSpotsPixels(pixels.data, source.width, source.height, 18);
+    overlay.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(vis), source.width, source.height), 0, 0);
+  }, [visualizeSpots, activeTool, developed, previewSource, frameSize, displaySize, editState, comparing]);
+
+  useLayoutEffect(() => {
+    const canvas = sideRef.current;
+    if (!canvas || !previewSource || !frameSize.width || !sideBySide) return;
+    const ctx = canvas.getContext('2d');
+    if (ctx)
+      drawOrientedFrame(
+        ctx,
+        previewSource,
+        editState.rotation,
+        editState.straighten,
+        editState.flip,
+        editState.crop,
+        frameSize.width,
+        frameSize.height,
+      );
+  }, [previewSource, frameSize, editState.rotation, editState.straighten, editState.flip, editState.crop, sideBySide]);
 
   useLayoutEffect(() => {
     const canvas = original.current;
@@ -465,15 +504,34 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
           </div>
         ) : (
           <div
-            ref={stageRef}
-            className={`photo-stage${meta.hasTransparency ? ' has-alpha' : ''}`}
-            style={{ width: displaySize.width, height: displaySize.height }}
+            className={`side-wrap${sideBySide && !comparing && !isCropMode ? ' active' : ''}`}
           >
-            <canvas
-              ref={canvasRef}
+            {sideBySide && !comparing && !isCropMode && (
+              <div className="side-before">
+                <canvas
+                  ref={sideRef}
+                  width={frameSize.width}
+                  height={frameSize.height}
+                  style={{ width: displaySize.width, height: displaySize.height }}
+                  aria-label="Original before edits"
+                />
+                <span className="side-tag">Before</span>
+              </div>
+            )}
+            <div
+              ref={stageRef}
+              className={`photo-stage${meta.hasTransparency ? ' has-alpha' : ''}`}
               style={{ width: displaySize.width, height: displaySize.height }}
-              aria-label={`Editing ${meta.name}`}
-            />
+            >
+              <canvas
+                ref={canvasRef}
+                style={{ width: displaySize.width, height: displaySize.height }}
+                aria-label={`Editing ${meta.name}`}
+              />
+              {sideBySide && !comparing && !isCropMode && <span className="side-tag right">After</span>}
+              {!comparing && activeTool === 'repair' && visualizeSpots && (
+                <canvas aria-hidden="true" className="clipping spots-map" ref={spotsRef} />
+              )}
 
             {!comparing &&
               ['tone', 'color', 'detail', 'optics'].includes(activeTool) &&
@@ -526,10 +584,40 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
                   onKeyDown={(e) => handleCropKey('move', e)}
                 >
                   <div className="crop-grid" aria-hidden="true">
-                    <span className="crop-grid-v1" />
-                    <span className="crop-grid-v2" />
-                    <span className="crop-grid-h1" />
-                    <span className="crop-grid-h2" />
+                    {cropOverlay === 'thirds' && (
+                      <>
+                        <span className="crop-grid-v1" />
+                        <span className="crop-grid-v2" />
+                        <span className="crop-grid-h1" />
+                        <span className="crop-grid-h2" />
+                      </>
+                    )}
+                    {cropOverlay === 'golden' && (
+                      <>
+                        <span className="crop-grid-v1" style={{ left: '38.2%' }} />
+                        <span className="crop-grid-v2" style={{ left: '61.8%' }} />
+                        <span className="crop-grid-h1" style={{ top: '38.2%' }} />
+                        <span className="crop-grid-h2" style={{ top: '61.8%' }} />
+                      </>
+                    )}
+                    {cropOverlay === 'grid' && (
+                      <>
+                        <span className="crop-grid-v1" style={{ left: '20%' }} />
+                        <span className="crop-grid-v2" style={{ left: '40%' }} />
+                        <span className="crop-grid-v1" style={{ left: '60%' }} />
+                        <span className="crop-grid-v2" style={{ left: '80%' }} />
+                        <span className="crop-grid-h1" style={{ top: '20%' }} />
+                        <span className="crop-grid-h2" style={{ top: '40%' }} />
+                        <span className="crop-grid-h1" style={{ top: '60%' }} />
+                        <span className="crop-grid-h2" style={{ top: '80%' }} />
+                      </>
+                    )}
+                    {cropOverlay === 'diagonal' && (
+                      <svg className="crop-diag" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <line x1="0" y1="0" x2="100" y2="100" stroke="rgba(255,255,255,0.65)" strokeWidth="0.6" />
+                        <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(255,255,255,0.65)" strokeWidth="0.6" />
+                      </svg>
+                    )}
                   </div>
                   {(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((dir) => (
                     <button
@@ -580,6 +668,7 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
                 })}
               </div>
             )}
+          </div>
           </div>
         )}
       </div>

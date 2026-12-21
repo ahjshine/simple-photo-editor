@@ -1,10 +1,15 @@
-import { Undo2, Redo2, Eye, Columns2, ZoomOut, ZoomIn, Download } from 'lucide-react';
+import { Undo2, Redo2, Eye, Columns2, LayoutGrid, ZoomOut, ZoomIn, Download, Search } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
+import { useUiExtras } from '../store/useUiExtras';
+import { loadCatalogue } from '../data/presets';
 
 const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
 
 export function Toolbar({ split, toggle }: { split: boolean; toggle: () => void }) {
   const crop = useEditorStore((s) => s.activeTool === 'crop');
+  const sideBySide = useUiExtras((s) => s.sideBySide);
+  const setSideBySide = useUiExtras((s) => s.setSideBySide);
+  const setCommandOpen = useUiExtras((s) => s.setCommandOpen);
   const meta = useEditorStore((s) => s.meta);
   const historyIndex = useEditorStore((s) => s.historyIndex);
   const historyLength = useEditorStore((s) => s.history.length);
@@ -91,13 +96,41 @@ export function Toolbar({ split, toggle }: { split: boolean; toggle: () => void 
           <button
             type="button"
             className="tb-btn compare"
-            title="Split view"
+            title="Split view (Shift+Y)"
             aria-label="Split view"
             disabled={!meta || crop}
             aria-pressed={split}
-            onClick={toggle}
+            onClick={() => {
+              if (!split) setSideBySide(false);
+              toggle();
+            }}
           >
             <Columns2 size={18} strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            className="tb-btn compare"
+            title="Side-by-side Before/After (Y)"
+            aria-label="Side-by-side view"
+            disabled={!meta || crop}
+            aria-pressed={sideBySide}
+            onClick={() => {
+              if (!sideBySide && split) toggle();
+              setSideBySide(!sideBySide);
+            }}
+          >
+            <LayoutGrid size={18} strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            className="tb-btn compare"
+            title="Command palette (Ctrl/Cmd+K)"
+            aria-label="Command palette"
+            onClick={() => {
+              void loadCatalogue().finally(() => setCommandOpen(true));
+            }}
+          >
+            <Search size={17} strokeWidth={1.75} />
           </button>
         </div>
 

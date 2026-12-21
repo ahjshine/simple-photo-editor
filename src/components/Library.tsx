@@ -5,11 +5,19 @@ import { faces, matches } from '../engine/people';
 import { hdr, batch, blend, contactSheet, renderEntry, panorama } from '../engine/collection';
 import {
   saveDevelopPreset,
+  saveFile,
+  toXmpSidecar,
   fromXmpDetailed,
   parseLightCraftPresets,
   validatePreset,
   type PresetImportReport,
 } from '../engine/presetFiles';
+import {
+  filterDevelopByGroups,
+  matchGpxPosition,
+  parseGpxTrack,
+  type SyncGroupKey,
+} from '../engine/enhance';
 import {
   exportLibraryBackup,
   readLibraryBackup,
@@ -29,6 +37,10 @@ type Entry = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  title?: string;
+  caption?: string;
+  copyright?: string;
+  stackId?: string;
   deleted?: boolean;
   album: string;
   rating: number;
@@ -36,6 +48,16 @@ type Entry = Info & {
   tags: string;
   versions: { name: string; state: EditState }[];
 };
+const SYNC_GROUPS: Array<{ id: SyncGroupKey; label: string }> = [
+  { id: 'tone', label: 'Tone' },
+  { id: 'color', label: 'Color' },
+  { id: 'detail', label: 'Detail' },
+  { id: 'optics', label: 'Optics' },
+  { id: 'mask', label: 'Masks' },
+  { id: 'repair', label: 'Retouch' },
+  { id: 'adjust', label: 'Adjust' },
+  { id: 'filter', label: 'Filter' },
+];
 let active: string | undefined;
 let settings: EditState | undefined;
 const known = new WeakMap<Blob, string>();
@@ -206,6 +228,19 @@ export function Versions() {
       <button className="btn-secondary" onClick={() => saveDevelopPreset(editState)}>
         Export LightCraft settings
       </button>
+      <button
+        className="btn-secondary"
+        onClick={() => {
+          const name = (meta?.name ?? 'photo').replace(/\.[^/.]+$/, '') + '.xmp';
+          saveFile(
+            new Blob([toXmpSidecar(editState.develop, meta?.name)], { type: 'application/xml' }),
+            name,
+          );
+          showToast('Exported XMP sidecar');
+        }}
+      >
+        Export XMP sidecar
+      </button>
       <label className="field">
         Import JSON, LightCraft or XMP
         <input
@@ -327,6 +362,11 @@ export function Library({ close }: { close: () => void }) {
     [hdrAlign, setHdrAlign] = useState(true),
     [hdrDeghost, setHdrDeghost] = useState(false),
     [batchName, setBatchName] = useState(''),
+    [smartView, setSmartView] = useState('all'),
+    [autoAdvance, setAutoAdvance] = useState(false),
+    [syncGroups, setSyncGroups] = useState<Set<SyncGroupKey>>(
+      () => new Set(['tone', 'color', 'detail', 'optics', 'mask', 'repair', 'adjust', 'filter']),
+    ),
     [paper, sheet] = useState('a4'),
     [layout, grid] = useState(3),
     [speed, pace] = useState(3200),
@@ -345,6 +385,7 @@ export function Library({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
+  const gpxRef = useRef<HTMLInputElement>(null);
   const { meta, showToast } = store();
   useEffect(() => {
     const node = dialog.current!;
@@ -353,16 +394,28 @@ export function Library({ close }: { close: () => void }) {
     return () => node.close();
   }, []);
   const matchesQuery = searchPhotos(query);
+  const defaultStateJson = JSON.stringify(createDefaultEditState());
   const filtered = items
-    .filter(
-      (e) =>
-        !!e.deleted === trash &&
-        (!near || (e.point && distance(e.point, near) <= 25)) &&
-        e.rating >= rank &&
-        (!album || e.album === album || e.album.startsWith(album + '/')) &&
-        matchesQuery(e),
-    )
+    .filter((e) => {
+      if (!!e.deleted !== trash) return false;
+      if (near && !(e.point && distance(e.point, near) <= 25)) return false;
+      if (e.rating < rank) return false;
+      if (album && !(e.album === album || e.album.startsWith(album + '/'))) return false;
+      if (!trash && smartView !== 'all') {
+        if (smartView === 'picks' && e.flag !== 'Pick') return false;
+        if (smartView === 'rejected' && e.flag !== 'Reject') return false;
+        if (smartView === 'unrated' && e.rating !== 0) return false;
+        if (smartView === 'five' && e.rating !== 5) return false;
+        if (smartView === 'edited' && JSON.stringify(e.edits) === defaultStateJson) return false;
+        if (smartView === 'gps' && !e.point) return false;
+      }
+      return matchesQuery(e);
+    })
     .sort(sortPhotos(sort));
+  const stackCounts = new Map<string, number>();
+  for (const e of filtered) {
+    if (e.stackId) stackCounts.set(e.stackId, (stackCounts.get(e.stackId) ?? 0) + 1);
+  }
   const selectedEntries = filtered.filter((e) => marked.includes(e.id));
   const item = filtered.find((e) => e.id === selected) ?? filtered[0];
   const [url, setUrl] = useState('');
@@ -525,28 +578,55 @@ export function Library({ close }: { close: () => void }) {
         action === 'sync' &&
         item &&
         confirm(
-          'Replace color, masks and filter settings on the other checked photos using ' +
-            item.file.name +
-            '? Their previous edits will be saved as versions.',
+          `Copy selected groups (${[...syncGroups].join(', ')}) onto the other checked photos using ${item.file.name}? Previous edits are saved as versions.`,
         )
       ) {
+        const src = cloneEditState(item.edits);
+        const devPatch = filterDevelopByGroups(src.develop, syncGroups);
         for (const e of photos) {
           if (e.id === item.id) continue;
-          const cloned = cloneEditState(item.edits);
+          const nextDevelop = { ...e.edits.develop };
+          for (const g of syncGroups) {
+            if (g === 'adjust' || g === 'filter') continue;
+            for (const k of Object.keys(filterDevelopByGroups(nextDevelop, new Set([g])))) {
+              delete nextDevelop[k];
+            }
+          }
+          Object.assign(nextDevelop, structuredClone(devPatch));
           const synced: Entry = {
             ...e,
             modified: Date.now(),
             edits: {
               ...e.edits,
-              develop: cloned.develop,
-              adjust: cloned.adjust,
-              filter: cloned.filter,
+              develop: nextDevelop,
+              adjust: syncGroups.has('adjust') ? src.adjust : e.edits.adjust,
+              filter: syncGroups.has('filter') ? src.filter : e.edits.filter,
             },
             versions: [...e.versions, { name: 'Before sync', state: cloneEditState(e.edits) }],
           };
           await storage(synced, false);
           set((prev) => prev.map((row) => (row.id === e.id ? synced : row)));
         }
+      }
+      if (action === 'stack') {
+        const stackId = 'stk-' + Date.now().toString(36);
+        for (const e of photos) {
+          const next = { ...e, stackId };
+          await storage(next, false);
+          set((prev) => prev.map((row) => (row.id === e.id ? next : row)));
+        }
+        notify(`Grouped ${photos.length} photos into a stack.`);
+        return;
+      }
+      if (action === 'unstack') {
+        for (const e of photos) {
+          if (!e.stackId) continue;
+          const next = { ...e, stackId: undefined };
+          await storage(next, false);
+          set((prev) => prev.map((row) => (row.id === e.id ? next : row)));
+        }
+        notify('Removed stack grouping.');
+        return;
       }
       notify('');
     } catch (err) {
@@ -575,12 +655,20 @@ export function Library({ close }: { close: () => void }) {
         )
           return;
         const key = e.key.toLowerCase();
-        if (/^[0-5]$/.test(key)) update({ rating: +key });
-        else if (/^[6-9]$/.test(key))
+        const advanceNext = () => {
+          if (!autoAdvance || filtered.length < 2) return;
+          const idx = filtered.indexOf(item);
+          if (idx >= 0 && idx < filtered.length - 1) select(filtered[idx + 1].id);
+        };
+        if (/^[0-5]$/.test(key)) {
+          update({ rating: +key });
+          advanceNext();
+        } else if (/^[6-9]$/.test(key))
           update({ label: item.label === labels[+key - 5] ? 'None' : labels[+key - 5] });
-        else if (['p', 'u', 'x'].includes(key))
+        else if (['p', 'u', 'x'].includes(key)) {
           update({ flag: key === 'p' ? 'Pick' : key === 'x' ? 'Reject' : 'None' });
-        else if (key === 'arrowleft' || key === 'arrowright') {
+          if (key === 'p' || key === 'x') advanceNext();
+        } else if (key === 'arrowleft' || key === 'arrowright') {
           e.preventDefault();
           select(
             filtered[
@@ -696,6 +784,58 @@ export function Library({ close }: { close: () => void }) {
         <button className="btn-ghost" disabled={busy} onClick={() => void run('migrate')}>
           Import legacy LightCraft
         </button>
+        <input
+          type="file"
+          accept=".gpx,application/gpx+xml"
+          hidden
+          ref={gpxRef}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            wait(true);
+            try {
+              const track = parseGpxTrack(await file.text());
+              if (!track.length) throw Error('No timestamped trackpoints found in GPX.');
+              let tagged = 0;
+              for (const rec of items) {
+                if (rec.deleted) continue;
+                const ts = rec.captured ? Date.parse(rec.captured) : rec.file.lastModified;
+                const pt = matchGpxPosition(track, ts);
+                if (!pt) continue;
+                const next = { ...rec, point: pt };
+                await storage(next, false);
+                set((prev) => prev.map((row) => (row.id === rec.id ? next : row)));
+                tagged++;
+              }
+              notify(`Auto-tagged ${tagged} photo${tagged === 1 ? '' : 's'} from GPX track.`);
+            } catch (err) {
+              notify(err instanceof Error ? err.message : 'Could not read GPX tracklog.');
+            } finally {
+              wait(false);
+            }
+          }}
+        />
+        <button className="btn-ghost" disabled={busy || !items.length} onClick={() => gpxRef.current?.click()}>
+          Auto-tag GPX
+        </button>
+        <select aria-label="Smart view" value={smartView} onChange={(e) => setSmartView(e.target.value)}>
+          <option value="all">All photos</option>
+          <option value="picks">Picks</option>
+          <option value="rejected">Rejected</option>
+          <option value="unrated">Unrated</option>
+          <option value="five">5 stars</option>
+          <option value="edited">Edited</option>
+          <option value="gps">Has GPS</option>
+        </select>
+        <label className="batch-check" title="Automatically advance to the next photo after rating or flagging">
+          <input
+            type="checkbox"
+            checked={autoAdvance}
+            onChange={(e) => setAutoAdvance(e.target.checked)}
+          />
+          Auto-advance
+        </label>
         {meta && (
           <button
             className="btn-secondary"
@@ -772,6 +912,29 @@ export function Library({ close }: { close: () => void }) {
                 </button>
                 <button className="btn-secondary" disabled={busy} onClick={() => void run('sync')}>
                   Sync settings
+                </button>
+                <div className="sync-groups" role="group" aria-label="Sync setting groups">
+                  {SYNC_GROUPS.map(({ id, label }) => (
+                    <label className="batch-check" key={id}>
+                      <input
+                        type="checkbox"
+                        checked={syncGroups.has(id)}
+                        onChange={(ev) => {
+                          const next = new Set(syncGroups);
+                          if (ev.target.checked) next.add(id);
+                          else next.delete(id);
+                          setSyncGroups(next);
+                        }}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <button className="btn-secondary" disabled={busy} onClick={() => void run('stack')}>
+                  Stack selected
+                </button>
+                <button className="btn-ghost" disabled={busy} onClick={() => void run('unstack')}>
+                  Unstack
                 </button>
                 <button
                   className="btn-secondary"
@@ -872,7 +1035,12 @@ export function Library({ close }: { close: () => void }) {
                 onDoubleClick={() => void open(e)}
               >
                 <img loading="lazy" src={e.thumb} alt="" />
-                <span>{e.file.name}</span>
+                {e.stackId && (stackCounts.get(e.stackId) ?? 0) > 1 && (
+                  <span className="stack-badge" title="Photo stack">
+                    Stack · {stackCounts.get(e.stackId)}
+                  </span>
+                )}
+                <span>{e.title || e.file.name}</span>
                 <small>
                   {e.label && e.label !== 'None' && (
                     <span
@@ -959,6 +1127,33 @@ export function Library({ close }: { close: () => void }) {
                         .join('/'),
                     })
                   }
+                />
+                <input
+                  key={item.id + ':title:' + (item.title ?? '')}
+                  aria-label="Photo title"
+                  placeholder="Title"
+                  defaultValue={item.title ?? ''}
+                  onBlur={(e) => {
+                    if (e.target.value !== (item.title ?? '')) update({ title: e.target.value });
+                  }}
+                />
+                <input
+                  key={item.id + ':caption:' + (item.caption ?? '')}
+                  aria-label="Photo caption"
+                  placeholder="Caption"
+                  defaultValue={item.caption ?? ''}
+                  onBlur={(e) => {
+                    if (e.target.value !== (item.caption ?? '')) update({ caption: e.target.value });
+                  }}
+                />
+                <input
+                  key={item.id + ':copyright:' + (item.copyright ?? '')}
+                  aria-label="Copyright"
+                  placeholder="Copyright"
+                  defaultValue={item.copyright ?? ''}
+                  onBlur={(e) => {
+                    if (e.target.value !== (item.copyright ?? '')) update({ copyright: e.target.value });
+                  }}
                 />
                 <input
                   aria-label="Keywords"

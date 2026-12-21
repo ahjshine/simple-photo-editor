@@ -4,6 +4,8 @@ import { useEditorStore as store } from '../store/useEditorStore';
 import { change } from './DevelopPanel';
 import { AdjustmentSlider as Slider } from './AdjustmentSlider';
 import { getRotatedSize, getStraightenCoverScale } from '../engine/geometry';
+import { computeWbFromNeutralRgb } from '../engine/enhance';
+import { useUiExtras } from '../store/useUiExtras';
 type Point = { x: number; y: number };
 type Mask = {
   id: number;
@@ -67,9 +69,38 @@ function sample(p: Point) {
     0.02590404 * l + 0.78277177 * m - 0.80867577 * s,
   ];
 }
+function sampleRgbPatch(p: Point): [number, number, number] {
+  const canvas = document.querySelector<HTMLCanvasElement>('.photo-stage>canvas');
+  if (!canvas || canvas.width <= 0 || canvas.height <= 0) return [128, 128, 128];
+  const cx = Math.max(0, Math.min(canvas.width - 1, Math.floor(p.x * canvas.width)));
+  const cy = Math.max(0, Math.min(canvas.height - 1, Math.floor(p.y * canvas.height)));
+  const x0 = Math.max(0, cx - 2);
+  const y0 = Math.max(0, cy - 2);
+  const w = Math.min(canvas.width - x0, 5);
+  const h = Math.min(canvas.height - y0, 5);
+  const d = canvas.getContext('2d')!.getImageData(x0, y0, w, h).data;
+  let r = 0,
+    g = 0,
+    b = 0,
+    n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 10) continue;
+    r += d[i];
+    g += d[i + 1];
+    b += d[i + 2];
+    n++;
+  }
+  return n ? [r / n, g / n, b / n] : [128, 128, 128];
+}
 function addShape(shape: Record<string, unknown>) {
   const { mode, index, op } = draw.getState();
+  const { brushErase } = useUiExtras.getState();
   const list = structuredClone((store.getState().editState.develop.masks ?? []) as Mask[]);
+  if (mode === 'Brush' && brushErase && list[index]) {
+    list[index].components.push({ shape, op: 'subtract' });
+    change({ masks: list }, 'Erase mask');
+    return;
+  }
   if (op === 'New' || !list[index]) {
     const id = Math.max(0, ...list.map((m) => m.id)) + 1;
     list.push({
@@ -109,11 +140,13 @@ function apply(points: Point[]) {
   const path = points.map(position),
     center = path[0],
     last = path[path.length - 1];
-  if (mode === 'Brush')
+  if (mode === 'Brush') {
+    const { brushFlow, brushDensity } = useUiExtras.getState();
     return addShape({
       kind: 'brush',
-      strokes: [{ size: radius, feather, points: path, flow: 100, density: 100 }],
+      strokes: [{ size: radius, feather, points: path, flow: brushFlow, density: brushDensity }],
     });
+  }
   if (mode === 'Linear')
     return addShape({
       kind: 'linear',
@@ -166,9 +199,36 @@ function apply(points: Point[]) {
 }
 export function Drawing() {
   const { enabled, mode, size } = draw();
+  const wbPickerActive = useUiExtras((s) => s.wbPickerActive);
+  const setWbPickerActive = useUiExtras((s) => s.setWbPickerActive);
   const path = useRef<Point[]>([]);
   const [trail, show] = useState<Point[]>([]);
   const [cursor, move] = useState<Point>();
+  if (wbPickerActive) {
+    return (
+      <svg
+        className="drawing"
+        role="button"
+        tabIndex={0}
+        aria-label="Pick neutral white balance point on photo"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setWbPickerActive(false);
+        }}
+        onPointerDown={(e) => {
+          const b = e.currentTarget.getBoundingClientRect();
+          const pt = {
+            x: Math.max(0, Math.min(0.999, (e.clientX - b.left) / b.width)),
+            y: Math.max(0, Math.min(0.999, (e.clientY - b.top) / b.height)),
+          };
+          const [r, g, bl] = sampleRgbPatch(pt);
+          const { temp, tint } = computeWbFromNeutralRgb(r, g, bl);
+          change({ 'wb.mode': 'custom', 'wb.temp': temp, 'wb.tint': tint }, 'White balance eyedropper');
+          setWbPickerActive(false);
+          store.getState().showToast(`White balance: ${temp}K, tint ${tint > 0 ? '+' : ''}${tint}`);
+        }}
+      />
+    );
+  }
   if (
     !enabled ||
     !['Brush', 'Radial', 'Linear', 'Color range', 'Point color', ...retouch].includes(mode)
@@ -278,10 +338,22 @@ export function LocalPanel() {
     commitAdjust,
   } = store();
   const { mode, size, feather, index, op, sample } = draw();
+  const brushFlow = useUiExtras((s) => s.brushFlow);
+  const brushDensity = useUiExtras((s) => s.brushDensity);
+  const brushErase = useUiExtras((s) => s.brushErase);
+  const visualizeSpots = useUiExtras((s) => s.visualizeSpots);
+  const setBrushFlow = useUiExtras((s) => s.setBrushFlow);
+  const setBrushDensity = useUiExtras((s) => s.setBrushDensity);
+  const setBrushErase = useUiExtras((s) => s.setBrushErase);
+  const setVisualizeSpots = useUiExtras((s) => s.setVisualizeSpots);
   const options = tool === 'mask' ? masks : tool === 'repair' ? retouch : ['Point color'];
   useEffect(() => {
     patch({ enabled: true, mode: options[0], index: 0, op: 'New', sample: null });
-    return () => patch({ enabled: false });
+    setBrushErase(false);
+    return () => {
+      patch({ enabled: false });
+      setVisualizeSpots(false);
+    };
   }, [tool]);
   const list = (d.masks ?? []) as Mask[];
   const active = list[index];
@@ -360,6 +432,26 @@ export function LocalPanel() {
           Pick new source
         </button>
       )}
+      {tool === 'repair' && (
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={visualizeSpots}
+            onChange={(e) => setVisualizeSpots(e.target.checked)}
+          />
+          Visualize spots
+        </label>
+      )}
+      {tool === 'mask' && mode === 'Brush' && list.length > 0 && (
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={brushErase}
+            onChange={(e) => setBrushErase(e.target.checked)}
+          />
+          Erase from active mask
+        </label>
+      )}
       {!auto && !point && mode !== 'Color range' && mode !== 'Linear' && (
         <>
           <Slider
@@ -382,6 +474,32 @@ export function LocalPanel() {
               onChange={(feather) => patch({ feather })}
               onCommit={() => {}}
             />
+          )}
+          {tool === 'mask' && mode === 'Brush' && (
+            <>
+              <Slider
+                id="brush-flow"
+                label="Flow"
+                min={1}
+                max={100}
+                defaultValue={100}
+                unit="%"
+                value={brushFlow}
+                onChange={setBrushFlow}
+                onCommit={() => {}}
+              />
+              <Slider
+                id="brush-density"
+                label="Density"
+                min={1}
+                max={100}
+                defaultValue={100}
+                unit="%"
+                value={brushDensity}
+                onChange={setBrushDensity}
+                onCommit={() => {}}
+              />
+            </>
           )}
         </>
       )}

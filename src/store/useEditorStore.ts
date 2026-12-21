@@ -55,7 +55,7 @@ type EditorStore = {
     rotation: 0 | 90 | 180 | 270;
     straighten: number;
     flip: { x: boolean; y: boolean };
-    ratio: 'free' | 'original' | '1:1' | '4:5' | '16:9';
+    ratio: 'free' | 'original' | '1:1' | '4:5' | '5:7' | '2:3' | '4:3' | '16:9' | '16:10';
   } | null;
 
   // View

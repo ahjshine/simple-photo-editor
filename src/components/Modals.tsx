@@ -79,6 +79,9 @@ const SHORTCUTS: Array<[string, string]> = [
   ['Versions tool', 'V'],
   ['Fit photo', '0'],
   ['Compare original', 'Hold \\'],
+  ['Side-by-side view', 'Y'],
+  ['Split view', 'Shift + Y'],
+  ['Command palette', '⌘ / Ctrl + K'],
   ['Reset slider', 'Double-click label'],
   ['Step slider by 10', 'Shift + Arrow'],
 ];
@@ -259,64 +262,64 @@ export function CatalogueModal() {
           <div className="cat-list">
             {tab === 'tier2'
               ? tier2Filtered.map((demo, idx) => (
-                  <div className="cat-row" key={`${demo.reelUrl}-${idx}`}>
-                    <div>
-                      <p className="cat-name">{demo.date}</p>
-                      <p className="cat-settings">{demo.caption}</p>
-                    </div>
-                    <div className="cat-actions">
-                      <a
-                        className="inline-link"
-                        href={demo.reelUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Reel <ExternalLink size={12} strokeWidth={2} />
-                      </a>
-                    </div>
+                <div className="cat-row" key={`${demo.reelUrl}-${idx}`}>
+                  <div>
+                    <p className="cat-name">{demo.date}</p>
+                    <p className="cat-settings">{demo.caption}</p>
                   </div>
-                ))
+                  <div className="cat-actions">
+                    <a
+                      className="inline-link"
+                      href={demo.reelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Reel <ExternalLink size={12} strokeWidth={2} />
+                    </a>
+                  </div>
+                </div>
+              ))
               : tier1Filtered.map((p) => (
-                  <div className="cat-row" key={p.id}>
-                    <div>
-                      <p className="cat-name">
-                        {p.number}. {p.name}
-                      </p>
-                      <p className="cat-meta">
-                        {p.date} · {formatViews(p.views)}
-                      </p>
-                      <p className="cat-settings">
-                        {!p.runnable && 'Interpretation based on the title. '}
-                        {p.rawSettings}
-                      </p>
-                    </div>
-                    <div className="cat-actions">
-                      {
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          disabled={!meta}
-                          onClick={() => {
-                            setFilter(p.id, p.name);
-                            setActiveTool('filters');
-                            setOpen(false);
-                            showToast(`Applied ${p.name}`);
-                          }}
-                        >
-                          Apply
-                        </button>
-                      }
-                      <a
-                        className="inline-link"
-                        href={p.reelUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Reel <ExternalLink size={12} strokeWidth={2} />
-                      </a>
-                    </div>
+                <div className="cat-row" key={p.id}>
+                  <div>
+                    <p className="cat-name">
+                      {p.number}. {p.name}
+                    </p>
+                    <p className="cat-meta">
+                      {p.date} · {formatViews(p.views)}
+                    </p>
+                    <p className="cat-settings">
+                      {!p.runnable && 'Interpretation based on the title. '}
+                      {p.rawSettings}
+                    </p>
                   </div>
-                ))}
+                  <div className="cat-actions">
+                    {
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={!meta}
+                        onClick={() => {
+                          setFilter(p.id, p.name);
+                          setActiveTool('filters');
+                          setOpen(false);
+                          showToast(`Applied ${p.name}`);
+                        }}
+                      >
+                        Apply
+                      </button>
+                    }
+                    <a
+                      className="inline-link"
+                      href={p.reelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Reel <ExternalLink size={12} strokeWidth={2} />
+                    </a>
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       </div>

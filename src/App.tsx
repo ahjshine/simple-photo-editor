@@ -15,7 +15,10 @@ const ExportModal = React.lazy(async () => ({
 }));
 import { CatalogueModal, ConfirmReplaceModal, HelpModal, HistoryModal } from './components/Modals';
 import { ToastStack } from './components/ToastStack';
+import { CommandPalette } from './components/CommandPalette';
 import { useEditorStore } from './store/useEditorStore';
+import { useUiExtras } from './store/useUiExtras';
+import { loadCatalogue } from './data/presets';
 
 export function App() {
   useDevelop();
@@ -84,6 +87,14 @@ export function App() {
       if (document.querySelector('[role="dialog"]')) return;
       const mod = e.metaKey || e.ctrlKey;
 
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        void loadCatalogue().finally(() => {
+          const ui = useUiExtras.getState();
+          ui.setCommandOpen(!ui.commandOpen);
+        });
+        return;
+      }
       if (mod && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         triggerOpen();
@@ -111,8 +122,19 @@ export function App() {
         setComparing(true);
         return;
       }
-
       const lower = e.key.toLowerCase();
+      if (lower === 'y' && !mod && useEditorStore.getState().meta) {
+        e.preventDefault();
+        if (e.shiftKey) {
+          useUiExtras.getState().setSideBySide(false);
+          setSplit((v) => !v);
+        } else {
+          setSplit(false);
+          const ui = useUiExtras.getState();
+          ui.setSideBySide(!ui.sideBySide);
+        }
+        return;
+      }
       const match = TOOLS.find((t) => t.shortcut.toLowerCase() === lower);
       if (match && !mod) {
         setActiveTool(match.id);
@@ -206,6 +228,11 @@ export function App() {
       <HelpModal />
       <CatalogueModal />
       <ConfirmReplaceModal />
+      <CommandPalette
+        onOpenPhoto={triggerOpen}
+        onLibrary={() => setLibrary(true)}
+        onToggleSplit={() => setSplit((v) => !v)}
+      />
       <ToastStack />
     </div>
   );

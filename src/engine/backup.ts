@@ -14,6 +14,10 @@ export type BackupEntryRecord = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  title?: string;
+  caption?: string;
+  copyright?: string;
+  stackId?: string;
   deleted?: boolean;
   album: string;
   rating: number;
@@ -36,6 +40,10 @@ export type BackupEntryInput = Info & {
   edits: EditState;
   point?: Position;
   people?: string;
+  title?: string;
+  caption?: string;
+  copyright?: string;
+  stackId?: string;
   deleted?: boolean;
   album: string;
   rating: number;
@@ -101,11 +109,11 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
     }
     const point =
       e.point &&
-      typeof e.point === 'object' &&
-      Number.isFinite((e.point as Position).lat) &&
-      Number.isFinite((e.point as Position).lon) &&
-      Math.abs((e.point as Position).lat) <= 90 &&
-      Math.abs((e.point as Position).lon) <= 180
+        typeof e.point === 'object' &&
+        Number.isFinite((e.point as Position).lat) &&
+        Number.isFinite((e.point as Position).lon) &&
+        Math.abs((e.point as Position).lat) <= 90 &&
+        Math.abs((e.point as Position).lon) <= 180
         ? { lat: Number((e.point as Position).lat), lon: Number((e.point as Position).lon) }
         : undefined;
     entries.push({
@@ -118,6 +126,10 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       edits,
       point,
       people: typeof e.people === 'string' ? e.people : undefined,
+      title: typeof e.title === 'string' ? e.title : undefined,
+      caption: typeof e.caption === 'string' ? e.caption : undefined,
+      copyright: typeof e.copyright === 'string' ? e.copyright : undefined,
+      stackId: typeof e.stackId === 'string' ? e.stackId : undefined,
       deleted: Boolean(e.deleted),
       album: typeof e.album === 'string' ? e.album : '',
       rating: typeof e.rating === 'number' ? Math.max(0, Math.min(5, Math.round(e.rating))) : 0,
@@ -163,6 +175,10 @@ export async function exportLibraryBackup(
       edits: e.edits,
       point: e.point,
       people: e.people,
+      title: e.title,
+      caption: e.caption,
+      copyright: e.copyright,
+      stackId: e.stackId,
       deleted: e.deleted,
       album: e.album,
       rating: e.rating,
@@ -250,6 +266,10 @@ export async function readLibraryBackup(
       edits: rec.edits,
       point: rec.point,
       people: rec.people,
+      title: rec.title,
+      caption: rec.caption,
+      copyright: rec.copyright,
+      stackId: rec.stackId,
       deleted: rec.deleted,
       album: rec.album,
       rating: rec.rating,
