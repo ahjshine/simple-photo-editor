@@ -49,26 +49,183 @@ const fields: Record<string, string> = {
   LuminanceSmoothing: 'detail.nr_luminance',
   ColorNoiseReduction: 'detail.nr_color',
   PostCropVignetteAmount: 'vignette.amount',
+  PostCropVignetteMidpoint: 'vignette.midpoint',
+  PostCropVignetteRoundness: 'vignette.roundness',
+  PostCropVignetteFeather: 'vignette.feather',
+  PostCropVignetteHighlightContrast: 'vignette.highlights',
   PerspectiveVertical: 'geometry.vertical',
   PerspectiveHorizontal: 'geometry.horizontal',
+  PerspectiveRotate: 'geometry.rotate',
+  PerspectiveScale: 'geometry.scale',
+  PerspectiveAspect: 'geometry.aspect',
+  PerspectiveX: 'geometry.offset_x',
+  PerspectiveY: 'geometry.offset_y',
+  SharpenRadius: 'detail.sharpen_radius',
+  SharpenDetail: 'detail.sharpen_detail',
+  SharpenEdgeMasking: 'detail.sharpen_masking',
+  LuminanceNoiseReductionDetail: 'detail.nr_luminance_detail',
+  LuminanceNoiseReductionContrast: 'detail.nr_luminance_contrast',
+  ColorNoiseReductionDetail: 'detail.nr_color_detail',
+  ColorNoiseReductionSmoothness: 'detail.nr_color_smoothness',
+  ShadowTint: 'calibration.shadow_tint',
+  RedHue: 'calibration.red_hue',
+  RedSaturation: 'calibration.red_sat',
+  GreenHue: 'calibration.green_hue',
+  GreenSaturation: 'calibration.green_sat',
+  BlueHue: 'calibration.blue_hue',
+  BlueSaturation: 'calibration.blue_sat',
+  SplitToningShadowHue: 'grading.shadows.hue',
+  SplitToningShadowSaturation: 'grading.shadows.sat',
+  SplitToningHighlightHue: 'grading.highlights.hue',
+  SplitToningHighlightSaturation: 'grading.highlights.sat',
+  SplitToningBalance: 'grading.balance',
+  ColorGradeMidtoneHue: 'grading.midtones.hue',
+  ColorGradeMidtoneSat: 'grading.midtones.sat',
+  ColorGradeGlobalHue: 'grading.global.hue',
+  ColorGradeGlobalSat: 'grading.global.sat',
+  ColorGradeBlending: 'grading.blending',
+  ColorGradeShadowLum: 'grading.shadows.lum',
+  ColorGradeMidtoneLum: 'grading.midtones.lum',
+  ColorGradeHighlightLum: 'grading.highlights.lum',
+  ColorGradeGlobalLum: 'grading.global.lum',
+  ParametricShadows: 'curve.shadows',
+  ParametricDarks: 'curve.darks',
+  ParametricLights: 'curve.lights',
+  ParametricHighlights: 'curve.highlights',
+  DefringePurpleAmount: 'optics.defringe_purple_amount',
+  DefringeGreenAmount: 'optics.defringe_green_amount',
 };
-for (const b of ['Red', 'Orange', 'Yellow', 'Green', 'Aqua', 'Blue', 'Purple', 'Magenta'])
+for (const b of ['Red', 'Orange', 'Yellow', 'Green', 'Aqua', 'Blue', 'Purple', 'Magenta']) {
+  fields['GrayMixer' + b] = 'bw_mix.' + b.toLowerCase();
   for (const k of ['Hue', 'Saturation', 'Luminance'])
     fields[k + 'Adjustment' + b] = 'mixer.' + b.toLowerCase() + '.' + k.toLowerCase().slice(0, 3);
-export function fromXmp(text: string) {
+}
+const XMP_BOOL_FIELDS: Record<string, string> = {
+  AutoLateralCA: 'optics.remove_ca',
+  LensProfileEnable: 'optics.lens_profile',
+  ConvertToGrayscale: 'treatment',
+  ConstrainCrop: 'geometry.constrain_crop',
+};
+const XMP_CURVE_FIELDS: Record<string, string> = {
+  ToneCurvePV2012: 'curve.master',
+  ToneCurvePV2012Red: 'curve.red',
+  ToneCurvePV2012Green: 'curve.green',
+  ToneCurvePV2012Blue: 'curve.blue',
+};
+const XMP_META_IGNORE = new Set([
+  'RDF', 'Description', 'xmpmeta', 'Seq', 'li', 'Bag', 'Alt', 'Look', 'Name',
+  'Group', 'CRS', 'About', 'Version', 'ProcessVersion', 'PresetType', 'Cluster',
+  'UUID', 'SupportsAmount', 'SupportsAmount2', 'SupportsColor', 'SupportsMonochrome',
+  'SupportsHighDynamicRange', 'SupportsNormalDynamicRange', 'SupportsSceneReferred',
+  'SupportsOutputReferred', 'RequiresRGBTables', 'CameraModelRestriction',
+  'Copyright', 'ContactInfo', 'Parameters', 'ShortName', 'SortName', 'HasSettings',
+  'CreatorTool', 'about', 'crs', 'rdf', 'x', 'xmptk', 'xmlns',
+]);
+export type PresetImportReport = {
+  name: string;
+  settings: Settings;
+  unsupported: string[];
+};
+function parseToneCurveSeq(el: Element): { x: number; y: number }[] | null {
+  const pts: { x: number; y: number }[] = [];
+  for (const li of Array.from(el.getElementsByTagName('*'))) {
+    if (li.localName !== 'li') continue;
+    const parts = (li.textContent ?? '').split(',').map((s) => Number(s.trim()));
+    if (parts.length !== 2 || !parts.every(Number.isFinite)) continue;
+    pts.push({
+      x: Math.max(0, Math.min(1, parts[0] / 255)),
+      y: Math.max(0, Math.min(1, parts[1] / 255)),
+    });
+  }
+  if (pts.length < 2) return null;
+  pts.sort((a, b) => a.x - b.x);
+  const clean: { x: number; y: number }[] = [];
+  for (const p of pts) {
+    if (clean.length && p.x <= clean[clean.length - 1].x) continue;
+    clean.push(p);
+  }
+  if (clean.length < 2) return null;
+  clean[0] = { x: 0, y: clean[0].y };
+  clean[clean.length - 1] = { x: 1, y: clean[clean.length - 1].y };
+  return clean;
+}
+export function fromXmpDetailed(text: string): PresetImportReport {
   const xml = new DOMParser().parseFromString(text, 'application/xml');
+  if (xml.getElementsByTagName('parsererror').length > 0) throw Error('Invalid XMP XML');
   const settings: Settings = {};
+  const unsupported = new Set<string>();
+  let name = 'XMP preset';
   for (const el of Array.from(xml.getElementsByTagName('*'))) {
+    if (el.localName === 'Name' && el.textContent?.trim()) name = el.textContent.trim();
+    if (el.localName in XMP_CURVE_FIELDS) {
+      const pts = parseToneCurveSeq(el);
+      if (pts) settings[XMP_CURVE_FIELDS[el.localName]] = pts;
+      else unsupported.add(el.localName);
+      continue;
+    }
     for (const node of [el, ...Array.from(el.attributes)]) {
-      const key = fields[node.localName];
+      const ln = node.localName;
+      if (!ln || XMP_META_IGNORE.has(ln) || ln.startsWith('xmlns') || ln in XMP_CURVE_FIELDS) continue;
+      if (ln in XMP_BOOL_FIELDS) {
+        const raw = node.textContent?.trim().toLowerCase();
+        if (!raw) continue;
+        const on = raw === 'true' || raw === '1';
+        if (ln === 'ConvertToGrayscale') settings.treatment = on ? 'bw' : 'color';
+        else settings[XMP_BOOL_FIELDS[ln]] = on;
+        continue;
+      }
+      const key = fields[ln];
       const spec = specs.find((s) => s.path === key);
-      if (!spec || !node.textContent?.trim() || !Number.isFinite(Number(node.textContent))) continue;
-      settings[key] = Math.max(spec.min, Math.min(spec.max, Number(node.textContent)));
+      if (spec && node.textContent?.trim() && Number.isFinite(Number(node.textContent))) {
+        settings[key] = Math.max(spec.min, Math.min(spec.max, Number(node.textContent)));
+      } else if (
+        node.prefix === 'crs' &&
+        !XMP_META_IGNORE.has(ln) &&
+        !(ln in fields) &&
+        node.textContent?.trim()
+      ) {
+        unsupported.add(ln);
+      }
     }
   }
   if (!Object.keys(settings).length) throw Error('Unsupported XMP');
   if ('wb.temp' in settings || 'wb.tint' in settings) settings['wb.mode'] = 'custom';
-  return settings;
+  return { name, settings, unsupported: [...unsupported] };
+}
+export function fromXmp(text: string) {
+  return fromXmpDetailed(text).settings;
+}
+export function parseLightCraftPresets(data: unknown): PresetImportReport[] {
+  if (!record(data)) invalid();
+  const list = Array.isArray(data.presets)
+    ? data.presets
+    : record(data.settings)
+      ? [data]
+      : null;
+  if (!list || !list.length) invalid();
+  const out: PresetImportReport[] = [];
+  for (const raw of list) {
+    if (!record(raw) || !record(raw.settings)) continue;
+    const flat = flatten(raw.settings);
+    const valid: Settings = {};
+    const unsupported: string[] = [];
+    for (const [k, v] of Object.entries(flat)) {
+      try {
+        Object.assign(valid, checked({ [k]: v }));
+      } catch {
+        unsupported.push(k);
+      }
+    }
+    if (Object.keys(valid).length > 0) {
+      out.push({
+        name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `Preset ${out.length + 1}`,
+        settings: valid,
+        unsupported,
+      });
+    }
+  }
+  if (!out.length) invalid();
+  return out;
 }
 
 import { DEFAULT_ADJUST } from '../types/editor';

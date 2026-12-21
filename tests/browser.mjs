@@ -97,7 +97,7 @@ try {
     await l('.empty-state').waitFor();
   }
   await click('[title=Library]');
-  const add = (files) => l('.gallery input[type=file]').setInputFiles(files);
+  const add = (files) => l('.gallery input[type=file][multiple]').setInputFiles(files);
   await add([await file('a.png', 50), await file('b.png', 200)]);
   await p.waitForSelector('.photo-cell:nth-child(2)');
   await click('.photo-cell button');
@@ -125,7 +125,14 @@ try {
   await button('Save location');
   await button('Show within 25 km');
   assert.equal(await l('.photo-cell').count(), 1);
+  await l('.local-map').waitFor();
   await click('button:has-text("Within 25")');
+  await click('summary:has-text("Backup & migrate")');
+  const backupZip = unzipSync(await download('Backup library'));
+  assert.ok(backupZip['manifest.json']);
+  const manifestJson = JSON.parse(Buffer.from(backupZip['manifest.json']).toString('utf8'));
+  assert.equal(manifestJson.format, 'simple-photo-editor.library');
+  assert.equal(manifestJson.entries.length, 2);
   p.on('dialog', (d) => d.accept());
   await button('Remove from library');
   await button('Recently deleted');

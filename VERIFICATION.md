@@ -22,6 +22,15 @@ Lighthouse ran on the empty editor. The scores are automated category checks. Mo
 
 ## Checks and results
 
+- Latest full check run (21 Dec 2026) passed after adding multi-preset/XMP import review, HDR translational alignment/EXIF EV/deghosting, bidirectional/exposure-matched panorama stitching, offline SVG coordinate map, library backup/restore/legacy migration, people batch tagging/clustering, and lazy scratch canvas initialization:
+  - **15/15 unit tests passed** (`tests/math.test.ts` + `tests/extra.test.ts`), including aborted/obsolete worker jobs, backup traversal rejection, quota errors, XMP curves/flags/unsupported keys, HDR alignment & deghosting, panorama seam gain clamping, and face clustering.
+  - **14/14 mutants detected** (`npm run test:mutation`).
+  - **Production build clean** (`tsc -b && vite build`, 1.64 s).
+  - **Local TLS & Brotli headers passed** (`tests/headers.mjs`, WASM Brotli 16,278,028 bytes).
+  - **Render check passed** (`tests/render.mjs`): Default `{ unique: 209, unchanged: 0, errors: [], runs: 211 }`, CPU `{ unique: 209, unchanged: 0, errors: [], runs: 0 }`.
+  - **Browser & accessibility checks passed** (`tests/browser.mjs`): 0 axe violations on `startup`, `library`, `filters`, `export`, and `mobile`; 0 CSP violations; offline `.local-map` and `Backup library` ZIP manifest verified.
+  - **Full RAW & workflow check passed** (`tests/workflow.mjs`): RAW DNG decode, undo/redo, clipping/export isolation, masks, retouch, versions, preset validation, 5 export formats (JPEG, PNG, WebP, TIFF, flat PSD), and session reload.
+
 - Eight white-box test groups passed. Coverage includes 5,000 deterministic geometry cases, inverse transformed corners, crop bounds and centering, image orientation, sRGB transfer, exposure factors, independent decoding of RGBE scanlines, GPS distances, face threshold math, settings, library queries, history isolation, clipping and malformed inputs.
 - All 14 deliberate faults in isolated source copies triggered the intended failing test. A clean copy had to pass first. A surviving mutation, timeout, compiler failure or unrelated test failure cannot count as success.
 - The browser rendered 209 distinct filters on a color chart with default graphics and again with WebGL disabled. Each changed the chart at full strength and reproduced the unfiltered result at zero. Default graphics used Chrome with software graphics permitted.

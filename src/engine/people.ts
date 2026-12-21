@@ -43,3 +43,40 @@ export function matches(a: Float32Array, b: Float32Array) {
   for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2;
   return d < 0.52 ** 2;
 }
+export function faceSimilarity(a: Float32Array, b: Float32Array): number {
+  if (a.length !== 128 || b.length !== 128) throw Error('Invalid face vector');
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2;
+  return Math.max(0, Math.min(1, 1 - Math.sqrt(d) / 1.2));
+}
+export function clusterFaces(items: { id: string; descriptors: Float32Array[] }[]): string[][] {
+  const parent = new Map<string, string>();
+  const find = (id: string): string => {
+    const p = parent.get(id) ?? id;
+    if (p === id) return id;
+    const root = find(p);
+    parent.set(id, root);
+    return root;
+  };
+  const union = (a: string, b: string) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent.set(ra, rb);
+  };
+  for (const item of items) parent.set(item.id, item.id);
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      if (items[i].descriptors.some((a) => items[j].descriptors.some((b) => matches(a, b)))) {
+        union(items[i].id, items[j].id);
+      }
+    }
+  }
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const root = find(item.id);
+    const bucket = groups.get(root) ?? [];
+    bucket.push(item.id);
+    groups.set(root, bucket);
+  }
+  return [...groups.values()].sort((a, b) => b.length - a.length);
+}

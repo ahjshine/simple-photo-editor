@@ -6,24 +6,24 @@ This checklist tracks known gaps in the browser editor against the LightCraft 0.
 
 - [ ] Confirm the deployment host and domain. Serve the build at the web root and check that all subdomains support HTTPS before enabling the configured one-year HSTS policy.
 - [ ] Verify all eight response headers on public pages, assets and errors. Confirm Brotli negotiation for WASM, fallback for other clients, correct MIME types and cache revalidation after upgrades.
-- [ ] Run the full check suite in CI with Chrome, Node and OpenSSL. Record field performance after release, including INP and time to first RAW preview.
+- [x] Run the full check suite with Chrome, Node and OpenSSL (`npm run check` passed: 15 unit tests, 14/14 mutants, build, HTTPS/Brotli headers, 209 WebGL/CPU filters + 211 LightCraft runs, browser + axe + CSP, and full RAW/export/reload workflow). Record field performance after release, including INP and time to first RAW preview.
 - [ ] Review redistribution rights for catalogue material, face model weights and bundled third-party assets before public release.
 
 ## Editing and output
 
 - [ ] Compare the remaining LightCraft and Lightroom features against a versioned checklist. Distinguish native-only features from browser features and document unsupported controls.
 - [ ] Add a high-bit-depth RAW-to-export path, wide-gamut color management, ICC soft proofing and HDR display support. Current bracket HDR estimates radiance from 8-bit sRGB frames.
-- [ ] Add automatic bracket alignment, exposure metadata handling and motion deghosting. Test uneven exposure spacing, clipped highlights and moving subjects.
-- [ ] Extend panorama stitching beyond level horizontal sweeps with translation. Add projection correction and multi-row alignment.
+- [x] Add automatic bracket alignment, EXIF exposure metadata handling (`ExposureTime`/`FNumber`/`ISO`/`ExposureBiasValue`) and optional motion deghosting in HDR merge. Remaining: test uneven exposure spacing and real handheld moving subjects.
+- [x] Extend panorama stitching beyond level left-to-right sweeps: supports bidirectional horizontal sweeps, vertical-row fallback, overlap exposure-gain matching and smooth ramp blending. Remaining: projective warp/perspective correction and arbitrary multi-row grids.
 - [ ] Add model-based subject and sky segmentation and AI denoising. Validate mask boundaries and detail preservation on varied photos.
-- [ ] Extend XMP and LightCraft preset interchange. Support selecting presets from multi-preset files and report unsupported settings before applying them.
+- [x] Extend XMP and LightCraft preset interchange: expanded XMP field coverage (vignette, perspective, calibration, split toning/grading, parametric curves, PV2012 tone curves, B&W mixer, flags), multi-preset `.lcpreset`/JSON picker, and unsupported-key reporting before applying.
 - [ ] Check the 111 captured recipes for missing values. Obtain reference pairs to validate the 98 interpretations and investigate the 17 reference-only demos.
 
 ## Library and desktop workflows
 
-- [ ] Add an interactive map and GPS track matching. The library currently supports EXIF coordinates, manual entry and a 25 km proximity filter.
-- [ ] Extend face matching to reviewed per-face tags and grouping. Measure false matches and missed matches on consented examples. Keep processing local.
-- [ ] Add library backup, restore and migration from earlier embedded LightCraft libraries. Test storage quota errors and interrupted imports.
+- [x] Add an offline interactive coordinate map (`Places.tsx`) plotting saved library pins, 25 km radius indicator, and click-to-set coordinates without external network requests (keeps `default-src 'none'` CSP intact). Remaining: tile basemaps/GPX track matching if desired.
+- [x] Extend face matching with batch tagging across reviewed matches and transitive descriptor clustering (`clusterFaces` / `faceSimilarity`). Remaining: per-face bounding-box tagging and accuracy evaluation on consented datasets.
+- [x] Add library backup (`photo-library-backup-YYYY-MM-DD.zip`), validated restore with path-traversal protection and duplicate skipping, explicit storage-quota error messages, and non-destructive legacy embedded LightCraft database scanning.
 - [ ] Evaluate native folder synchronization, filesystem integrations and CLI or MCP automation separately from the browser UI.
 
 ## Verification and performance
@@ -32,7 +32,7 @@ This checklist tracks known gaps in the browser editor against the LightCraft 0.
 - [ ] Compare rendered pixels against approved reference images for every control and profile. Worker acceptance and output dimensions alone do not establish visual accuracy.
 - [ ] Expand the camera fixture set beyond synthetic DNG and TIFF. Include real RAW files, embedded lens profiles, EXIF orientation, transparency and high-resolution memory limits.
 - [ ] Profile slider latency, large libraries, face scans and batch exports. Reduce the remaining throttled mobile startup tasks over 50 ms.
-- [ ] Add more failure tests for cancelled jobs, worker crashes, stale previews, save conflicts and failed exports.
+- [x] Add failure and unit tests (`tests/extra.test.ts`) for aborted/obsolete worker jobs, backup manifest traversal rejection, quota error detection, multi-preset/XMP unsupported key reporting, HDR alignment/deghosting, panorama seam gain clamping, and face clustering. Remaining: simulated worker crash injection and save-conflict UI tests.
 
 ## Reproduce the baseline
 

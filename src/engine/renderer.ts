@@ -694,7 +694,10 @@ export type RenderOptions = {
   fillBackground?: string;
 };
 
-const scratchCanvas = document.createElement('canvas');
+let scratchCanvas: HTMLCanvasElement | null = null;
+function getScratchCanvas(): HTMLCanvasElement {
+  return (scratchCanvas ??= document.createElement('canvas'));
+}
 
 /**
  * Unified non-destructive render pipeline.
@@ -728,11 +731,12 @@ export function renderPhoto(opts: RenderOptions): void {
     return;
   }
 
-  if (scratchCanvas.width !== w || scratchCanvas.height !== h) {
-    scratchCanvas.width = w;
-    scratchCanvas.height = h;
+  const scratch = getScratchCanvas();
+  if (scratch.width !== w || scratch.height !== h) {
+    scratch.width = w;
+    scratch.height = h;
   }
-  const sCtx = scratchCanvas.getContext('2d');
+  const sCtx = scratch.getContext('2d');
   if (!sCtx) return;
 
   // Step 1–3: Orientation -> Straighten -> Crop
@@ -747,7 +751,7 @@ export function renderPhoto(opts: RenderOptions): void {
     h,
   );
 
-  lensBlur(scratchCanvas, editState.adjust);
+  lensBlur(scratch, editState.adjust);
   // Reuse the same effects pipeline for manual controls and catalogue looks.
   const { whites, blacks, vibrance, texture, clarity, dehaze, grain } = editState.adjust;
   const manual = { whites, blacks, vibrance, texture, clarity, dehaze, grain };
@@ -755,8 +759,8 @@ export function renderPhoto(opts: RenderOptions): void {
     const { vignette, ...rest } = editState.adjust;
     const base = { ...rest, vignette: 0 };
     const effect = { values: manual };
-    if (!applyPixelsWebGL(scratchCanvas, target, base, effect, 1))
-      applyPixelsFallback(scratchCanvas, target, base, effect, 1);
+    if (!applyPixelsWebGL(scratch, target, base, effect, 1))
+      applyPixelsFallback(scratch, target, base, effect, 1);
     sCtx.clearRect(0, 0, w, h);
     sCtx.drawImage(target, 0, 0);
   }
@@ -767,9 +771,9 @@ export function renderPhoto(opts: RenderOptions): void {
   const preset = editState.filter ? getPresetById(editState.filter.id) : null;
   const filterMix = editState.filter ? editState.filter.intensity / 100 : 0;
 
-  const usedWebGL = applyPixelsWebGL(scratchCanvas, target, adjust, preset, filterMix);
+  const usedWebGL = applyPixelsWebGL(scratch, target, adjust, preset, filterMix);
   if (!usedWebGL) {
-    applyPixelsFallback(scratchCanvas, target, adjust, preset, filterMix);
+    applyPixelsFallback(scratch, target, adjust, preset, filterMix);
   }
 
   // Fill background behind transparent regions (e.g. JPEG export)

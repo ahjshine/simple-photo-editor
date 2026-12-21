@@ -3,7 +3,19 @@ import { Places } from './Places';
 import { distance, type Position } from '../engine/location';
 import { faces, matches } from '../engine/people';
 import { hdr, batch, blend, contactSheet, renderEntry, panorama } from '../engine/collection';
-import { saveDevelopPreset, fromXmp, flatten, checked, validatePreset } from '../engine/presetFiles';
+import {
+  saveDevelopPreset,
+  fromXmpDetailed,
+  parseLightCraftPresets,
+  validatePreset,
+  type PresetImportReport,
+} from '../engine/presetFiles';
+import {
+  exportLibraryBackup,
+  readLibraryBackup,
+  scanLegacyLightCraftFiles,
+  isQuotaError,
+} from '../engine/backup';
 import { useEffect, useRef, useState } from 'react';
 import { useEditorStore as store } from '../store/useEditorStore';
 import { createDefaultEditState, cloneEditState, type EditState } from '../types/editor';
@@ -46,8 +58,15 @@ function storage(entry?: Entry | string, refresh = true): Promise<Entry[]> {
     };
   });
 }
-function failure() {
-  store.getState().showToast('Could not save the library. Check available browser storage.', 'error');
+function failure(err?: unknown) {
+  store
+    .getState()
+    .showToast(
+      isQuotaError(err)
+        ? 'Browser storage is full. Export a backup or delete unused photos to free space.'
+        : 'Could not save the library. Check available browser storage.',
+      'error',
+    );
 }
 function current() {
   const { photoBlob, meta, thumbDataUrl, editState } = store.getState();
@@ -85,11 +104,14 @@ export function Versions() {
   const [title, set] = useState('');
   const [entry, update] = useState<Entry>();
   const [saved, refresh] = useState(!!settings);
+  const [pendingPresets, setPendingPresets] = useState<PresetImportReport[] | null>(null);
+  const [chosenPresetIdx, setChosenPresetIdx] = useState(0);
   useEffect(() => {
     storage()
       .then((items) => update(items.find((e) => e.id === (known.get(photoBlob!) ?? meta?.libraryId))))
       .catch(failure);
   }, [photoBlob, meta]);
+  const activeReport = pendingPresets?.[chosenPresetIdx];
   return (
     <>
       <input
@@ -189,20 +211,32 @@ export function Versions() {
               if (file.size > 2000000) throw Error();
               const text = await file.text();
               if (/\.xmp$/i.test(file.name)) {
+                const report = fromXmpDetailed(text);
+                if (report.unsupported.length > 0) {
+                  setPendingPresets([report]);
+                  setChosenPresetIdx(0);
+                  return;
+                }
                 commitState(
-                  { ...editState, develop: { ...editState.develop, ...fromXmp(text) } },
+                  { ...editState, develop: { ...editState.develop, ...report.settings } },
                   'Apply XMP settings',
                 );
+                showToast('Applied ' + report.name);
                 return;
               }
               const preset = JSON.parse(text);
               if (preset.format === 'lightcraft.preset' || preset.settings) {
-                const chosen = preset.presets?.[0] ?? preset;
-                if (!chosen.settings || !Object.keys(chosen.settings).length) throw Error();
+                const reports = parseLightCraftPresets(preset);
+                if (reports.length > 1 || reports[0].unsupported.length > 0) {
+                  setPendingPresets(reports);
+                  setChosenPresetIdx(0);
+                  return;
+                }
+                const chosen = reports[0];
                 commitState(
                   {
                     ...editState,
-                    develop: { ...editState.develop, ...checked(flatten(chosen.settings)) },
+                    develop: { ...editState.develop, ...chosen.settings },
                   },
                   'Apply LightCraft preset',
                 );
@@ -219,12 +253,62 @@ export function Versions() {
                 },
                 'Load preset',
               );
+              setPendingPresets(null);
             } catch {
               showToast('Choose an editor preset, LightCraft preset or supported XMP file.', 'error');
             }
+            e.target.value = '';
           }}
         />
       </label>
+      {pendingPresets && activeReport && (
+        <div className="preset-review" role="region" aria-label="Review imported presets">
+          {pendingPresets.length > 1 && (
+            <label className="field">
+              Select preset ({pendingPresets.length} found)
+              <select
+                value={chosenPresetIdx}
+                onChange={(e) => setChosenPresetIdx(Number(e.target.value))}
+              >
+                {pendingPresets.map((rep, idx) => (
+                  <option key={idx} value={idx}>
+                    {rep.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <small>
+            Ready to apply <strong>{activeReport.name}</strong> ({Object.keys(activeReport.settings).length}{' '}
+            supported settings).
+          </small>
+          {activeReport.unsupported.length > 0 && (
+            <small className="preset-warn">
+              Skipped {activeReport.unsupported.length} unsupported:{' '}
+              {activeReport.unsupported.slice(0, 6).join(', ')}
+              {activeReport.unsupported.length > 6 ? '…' : ''}
+            </small>
+          )}
+          <div className="preset-review-actions">
+            <button
+              className="btn-secondary"
+              onClick={() => {
+                commitState(
+                  { ...editState, develop: { ...editState.develop, ...activeReport.settings } },
+                  'Apply ' + activeReport.name,
+                );
+                showToast('Applied ' + activeReport.name);
+                setPendingPresets(null);
+              }}
+            >
+              Apply preset
+            </button>
+            <button className="btn-ghost" onClick={() => setPendingPresets(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -232,6 +316,9 @@ export function Library({ close }: { close: () => void }) {
   const [trash, bin] = useState(false),
     [near, locate] = useState<Position>(),
     [ev, step] = useState(1),
+    [hdrAlign, setHdrAlign] = useState(true),
+    [hdrDeghost, setHdrDeghost] = useState(false),
+    [batchName, setBatchName] = useState(''),
     [paper, sheet] = useState('a4'),
     [layout, grid] = useState(3),
     [speed, pace] = useState(3200),
@@ -249,6 +336,7 @@ export function Library({ close }: { close: () => void }) {
   const [slide, play] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  const restoreRef = useRef<HTMLInputElement>(null);
   const { meta, showToast } = store();
   useEffect(() => {
     const node = dialog.current!;
@@ -372,13 +460,28 @@ export function Library({ close }: { close: () => void }) {
   }
   async function run(action: string) {
     const photos = selectedEntries;
-    if ((!photos.length && action !== 'faces') || busy) return;
+    if ((!photos.length && !['faces', 'backup', 'migrate'].includes(action)) || busy) return;
     wait(true);
     notify('Working…');
     try {
       if (action === 'zip') await batch(photos, notify);
       if (action === 'pdf') await contactSheet(photos, paper, layout);
-      if (action === 'hdr') await hdr(photos, ev);
+      if (action === 'hdr') await hdr(photos, ev, { align: hdrAlign, deghost: hdrDeghost });
+      if (action === 'backup') {
+        await exportLibraryBackup(items, notify);
+        notify('Backed up ' + items.length + ' library photos.');
+        return;
+      }
+      if (action === 'migrate') {
+        const legacy = await scanLegacyLightCraftFiles();
+        if (!legacy.length) {
+          notify('No earlier embedded LightCraft photos found on this device.');
+          return;
+        }
+        await add(legacy);
+        notify('Imported ' + legacy.length + ' photos from earlier LightCraft storage.');
+        return;
+      }
       if (action === 'faces') {
         const source = await faces(item.file);
         if (!source.length) throw Error('No face found in the current photo.');
@@ -612,10 +715,26 @@ export function Library({ close }: { close: () => void }) {
                     </option>
                   ))}
                 </select>
+                <label className="batch-check" title="Align small handheld shifts before HDR merge">
+                  <input
+                    type="checkbox"
+                    checked={hdrAlign}
+                    onChange={(e) => setHdrAlign(e.target.checked)}
+                  />
+                  Align
+                </label>
+                <label className="batch-check" title="Reduce ghosting from moving subjects">
+                  <input
+                    type="checkbox"
+                    checked={hdrDeghost}
+                    onChange={(e) => setHdrDeghost(e.target.checked)}
+                  />
+                  Deghost
+                </label>
                 <button
                   disabled={busy || selectedEntries.length > 10}
                   className="btn-secondary"
-                  title="Sort overlapping photos from left to right"
+                  title="Sort overlapping photos and stitch"
                   onClick={() => void run('panorama')}
                 >
                   Panorama
@@ -794,6 +913,10 @@ export function Library({ close }: { close: () => void }) {
                 <Places
                   point={item.point}
                   file={item.file}
+                  currentId={item.id}
+                  allPins={items
+                    .filter((e) => !e.deleted && e.point)
+                    .map((e) => ({ id: e.id, name: e.file.name, point: e.point! }))}
                   store={(point) => update({ point })}
                   nearby={() => locate(item.point)}
                   reset={() => locate(undefined)}
@@ -812,6 +935,111 @@ export function Library({ close }: { close: () => void }) {
                   </small>
                   <button className="btn-secondary" disabled={busy} onClick={() => void run('faces')}>
                     Find similar faces
+                  </button>
+                  {selectedEntries.length > 0 && (
+                    <div className="people-tag-row">
+                      <input
+                        aria-label="Batch tag person"
+                        placeholder="Tag checked photos"
+                        value={batchName}
+                        onChange={(e) => setBatchName(e.target.value)}
+                      />
+                      <button
+                        className="btn-ghost"
+                        disabled={!batchName.trim() || busy}
+                        onClick={() => {
+                          const tag = batchName.trim();
+                          Promise.all(
+                            selectedEntries.map(async (e) => {
+                              const existing = (e.people ?? '')
+                                .split(',')
+                                .map((s) => s.trim())
+                                .filter(Boolean);
+                              if (existing.some((x) => x.toLowerCase() === tag.toLowerCase())) return e;
+                              const next = { ...e, people: [...existing, tag].join(', ') };
+                              await storage(next, false);
+                              return next;
+                            }),
+                          )
+                            .then((updated) => {
+                              const byId = new Map(updated.map((u) => [u.id, u]));
+                              set((prev) => prev.map((row) => byId.get(row.id) ?? row));
+                              setBatchName('');
+                              notify('Tagged ' + updated.length + ' photos as ' + tag + '.');
+                            })
+                            .catch(failure);
+                        }}
+                      >
+                        Tag selected
+                      </button>
+                    </div>
+                  )}
+                </details>
+                <details className="catalog-options">
+                  <summary>Backup & migrate</summary>
+                  <small>Export or restore all library photos, edits, ratings and tags locally.</small>
+                  <button
+                    className="btn-secondary"
+                    disabled={busy || !items.length}
+                    onClick={() => void run('backup')}
+                  >
+                    Backup library
+                  </button>
+                  <button
+                    className="btn-secondary"
+                    disabled={busy}
+                    onClick={() => restoreRef.current?.click()}
+                  >
+                    Restore backup
+                  </button>
+                  <input
+                    type="file"
+                    accept=".zip,application/zip"
+                    hidden
+                    ref={restoreRef}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      wait(true);
+                      notify('Reading backup…');
+                      try {
+                        const existingIds = new Set(items.map((x) => x.id));
+                        const { imported, skipped, invalid } = await readLibraryBackup(
+                          file,
+                          existingIds,
+                        );
+                        for (const rec of imported) {
+                          await storage(rec as Entry, false);
+                        }
+                        if (imported.length) {
+                          set((prev) => [...prev, ...(imported as Entry[])]);
+                        }
+                        notify(
+                          `Restored ${imported.length} photo${imported.length === 1 ? '' : 's'}` +
+                            (skipped ? `, ${skipped} already present` : '') +
+                            (invalid ? `, ${invalid} skipped` : '') +
+                            '.',
+                        );
+                      } catch (err) {
+                        notify(
+                          isQuotaError(err)
+                            ? 'Browser storage is full. Free space and retry restore.'
+                            : err instanceof Error
+                              ? err.message
+                              : 'Could not restore backup ZIP.',
+                        );
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  />
+                  <button
+                    className="btn-ghost"
+                    disabled={busy}
+                    onClick={() => void run('migrate')}
+                  >
+                    Import legacy LightCraft
                   </button>
                 </details>
                 <details className="catalog-options">

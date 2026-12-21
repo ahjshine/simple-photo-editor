@@ -2566,3 +2566,77 @@ textarea.text-field {
 .gallery .library-actions {
   margin-top: 6px;
 }
+.local-map {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--r-control);
+  border: 1px solid var(--border);
+  cursor: crosshair;
+  display: block;
+}
+.map-ocean {
+  fill: var(--fill);
+}
+.map-grid {
+  stroke: var(--border);
+  stroke-width: 0.8;
+}
+.map-land {
+  fill: #D9DDE8;
+  stroke: #C2C8D6;
+  stroke-width: 0.6;
+}
+.map-pin-other {
+  fill: var(--text-muted);
+  opacity: 0.72;
+}
+.map-radius {
+  fill: rgb(37 99 235 / 0.14);
+  stroke: var(--accent);
+  stroke-width: 0.8;
+}
+.map-pin-active {
+  fill: var(--accent);
+  stroke: #FFFFFF;
+  stroke-width: 1.2;
+}
+.preset-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--fill);
+  font-size: 0.75rem;
+}
+.preset-warn {
+  color: var(--danger);
+  line-height: 1.4;
+}
+.preset-review-actions {
+  display: flex;
+  gap: 6px;
+}
+.preset-review-actions > * {
+  flex: 1;
+}
+.batch-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gallery .batch-check input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.people-tag-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
