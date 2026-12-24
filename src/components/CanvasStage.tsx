@@ -1,36 +1,18 @@
 import { markClipped, useClipping } from '../engine/clipping';
 import { visualizeSpotsPixels } from '../engine/enhance';
 import { useUiExtras } from '../store/useUiExtras';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 const Drawing = React.lazy(async () => ({
   default: (await import('./Local')).Drawing,
 }));
 import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
+import { CropOverlay } from './CropOverlay';
+import { TextOverlay } from './TextOverlay';
 import { useEditorStore } from '../store/useEditorStore';
 import { renderPhoto } from '../engine/renderer';
-import {
-  drawOrientedFrame,
-  clampCropRect,
-  getCroppedSize,
-  getRotatedSize,
-  type Rect,
-} from '../engine/geometry';
+import { drawOrientedFrame, getCroppedSize, getRotatedSize } from '../engine/geometry';
 
 type CanvasStageProps = { split: boolean; onOpenPhoto: () => void };
-
-type HandleDir = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'move';
-
-const RATIO_VALUE: Record<string, number | null> = {
-  free: null,
-  original: null,
-  '1:1': 1,
-  '4:5': 4 / 5,
-  '5:7': 5 / 7,
-  '2:3': 2 / 3,
-  '4:3': 4 / 3,
-  '16:9': 16 / 9,
-  '16:10': 16 / 10,
-};
 
 export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
   const warning = useRef<HTMLCanvasElement>(null);
@@ -293,213 +275,6 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     comparing,
   ]);
 
-  // Crop drag handling
-  const activeCrop: Rect = cropDraft?.crop ?? { x: 0, y: 0, width: 1, height: 1 };
-  const cropDragRef = useRef<{
-    dir: HandleDir;
-    startX: number;
-    startY: number;
-    startRect: Rect;
-  } | null>(null);
-
-  const startCropDrag = useCallback(
-    (dir: HandleDir, e: React.PointerEvent) => {
-      if (!cropDraft || !stageRef.current) return;
-      e.preventDefault();
-      e.stopPropagation();
-      (e.target as HTMLElement).setPointerCapture(e.pointerId);
-      cropDragRef.current = {
-        dir,
-        startX: e.clientX,
-        startY: e.clientY,
-        startRect: { ...activeCrop },
-      };
-    },
-    [cropDraft, activeCrop],
-  );
-
-  const moveCropDrag = useCallback(
-    (e: React.PointerEvent) => {
-      const drag = cropDragRef.current;
-      const stage = stageRef.current;
-      if (!drag || !stage || !cropDraft) return;
-      const rect = stage.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const dx = (e.clientX - drag.startX) / rect.width;
-      const dy = (e.clientY - drag.startY) / rect.height;
-      const s = drag.startRect;
-      let next: Rect = { ...s };
-
-      if (drag.dir === 'move') {
-        next.x = Math.max(0, Math.min(1 - s.width, s.x + dx));
-        next.y = Math.max(0, Math.min(1 - s.height, s.y + dy));
-      } else {
-        let left = s.x;
-        let top = s.y;
-        let right = s.x + s.width;
-        let bottom = s.y + s.height;
-        const minSize = 0.08;
-
-        if (drag.dir.includes('w')) left = Math.max(0, Math.min(right - minSize, s.x + dx));
-        if (drag.dir.includes('e'))
-          right = Math.min(1, Math.max(left + minSize, s.x + s.width + dx));
-        if (drag.dir.includes('n')) top = Math.max(0, Math.min(bottom - minSize, s.y + dy));
-        if (drag.dir.includes('s'))
-          bottom = Math.min(1, Math.max(top + minSize, s.y + s.height + dy));
-
-        next = { x: left, y: top, width: right - left, height: bottom - top };
-
-        const targetAspect =
-          cropDraft.ratio === 'original'
-            ? frameSize.width / Math.max(1, frameSize.height)
-            : RATIO_VALUE[cropDraft.ratio];
-
-        if (targetAspect) {
-          const imgAspect = frameSize.width / Math.max(1, frameSize.height);
-          const normAspect = targetAspect / imgAspect; // width/height in normalized space
-          if (drag.dir === 'n' || drag.dir === 's') {
-            let newW = next.height * normAspect;
-            if (newW > 1) {
-              newW = 1;
-              next.height = newW / normAspect;
-            }
-            const cx = s.x + s.width / 2;
-            next.width = newW;
-            next.x = Math.max(0, Math.min(1 - newW, cx - newW / 2));
-          } else {
-            let newH = next.width / normAspect;
-            if (newH > 1) {
-              newH = 1;
-              next.width = newH * normAspect;
-            }
-            next.height = newH;
-            if (drag.dir.includes('n')) {
-              next.y = Math.max(0, bottom - newH);
-            }
-            if (drag.dir.includes('w')) {
-              next.x = Math.max(0, right - next.width);
-            }
-          }
-        }
-      }
-
-      updateCropDraft({ crop: clampCropRect(next) });
-    },
-    [cropDraft, frameSize, updateCropDraft],
-  );
-
-  const endCropDrag = useCallback(() => {
-    cropDragRef.current = null;
-  }, []);
-
-  const handleCropKey = useCallback(
-    (dir: HandleDir, e: React.KeyboardEvent) => {
-      const step = e.shiftKey ? 0.05 : 0.01;
-      let dx = 0;
-      let dy = 0;
-      if (e.key === 'ArrowLeft') dx = -step;
-      else if (e.key === 'ArrowRight') dx = step;
-      else if (e.key === 'ArrowUp') dy = -step;
-      else if (e.key === 'ArrowDown') dy = step;
-      else return;
-      e.preventDefault();
-      e.stopPropagation();
-
-      const next = { ...activeCrop };
-      if (dir === 'move') {
-        next.x = Math.max(0, Math.min(1 - next.width, next.x + dx));
-        next.y = Math.max(0, Math.min(1 - next.height, next.y + dy));
-      } else {
-        const right = next.x + next.width;
-        const bottom = next.y + next.height;
-        const minSize = 0.05;
-        if (dir.includes('w')) {
-          next.x = Math.max(0, Math.min(right - minSize, next.x + dx));
-          next.width = right - next.x;
-        }
-        if (dir.includes('e')) {
-          next.width = Math.max(minSize, Math.min(1 - next.x, next.width + dx));
-        }
-        if (dir.includes('n')) {
-          next.y = Math.max(0, Math.min(bottom - minSize, next.y + dy));
-          next.height = bottom - next.y;
-        }
-        if (dir.includes('s')) {
-          next.height = Math.max(minSize, Math.min(1 - next.y, next.height + dy));
-        }
-      }
-      updateCropDraft({ crop: clampCropRect(next) });
-    },
-    [activeCrop, updateCropDraft],
-  );
-
-  // Text drag handling
-  const textDragRef = useRef<{
-    id: string;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-  } | null>(null);
-
-  const startTextDrag = (id: string, x: number, y: number, e: React.PointerEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    selectText(id);
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    textDragRef.current = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      originX: x,
-      originY: y,
-    };
-  };
-
-  const moveTextDrag = (e: React.PointerEvent) => {
-    const drag = textDragRef.current;
-    const stage = stageRef.current;
-    if (!drag || !stage) return;
-    const rect = stage.getBoundingClientRect();
-    const nx = Math.max(
-      0.02,
-      Math.min(0.98, drag.originX + (e.clientX - drag.startX) / rect.width),
-    );
-    const ny = Math.max(
-      0.02,
-      Math.min(0.98, drag.originY + (e.clientY - drag.startY) / rect.height),
-    );
-    updateText(drag.id, { x: nx, y: ny }, false);
-  };
-
-  const endTextDrag = () => {
-    if (textDragRef.current) {
-      textDragRef.current = null;
-      commitTextChange('Move text');
-    }
-  };
-
-  const handleTextKey = (id: string, x: number, y: number, e: React.KeyboardEvent) => {
-    const step = e.shiftKey ? 0.05 : 0.01;
-    let dx = 0;
-    let dy = 0;
-    if (e.key === 'ArrowLeft') dx = -step;
-    else if (e.key === 'ArrowRight') dx = step;
-    else if (e.key === 'ArrowUp') dy = -step;
-    else if (e.key === 'ArrowDown') dy = step;
-    else return;
-    e.preventDefault();
-    updateText(
-      id,
-      {
-        x: Math.max(0.02, Math.min(0.98, x + dx)),
-        y: Math.max(0.02, Math.min(0.98, y + dy)),
-      },
-      true,
-      'Move text',
-    );
-  };
-
   // Drag & Drop file upload
   const onDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -608,127 +383,26 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
               )}
               {comparing && <div className="compare-pill">Original</div>}
 
-              {isCropMode && !comparing && (
-                <div
-                  className="crop-overlay"
-                  onPointerMove={moveCropDrag}
-                  onPointerUp={endCropDrag}
-                  onPointerCancel={endCropDrag}
-                >
-                  <div
-                    className="crop-box"
-                    role="region"
-                    aria-label="Crop area. Use arrow keys to move."
-                    tabIndex={0}
-                    style={{
-                      left: `${activeCrop.x * 100}%`,
-                      top: `${activeCrop.y * 100}%`,
-                      width: `${activeCrop.width * 100}%`,
-                      height: `${activeCrop.height * 100}%`,
-                    }}
-                    onPointerDown={(e) => startCropDrag('move', e)}
-                    onKeyDown={(e) => handleCropKey('move', e)}
-                  >
-                    <div className="crop-grid" aria-hidden="true">
-                      {cropOverlay === 'thirds' && (
-                        <>
-                          <span className="crop-grid-v1" />
-                          <span className="crop-grid-v2" />
-                          <span className="crop-grid-h1" />
-                          <span className="crop-grid-h2" />
-                        </>
-                      )}
-                      {cropOverlay === 'golden' && (
-                        <>
-                          <span className="crop-grid-v1" style={{ left: '38.2%' }} />
-                          <span className="crop-grid-v2" style={{ left: '61.8%' }} />
-                          <span className="crop-grid-h1" style={{ top: '38.2%' }} />
-                          <span className="crop-grid-h2" style={{ top: '61.8%' }} />
-                        </>
-                      )}
-                      {cropOverlay === 'grid' && (
-                        <>
-                          <span className="crop-grid-v1" style={{ left: '20%' }} />
-                          <span className="crop-grid-v2" style={{ left: '40%' }} />
-                          <span className="crop-grid-v1" style={{ left: '60%' }} />
-                          <span className="crop-grid-v2" style={{ left: '80%' }} />
-                          <span className="crop-grid-h1" style={{ top: '20%' }} />
-                          <span className="crop-grid-h2" style={{ top: '40%' }} />
-                          <span className="crop-grid-h1" style={{ top: '60%' }} />
-                          <span className="crop-grid-h2" style={{ top: '80%' }} />
-                        </>
-                      )}
-                      {cropOverlay === 'diagonal' && (
-                        <svg className="crop-diag" viewBox="0 0 100 100" preserveAspectRatio="none">
-                          <line
-                            x1="0"
-                            y1="0"
-                            x2="100"
-                            y2="100"
-                            stroke="rgba(255,255,255,0.65)"
-                            strokeWidth="0.6"
-                          />
-                          <line
-                            x1="100"
-                            y1="0"
-                            x2="0"
-                            y2="100"
-                            stroke="rgba(255,255,255,0.65)"
-                            strokeWidth="0.6"
-                          />
-                        </svg>
-                      )}
-                    </div>
-                    {(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((dir) => (
-                      <button
-                        key={dir}
-                        type="button"
-                        className={`crop-handle ${dir}`}
-                        aria-label={`Resize crop ${dir.toUpperCase()}`}
-                        onPointerDown={(e) => startCropDrag(dir, e)}
-                        onKeyDown={(e) => handleCropKey(dir, e)}
-                      />
-                    ))}
-                  </div>
-                </div>
+              {isCropMode && !comparing && cropDraft && (
+                <CropOverlay
+                  cropDraft={cropDraft}
+                  frameSize={frameSize}
+                  cropOverlay={cropOverlay}
+                  stageRef={stageRef}
+                  updateCropDraft={updateCropDraft}
+                />
               )}
 
               {activeTool === 'text' && !split && !comparing && editState.texts.length > 0 && (
-                <div
-                  className="text-overlay-layer"
-                  onPointerMove={moveTextDrag}
-                  onPointerUp={endTextDrag}
-                  onPointerCancel={endTextDrag}
-                >
-                  {editState.texts.map((item) => {
-                    const estWidth = Math.max(
-                      60,
-                      item.text.length * ((item.size / 100) * displaySize.height) * 0.56,
-                    );
-                    const estHeight = Math.max(
-                      36,
-                      item.text.split('\n').length *
-                        ((item.size / 100) * displaySize.height) *
-                        1.25,
-                    );
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`text-handle-box${selectedTextId === item.id ? ' selected' : ''}`}
-                        aria-label={`Move text "${item.text.slice(0, 24)}". Use arrow keys to nudge.`}
-                        style={{
-                          left: `${item.x * 100}%`,
-                          top: `${item.y * 100}%`,
-                          width: Math.min(displaySize.width, estWidth + 20),
-                          height: Math.min(displaySize.height, estHeight + 12),
-                        }}
-                        onPointerDown={(e) => startTextDrag(item.id, item.x, item.y, e)}
-                        onKeyDown={(e) => handleTextKey(item.id, item.x, item.y, e)}
-                      />
-                    );
-                  })}
-                </div>
+                <TextOverlay
+                  texts={editState.texts}
+                  selectedTextId={selectedTextId}
+                  displaySize={displaySize}
+                  stageRef={stageRef}
+                  selectText={selectText}
+                  updateText={updateText}
+                  commitTextChange={commitTextChange}
+                />
               )}
             </div>
           </div>
