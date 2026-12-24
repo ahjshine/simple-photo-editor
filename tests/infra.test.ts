@@ -18,6 +18,7 @@ import {
   isSafeId,
   isSafeString,
   parseJsonSafely,
+  randomUuid,
   validateEnum,
 } from '../src/engine/validate.ts';
 
@@ -108,4 +109,22 @@ test('validate helpers enforce types, bounds, control chars, and safe JSON/IDs',
 
   assert.equal(validateEnum('png', ['png', 'jpeg']), true);
   assert.equal(validateEnum('bmp', ['png', 'jpeg']), false);
+});
+
+test('randomUuid produces valid v4 UUIDs with and without crypto.randomUUID', () => {
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  assert.match(randomUuid(), uuidRe);
+
+  const c = globalThis.crypto;
+  const orig = c.randomUUID;
+  Object.defineProperty(c, 'randomUUID', { value: undefined, configurable: true });
+  try {
+    const a = randomUuid();
+    const b = randomUuid();
+    assert.match(a, uuidRe);
+    assert.match(b, uuidRe);
+    assert.notEqual(a, b);
+  } finally {
+    Object.defineProperty(c, 'randomUUID', { value: orig, configurable: true });
+  }
 });

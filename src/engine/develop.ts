@@ -1,7 +1,7 @@
 // LightCraft 0.23.0 WireJob protocol. Only the render worker is loaded.
 import type { EditState, PhotoMeta } from '../types/editor';
 import { createLogger } from './logger';
-import { isForbiddenKey } from './validate';
+import { isForbiddenKey, randomUuid } from './validate';
 
 const log = createLogger('develop');
 export const otherFormats =
@@ -78,7 +78,7 @@ async function run(
   full: boolean,
   alpha?: CanvasImageSource,
 ) {
-  const id = ids.get(blob) ?? 'editor-' + crypto.randomUUID();
+  const id = ids.get(blob) ?? 'editor-' + randomUuid();
   ids.set(blob, id);
   const key = 'originals/' + id;
   try {

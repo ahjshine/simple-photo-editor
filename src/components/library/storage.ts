@@ -4,6 +4,7 @@ import type { FaceTag } from '../../engine/people';
 import type { SyncGroupKey } from '../../engine/enhance';
 import { isQuotaError } from '../../engine/backup';
 import { createLogger } from '../../engine/logger';
+import { randomUuid } from '../../engine/validate';
 import { useEditorStore as store } from '../../store/useEditorStore';
 import { cloneEditState, type EditState } from '../../types/editor';
 
@@ -89,7 +90,7 @@ export function failure(err?: unknown) {
 export function current() {
   const { photoBlob, meta, thumbDataUrl, editState } = store.getState();
   if (!photoBlob || !meta || !thumbDataUrl) return;
-  const id = known.get(photoBlob) ?? meta.libraryId ?? crypto.randomUUID();
+  const id = known.get(photoBlob) ?? meta.libraryId ?? randomUuid();
   known.set(photoBlob, id);
   return {
     id,

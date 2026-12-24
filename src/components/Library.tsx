@@ -9,6 +9,7 @@ import type { SyncGroupKey } from '../engine/enhance';
 import { useEditorStore as store } from '../store/useEditorStore';
 import { createDefaultEditState } from '../types/editor';
 import { loadPhotoFile } from '../engine/imageLoader';
+import { randomUuid } from '../engine/validate';
 import {
   failure,
   getActiveLibraryId,
@@ -197,7 +198,7 @@ export function Library({ close }: { close: () => void }) {
         try {
           const { thumbDataUrl, bitmap } = await loadPhotoFile(file);
           bitmap.close();
-          const id = crypto.randomUUID();
+          const id = randomUuid();
           const imported: Entry = {
             ...(await metadata(file)),
             id,

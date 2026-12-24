@@ -7,6 +7,7 @@ import { detectFacesWithBoxes, type FaceTag } from '../../engine/people';
 import { renderEntry } from '../../engine/collection';
 import { codecLabel, exportSlideshowVideo, pickSlideshowMime } from '../../engine/slideshowExport';
 import { saveFile } from '../../engine/presetFiles';
+import { randomUuid } from '../../engine/validate';
 import { failure, storage, type Entry } from './storage';
 
 export type LibraryInspectorProps = {
@@ -395,7 +396,7 @@ export function LibraryInspector(props: LibraryInspectorProps) {
           <button
             className="btn-secondary"
             onClick={() => {
-              const id = crypto.randomUUID();
+              const id = randomUuid();
               storage({
                 ...item,
                 added: Date.now(),
