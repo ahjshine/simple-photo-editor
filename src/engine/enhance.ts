@@ -189,8 +189,7 @@ export function applyOutputSharpening(
       if (src[i + 3] < 2) continue;
       for (let c = 0; c < 3; c++) {
         const idx = i + c;
-        const blur =
-          (src[idx - row] + src[idx + row] + src[idx - 4] + src[idx + 4]) * 0.25;
+        const blur = (src[idx - row] + src[idx + row] + src[idx - 4] + src[idx + 4]) * 0.25;
         const val = src[idx] + (src[idx] - blur) * amount;
         dst[idx] = val < 0 ? 0 : val > 255 ? 255 : val;
       }
@@ -207,7 +206,8 @@ export function formatExportTemplate(
   vars: { name: string; date?: string; filter?: string; index?: number },
 ): string {
   const date = vars.date ?? new Date().toISOString().slice(0, 10);
-  const filter = (vars.filter ?? 'original').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'original';
+  const filter =
+    (vars.filter ?? 'original').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'original';
   const baseName = vars.name.replace(/\.[^/.]+$/, '').trim() || 'photo';
   const index = String(vars.index ?? 1).padStart(3, '0');
   return template
@@ -250,12 +250,18 @@ export function parseGpxTrack(xmlText: string): GpxPoint[] {
   if (xmlText.length > 5_000_000) throw Error('GPX file is too large.');
   if (/<!(?:DOCTYPE|ENTITY)\b/i.test(xmlText)) throw Error('Unsupported XML declarations in GPX.');
   const pts: GpxPoint[] = [];
-  const re = /<trkpt\b[^>]*?lat=["']([^"']+)["'][^>]*?lon=["']([^"']+)["'][^>]*>([\s\S]*?)<\/trkpt>/gi;
+  const re =
+    /<trkpt\b[^>]*?lat=["']([^"']+)["'][^>]*?lon=["']([^"']+)["'][^>]*>([\s\S]*?)<\/trkpt>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(xmlText)) !== null && pts.length < 50_000) {
     const lat = Number(m[1]);
     const lon = Number(m[2]);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lon) > 180
+    ) {
       continue;
     }
     const tm = /<time>\s*([^<]+?)\s*<\/time>/i.exec(m[3]);
@@ -292,7 +298,12 @@ export function matchGpxPosition(
   if (Math.abs(after.timeMs - timestampMs) <= 1000) return { lat: after.lat, lon: after.lon };
   if (Math.abs(before.timeMs - timestampMs) <= 1000) return { lat: before.lat, lon: before.lon };
   const gap = after.timeMs - before.timeMs;
-  if (gap > 0 && timestampMs >= before.timeMs && timestampMs <= after.timeMs && gap <= maxGapMs * 2) {
+  if (
+    gap > 0 &&
+    timestampMs >= before.timeMs &&
+    timestampMs <= after.timeMs &&
+    gap <= maxGapMs * 2
+  ) {
     const t = (timestampMs - before.timeMs) / gap;
     return {
       lat: Number((before.lat + (after.lat - before.lat) * t).toFixed(6)),
@@ -307,14 +318,7 @@ export function matchGpxPosition(
 }
 
 export type SyncGroupKey =
-  | 'tone'
-  | 'color'
-  | 'detail'
-  | 'optics'
-  | 'mask'
-  | 'repair'
-  | 'adjust'
-  | 'filter';
+  'tone' | 'color' | 'detail' | 'optics' | 'mask' | 'repair' | 'adjust' | 'filter';
 
 export function filterDevelopByGroups(
   source: Record<string, unknown>,

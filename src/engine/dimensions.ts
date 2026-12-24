@@ -40,7 +40,8 @@ export async function cameraSize(blob: Blob) {
       height <= 65535 &&
       width * height > (best ? best.width * best.height : 0)
     )
-      best = orientation >= 5 && orientation <= 8 ? { width: height, height: width } : { width, height };
+      best =
+        orientation >= 5 && orientation <= 8 ? { width: height, height: width } : { width, height };
   }
   return best;
 }

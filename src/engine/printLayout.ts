@@ -64,7 +64,10 @@ export function buildPrintPages(photoCount: number, options: PrintOptions = {}):
   const count = Math.floor(photoCount);
   const paper = getPaperSizePt(options.paper, options.orientation);
   const style = options.style ?? 'contact';
-  const margin = Math.max(12, Math.min(96, Number.isFinite(options.borderPt) ? options.borderPt! : 28));
+  const margin = Math.max(
+    12,
+    Math.min(96, Number.isFinite(options.borderPt) ? options.borderPt! : 28),
+  );
   const headerReserve = options.headerTitle?.trim() ? 24 : 0;
   const footerReserve = options.pageNumbers ? 20 : 0;
   const innerX = margin;
@@ -91,9 +94,27 @@ export function buildPrintPages(photoCount: number, options: PrintOptions = {}):
       { x: innerX, y: innerY + heroH + gap, w: medW, h: medH, photoIndex: idx },
       { x: innerX + medW + gap, y: innerY + heroH + gap, w: medW, h: medH, photoIndex: idx },
       { x: innerX, y: innerY + heroH + gap + medH + gap, w: walW, h: walH, photoIndex: idx },
-      { x: innerX + walW + gap, y: innerY + heroH + gap + medH + gap, w: walW, h: walH, photoIndex: idx },
-      { x: innerX + (walW + gap) * 2, y: innerY + heroH + gap + medH + gap, w: walW, h: walH, photoIndex: idx },
-      { x: innerX + (walW + gap) * 3, y: innerY + heroH + gap + medH + gap, w: walW, h: walH, photoIndex: idx },
+      {
+        x: innerX + walW + gap,
+        y: innerY + heroH + gap + medH + gap,
+        w: walW,
+        h: walH,
+        photoIndex: idx,
+      },
+      {
+        x: innerX + (walW + gap) * 2,
+        y: innerY + heroH + gap + medH + gap,
+        w: walW,
+        h: walH,
+        photoIndex: idx,
+      },
+      {
+        x: innerX + (walW + gap) * 3,
+        y: innerY + heroH + gap + medH + gap,
+        w: walW,
+        h: walH,
+        photoIndex: idx,
+      },
     ]);
   }
 
@@ -127,7 +148,16 @@ export function fitRect(
   boxW: number,
   boxH: number,
   mode: PrintFillMode = 'fit',
-): { dx: number; dy: number; dw: number; dh: number; sx: number; sy: number; sw: number; sh: number } {
+): {
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+} {
   if (srcW <= 0 || srcH <= 0 || boxW <= 0 || boxH <= 0) {
     return { dx: 0, dy: 0, dw: 0, dh: 0, sx: 0, sy: 0, sw: 0, sh: 0 };
   }

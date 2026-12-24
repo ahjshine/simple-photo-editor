@@ -20,7 +20,8 @@ import { ALL_TIER1_PRESETS, loadCatalogue } from '../src/data/presets';
 import specs from '../src/data/controls.json';
 import looks from '../src/data/looks.json';
 await loadCatalogue();
-const near = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, a + ' != ' + b);
+const near = (a: number, b: number, eps = 1e-9) =>
+  assert.ok(Math.abs(a - b) <= eps, a + ' != ' + b);
 test('5000 seeded crops, rotations, inverse corner containment and minimum scale', () => {
   let seed = 47;
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32;
@@ -111,7 +112,8 @@ test('great circle antipodes and dateline, invalid coordinates, face distance th
   near(distance(a, b), 222.38985329, 0.00001);
   near(distance(a, b), distance(b, a));
   near(distance({ lat: 90, lon: 0 }, { lat: -90, lon: 0 }), Math.PI * 6371);
-  for (const x of ['', ' ', 'Infinity', '-91', '90.01', '0x10']) assert.throws(() => position(x, '0'));
+  for (const x of ['', ' ', 'Infinity', '-91', '90.01', '0x10'])
+    assert.throws(() => position(x, '0'));
   assert.throws(() => position('0', '181'));
   const x = new Float32Array(128),
     y = x.slice();

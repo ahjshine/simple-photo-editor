@@ -162,7 +162,8 @@ export function RightPanel() {
   };
 
   const activePreset = getPresetById(editState.filter?.id);
-  const activeText = editState.texts.find((t) => t.id === selectedTextId) ?? editState.texts[0] ?? null;
+  const activeText =
+    editState.texts.find((t) => t.id === selectedTextId) ?? editState.texts[0] ?? null;
   const cropOverlay = useUiExtras((s) => s.cropOverlay);
   const setCropOverlay = useUiExtras((s) => s.setCropOverlay);
 
@@ -186,7 +187,9 @@ export function RightPanel() {
     updateCropDraft({ straighten: angle });
     useEditorStore
       .getState()
-      .showToast(angle === 0 ? 'Horizon already level' : `Straightened ${angle > 0 ? '+' : ''}${angle}°`);
+      .showToast(
+        angle === 0 ? 'Horizon already level' : `Straightened ${angle > 0 ? '+' : ''}${angle}°`,
+      );
   };
 
   const handleRatioSelect = (
@@ -222,7 +225,11 @@ export function RightPanel() {
           <h2 className="inspector-title">{toolTitle}</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             {activeTool === 'filters' && (
-              <button className="tb-btn" title="Full catalogue" onClick={() => setCatalogueOpen(true)}>
+              <button
+                className="tb-btn"
+                title="Full catalogue"
+                onClick={() => setCatalogueOpen(true)}
+              >
                 <BookOpen />
               </button>
             )}
@@ -354,18 +361,25 @@ export function RightPanel() {
                           commitAdjust('Aperture');
                         }}
                       >
-                        {['Circle', 'Bubble', 'Five blades', 'Ring', 'Oval', 'Cat eye'].map((v, i) => (
-                          <option value={i} key={v}>
-                            {v}
-                          </option>
-                        ))}
+                        {['Circle', 'Bubble', 'Five blades', 'Ring', 'Oval', 'Cat eye'].map(
+                          (v, i) => (
+                            <option value={i} key={v}>
+                              {v}
+                            </option>
+                          ),
+                        )}
                       </select>
                     </label>
                   )}
                   {Object.entries(
                     name === 'Effects'
                       ? { texture: 'Texture', clarity: 'Clarity', dehaze: 'Dehaze', grain: 'Grain' }
-                      : { blur: 'Blur', focusX: 'Focus X', focusY: 'Focus Y', focusSize: 'Focus size' },
+                      : {
+                          blur: 'Blur',
+                          focusX: 'Focus X',
+                          focusY: 'Focus Y',
+                          focusSize: 'Focus size',
+                        },
                   ).map(([id, label]) => {
                     const key = id as AdjustKey;
                     return (
@@ -616,7 +630,9 @@ export function RightPanel() {
                       value={activeText.size}
                       onChange={(v) => updateText(activeText.id, { size: v }, false)}
                       onCommit={() => commitTextChange('Text size')}
-                      onReset={() => updateText(activeText.id, { size: 7 }, true, 'Reset text size')}
+                      onReset={() =>
+                        updateText(activeText.id, { size: 7 }, true, 'Reset text size')
+                      }
                     />
 
                     <AdjustmentSlider
@@ -647,7 +663,9 @@ export function RightPanel() {
                             style={{ backgroundColor: hex }}
                             aria-label={`Color ${hex}`}
                             aria-pressed={activeText.color.toUpperCase() === hex}
-                            onClick={() => updateText(activeText.id, { color: hex }, true, 'Text color')}
+                            onClick={() =>
+                              updateText(activeText.id, { color: hex }, true, 'Text color')
+                            }
                           />
                         ))}
                         <input
@@ -682,7 +700,11 @@ export function RightPanel() {
                               updateText(activeText.id, { align: id }, true, 'Text alignment')
                             }
                           >
-                            <Icon size={16} strokeWidth={1.75} style={{ verticalAlign: 'middle' }} />
+                            <Icon
+                              size={16}
+                              strokeWidth={1.75}
+                              style={{ verticalAlign: 'middle' }}
+                            />
                           </button>
                         ))}
                       </div>

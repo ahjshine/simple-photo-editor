@@ -74,7 +74,11 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
     <aside className="panel left-panel" aria-label="Tools and file">
       <div className="file-header">
         <div className="file-thumb" aria-hidden="true">
-          {thumbDataUrl ? <img src={thumbDataUrl} alt="" /> : <ImageIcon size={18} strokeWidth={1.75} />}
+          {thumbDataUrl ? (
+            <img src={thumbDataUrl} alt="" />
+          ) : (
+            <ImageIcon size={18} strokeWidth={1.75} />
+          )}
         </div>
         <div className="file-meta">
           <h1 className="file-name" title={meta?.name ?? 'Photo Editor'}>

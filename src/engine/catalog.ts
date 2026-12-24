@@ -31,7 +31,10 @@ export async function metadata(file: File): Promise<Info> {
       iso: Number(data?.ISO) || undefined,
       camera: [data?.Make, data?.Model].filter(Boolean).join(' '),
       lens: String(data?.LensModel ?? ''),
-      captured: String(data?.DateTimeOriginal ?? '').replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3'),
+      captured: String(data?.DateTimeOriginal ?? '').replace(
+        /^(\d{4}):(\d{2}):(\d{2})/,
+        '$1-$2-$3',
+      ),
     };
   } catch {
     return { added };

@@ -25,7 +25,11 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveSession(blob: Blob, meta: PhotoMeta, editState: EditState): Promise<void> {
+export async function saveSession(
+  blob: Blob,
+  meta: PhotoMeta,
+  editState: EditState,
+): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {

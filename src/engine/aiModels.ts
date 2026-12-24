@@ -36,8 +36,10 @@ export const OPTIONAL_AI_MODELS: OptionalAiModel[] = [
 const MAX_MODEL_BYTES = 1024 * 1024 * 1024; // 1 GB safety cap for local header checks
 
 export function inspectLocalOnnxHeader(bytes: Uint8Array): { valid: boolean; reason?: string } {
-  if (bytes.length < 16) return { valid: false, reason: 'Model file is too small to be a valid ONNX graph.' };
-  if (bytes.length > MAX_MODEL_BYTES) return { valid: false, reason: 'Model file exceeds 1 GB browser limit.' };
+  if (bytes.length < 16)
+    return { valid: false, reason: 'Model file is too small to be a valid ONNX graph.' };
+  if (bytes.length > MAX_MODEL_BYTES)
+    return { valid: false, reason: 'Model file exceeds 1 GB browser limit.' };
   // ONNX protobuf starts with ir_version (field 1, varint tag 0x08) or producer_name (0x12)
   const first = bytes[0];
   if (first !== 0x08 && first !== 0x12 && first !== 0x1a) {
@@ -77,24 +79,39 @@ export function segmentSkyByHeuristic(rgba: Uint8ClampedArray, w: number, h: num
 /**
  * Classical center-weighted color/luminance contrast saliency mask fallback (0..255).
  */
-export function segmentSubjectBySaliency(rgba: Uint8ClampedArray, w: number, h: number): Uint8Array {
+export function segmentSubjectBySaliency(
+  rgba: Uint8ClampedArray,
+  w: number,
+  h: number,
+): Uint8Array {
   const mask = new Uint8Array(w * h);
   if (w < 2 || h < 2 || rgba.length !== w * h * 4) return mask;
   // Estimate background color from outer border pixels
-  let br = 0, bg = 0, bb = 0, bn = 0;
+  let br = 0,
+    bg = 0,
+    bb = 0,
+    bn = 0;
   for (let x = 0; x < w; x++) {
     for (const y of [0, h - 1]) {
       const i = (y * w + x) * 4;
-      br += rgba[i]; bg += rgba[i + 1]; bb += rgba[i + 2]; bn++;
+      br += rgba[i];
+      bg += rgba[i + 1];
+      bb += rgba[i + 2];
+      bn++;
     }
   }
   for (let y = 1; y < h - 1; y++) {
     for (const x of [0, w - 1]) {
       const i = (y * w + x) * 4;
-      br += rgba[i]; bg += rgba[i + 1]; bb += rgba[i + 2]; bn++;
+      br += rgba[i];
+      bg += rgba[i + 1];
+      bb += rgba[i + 2];
+      bn++;
     }
   }
-  br /= Math.max(1, bn); bg /= Math.max(1, bn); bb /= Math.max(1, bn);
+  br /= Math.max(1, bn);
+  bg /= Math.max(1, bn);
+  bb /= Math.max(1, bn);
   for (let y = 0; y < h; y++) {
     const dy = (y / Math.max(1, h - 1) - 0.5) * 2;
     for (let x = 0; x < w; x++) {
@@ -130,10 +147,17 @@ export function bilateralDenoise(
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const ci = (y * w + x) * 4;
-      const cr = rgba[ci], cg = rgba[ci + 1], cb = rgba[ci + 2];
-      let sr = 0, sg = 0, sb = 0, sw = 0;
-      const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
-      const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+      const cr = rgba[ci],
+        cg = rgba[ci + 1],
+        cb = rgba[ci + 2];
+      let sr = 0,
+        sg = 0,
+        sb = 0,
+        sw = 0;
+      const y0 = Math.max(0, y - r),
+        y1 = Math.min(h - 1, y + r);
+      const x0 = Math.max(0, x - r),
+        x1 = Math.min(w - 1, x + r);
       for (let ny = y0; ny <= y1; ny++) {
         for (let nx = x0; nx <= x1; nx++) {
           const ni = (ny * w + nx) * 4;

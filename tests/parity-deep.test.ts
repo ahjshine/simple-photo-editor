@@ -120,7 +120,10 @@ test('multi-row panorama grid solver handles 2x2 snake grids, best-score edges, 
     { from: 2, to: 3, dx: -100, dy: 0, score: 0.88 },
     { from: 0, to: 3, dx: 9, dy: 80, score: 0.6 }, // weaker noisy link should be skipped
   ]);
-  assert.equal(grid.every((g) => g.connected), true);
+  assert.equal(
+    grid.every((g) => g.connected),
+    true,
+  );
   assert.deepEqual(
     grid.map((g) => [g.x, g.y]),
     [
@@ -158,7 +161,10 @@ test('HDR merge handles uneven exposure spacing and synthetic handheld shake wit
         if (ghost && sx >= 10 && sx <= 18 && sy >= 10 && sy <= 18) lum = 0.95;
         const v = toSrgb(lum * gain);
         const i = (y * w + x) * 4;
-        data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = 255;
       }
     }
     return data;
@@ -182,30 +188,46 @@ test('HDR merge handles uneven exposure spacing and synthetic handheld shake wit
   const ghostIdx = (14 * w + 14) * 4;
   const ghostNo = sumNoDeghost[ghostIdx] / sumNoDeghost[ghostIdx + 3];
   const ghostYes = sumDeghost[ghostIdx] / sumDeghost[ghostIdx + 3];
-  assert.ok(ghostYes < ghostNo, `expected deghosting to reduce ghost radiance (${ghostYes} < ${ghostNo})`);
+  assert.ok(
+    ghostYes < ghostNo,
+    `expected deghosting to reduce ghost radiance (${ghostYes} < ${ghostNo})`,
+  );
   const rgbe = radiance(sumDeghost, w, h);
   assert.match(new TextDecoder('ascii').decode(rgbe.subarray(0, 48)), /#?RADIANCE/);
 });
 
 test('AI model hooks stay honest and classical offline fallbacks behave deterministically', () => {
-  assert.equal(OPTIONAL_AI_MODELS.every((m) => !m.bundled && m.licenseStatus === 'review-required'), true);
+  assert.equal(
+    OPTIONAL_AI_MODELS.every((m) => !m.bundled && m.licenseStatus === 'review-required'),
+    true,
+  );
   assert.equal(inspectLocalOnnxHeader(new Uint8Array(4)).valid, false);
   assert.equal(inspectLocalOnnxHeader(new Uint8Array(32).fill(0xff)).valid, false);
   const validHead = new Uint8Array(32);
   validHead[0] = 0x08;
   assert.equal(inspectLocalOnnxHeader(validHead).valid, true);
 
-  const w = 16, h = 16;
+  const w = 16,
+    h = 16;
   const img = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       if (y < 6) {
-        img[i] = 110; img[i + 1] = 170; img[i + 2] = 245; img[i + 3] = 255; // blue sky top
+        img[i] = 110;
+        img[i + 1] = 170;
+        img[i + 2] = 245;
+        img[i + 3] = 255; // blue sky top
       } else if (x >= 6 && x <= 9 && y >= 7 && y <= 11) {
-        img[i] = 230; img[i + 1] = 60; img[i + 2] = 40; img[i + 3] = 255; // salient red subject
+        img[i] = 230;
+        img[i + 1] = 60;
+        img[i + 2] = 40;
+        img[i + 3] = 255; // salient red subject
       } else {
-        img[i] = 45; img[i + 1] = 60; img[i + 2] = 35; img[i + 3] = 255; // dark background
+        img[i] = 45;
+        img[i + 1] = 60;
+        img[i + 2] = 35;
+        img[i + 3] = 255; // dark background
       }
     }
   }
@@ -242,13 +264,10 @@ test('offline tile basemap math, traversal guard, and ZIP loading work end-to-en
 });
 
 test('face clustering evaluation computes exact precision, recall, and F1', () => {
-  const res = evaluateFaceClustering(
-    { a: 'Alice', b: 'Alice', c: 'Bob', d: 'Bob' },
-    [
-      ['a', 'b', 'c'],
-      ['d'],
-    ],
-  );
+  const res = evaluateFaceClustering({ a: 'Alice', b: 'Alice', c: 'Bob', d: 'Bob' }, [
+    ['a', 'b', 'c'],
+    ['d'],
+  ]);
   // pairs: (a,b) TP, (a,c) FP, (b,c) FP, (c,d) FN -> P=1/3, R=1/2, F1=0.4
   assert.equal(res.tp, 1);
   assert.equal(res.fp, 2);
@@ -258,7 +277,12 @@ test('face clustering evaluation computes exact precision, recall, and F1', () =
 
 test('catalogue integrity: 111 runnable, 98 complete interpretations, 17 tier2 demos', () => {
   const raw = JSON.parse(fs.readFileSync('src/data/presets.json', 'utf8')) as {
-    tier1: Array<{ id: string; runnable: boolean; values: Record<string, number> | null; hsl: unknown }>;
+    tier1: Array<{
+      id: string;
+      runnable: boolean;
+      values: Record<string, number> | null;
+      hsl: unknown;
+    }>;
     tier2: Array<{ date: string; reelUrl: string; caption: string }>;
   };
   const runnable = raw.tier1.filter((p) => p.runnable);
@@ -278,6 +302,9 @@ test('catalogue integrity: 111 runnable, 98 complete interpretations, 17 tier2 d
   }
   for (const p of nonRunnable) {
     const done = completePreset(p as never);
-    assert.ok(done.values && Object.keys(done.values).length === 8, `Missing interpretation for ${p.id}`);
+    assert.ok(
+      done.values && Object.keys(done.values).length === 8,
+      `Missing interpretation for ${p.id}`,
+    );
   }
 });

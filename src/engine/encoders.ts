@@ -251,7 +251,12 @@ export async function encode(
     if (!primaryBlob) return null;
     const { width: w, height: h } = canvas;
     const sdr = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
-    const { minLog2, maxLog2, pixels } = buildGainMapPixels(sdr, w, h, options?.headroomStops ?? 2.0);
+    const { minLog2, maxLog2, pixels } = buildGainMapPixels(
+      sdr,
+      w,
+      h,
+      options?.headroomStops ?? 2.0,
+    );
     const gmCanvas = document.createElement('canvas');
     gmCanvas.width = w;
     gmCanvas.height = h;
@@ -278,9 +283,12 @@ export async function encode(
     return new Promise<Blob | null>((ok) => workCanvas.toBlob(ok, type, quality / 100));
   const { width: w, height: h } = workCanvas;
   const pixel = workCanvas.getContext('2d')!.getImageData(0, 0, w, h).data;
-  if (type === tiff16) return new Blob([new Uint8Array(encodeTiff16Bytes(pixel, w, h))], { type: tiff });
-  if (type === tiff32f) return new Blob([new Uint8Array(encodeTiff32fBytes(pixel, w, h))], { type: tiff });
-  if (type === dng) return new Blob([new Uint8Array(encodeLinearDngBytes(pixel, w, h))], { type: dng });
+  if (type === tiff16)
+    return new Blob([new Uint8Array(encodeTiff16Bytes(pixel, w, h))], { type: tiff });
+  if (type === tiff32f)
+    return new Blob([new Uint8Array(encodeTiff32fBytes(pixel, w, h))], { type: tiff });
+  if (type === dng)
+    return new Blob([new Uint8Array(encodeLinearDngBytes(pixel, w, h))], { type: dng });
   if (type === hdrMime) {
     if (w < 8) return null;
     return new Blob([new Uint8Array(encodeHdrBytes(pixel, w, h))], { type: hdrMime });

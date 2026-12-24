@@ -14,7 +14,7 @@ import {
 } from '../engine/encoders';
 import { detectHdrDisplay, type HdrTransfer } from '../engine/colorOutput';
 import { exportSource } from '../engine/develop';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { getCroppedSize, getRotatedSize } from '../engine/geometry';
@@ -24,13 +24,28 @@ import { AdjustmentSlider } from './AdjustmentSlider';
 import { useDialogA11y } from './useDialogA11y';
 import { applyOutputSharpening, formatExportTemplate } from '../engine/enhance';
 
+function stripInvalidFileChars(raw: string): string {
+  let out = '';
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) continue;
+    const ch = raw[i];
+    if ('/\\:*?"<>|'.includes(ch)) continue;
+    out += ch;
+  }
+  return out;
+}
+
 export function sanitizeDownloadName(raw: string, extWithDot: string): string {
-  const cleaned = raw
-    .replace(/[\x00-\x1f\x7f/\\:*?"<>|]/g, '')
+  const cleaned = stripInvalidFileChars(raw)
     .replace(/\.{2,}/g, '.')
     .replace(/^\.+/, '')
     .trim();
-  const base = cleaned.replace(/\.[^/.]+$/, '').trim().slice(0, 120) || 'photo-edited';
+  const base =
+    cleaned
+      .replace(/\.[^/.]+$/, '')
+      .trim()
+      .slice(0, 120) || 'photo-edited';
   return `${base}${extWithDot}`;
 }
 
@@ -80,8 +95,10 @@ export function ExportModal() {
 
   const exceedsLimit = naturalOut.width > maxLongEdge || naturalOut.height > maxLongEdge;
 
-  useEffect(() => {
-    if (!open || !meta) return;
+  const initKey = open && meta ? `${meta.name}:${naturalOut.width}:${naturalOut.height}` : '';
+  const [prevInitKey, setPrevInitKey] = useState('');
+  if (initKey && initKey !== prevInitKey && meta) {
+    setPrevInitKey(initKey);
     setErrorMsg(null);
     setExportingText(null);
     const defaultMime: ExportFormat = meta.hasTransparency ? 'image/png' : 'image/jpeg';
@@ -95,10 +112,16 @@ export function ExportModal() {
       setSizeMode('original');
       setCustomLongEdge(Math.min(longEdge, 2048));
     }
-  }, [open, meta, naturalOut.width, naturalOut.height, maxLongEdge]);
+  } else if (!open && prevInitKey) {
+    setPrevInitKey('');
+  }
 
   const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogA11y(open && Boolean(meta && bitmap), dialogRef, exportingText ? undefined : () => setOpen(false));
+  useDialogA11y(
+    open && Boolean(meta && bitmap),
+    dialogRef,
+    exportingText ? undefined : () => setOpen(false),
+  );
 
   if (!open || !meta || !bitmap) return null;
 
@@ -323,7 +346,7 @@ export function ExportModal() {
               unit="%"
               value={quality}
               onChange={setQuality}
-              onCommit={() => { }}
+              onCommit={() => {}}
               onReset={() => setQuality(90)}
             />
           )}
@@ -351,7 +374,9 @@ export function ExportModal() {
               className="select-field"
               value={transfer}
               onChange={(e) => setTransfer(e.target.value as HdrTransfer)}
-              disabled={format === dng || format === hdrMime || format === tiff32f || format === gainMapJpeg}
+              disabled={
+                format === dng || format === hdrMime || format === tiff32f || format === gainMapJpeg
+              }
             >
               <option value="srgb">SDR · sRGB</option>
               <option value="pq">HDR · BT.2100 PQ (ST 2084)</option>
@@ -413,8 +438,8 @@ export function ExportModal() {
 
           {exceedsLimit && (
             <div className="warning-banner">
-              This photo exceeds your browser's canvas limit ({maxLongEdge} px). Exporting at a smaller
-              long edge prevents a blank file.
+              This photo exceeds your browser's canvas limit ({maxLongEdge} px). Exporting at a
+              smaller long edge prevents a blank file.
             </div>
           )}
 

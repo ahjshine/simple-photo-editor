@@ -56,7 +56,9 @@ export function isQuotaError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const name = (err as { name?: string }).name ?? '';
   const msg = String((err as { message?: string }).message ?? '').toLowerCase();
-  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || msg.includes('quota');
+  return (
+    name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || msg.includes('quota')
+  );
 }
 
 export function buildSafeBackupPath(id: string, name: string): string {
@@ -70,7 +72,11 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
     throw Error('Invalid backup manifest.');
   }
   const obj = raw as Record<string, unknown>;
-  if (obj.format !== 'simple-photo-editor.library' || obj.version !== 1 || !Array.isArray(obj.entries)) {
+  if (
+    obj.format !== 'simple-photo-editor.library' ||
+    obj.version !== 1 ||
+    !Array.isArray(obj.entries)
+  ) {
     throw Error('Unrecognized library backup format.');
   }
   const entries: BackupEntryRecord[] = [];
@@ -78,7 +84,12 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
   for (const item of obj.entries) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
     const e = item as Record<string, unknown>;
-    if (typeof e.id !== 'string' || !e.id.trim() || typeof e.fileName !== 'string' || typeof e.filePath !== 'string') {
+    if (
+      typeof e.id !== 'string' ||
+      !e.id.trim() ||
+      typeof e.fileName !== 'string' ||
+      typeof e.filePath !== 'string'
+    ) {
       continue;
     }
     if (seenIds.has(e.id)) continue;
@@ -109,18 +120,22 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
     }
     const point =
       e.point &&
-        typeof e.point === 'object' &&
-        Number.isFinite((e.point as Position).lat) &&
-        Number.isFinite((e.point as Position).lon) &&
-        Math.abs((e.point as Position).lat) <= 90 &&
-        Math.abs((e.point as Position).lon) <= 180
+      typeof e.point === 'object' &&
+      Number.isFinite((e.point as Position).lat) &&
+      Number.isFinite((e.point as Position).lon) &&
+      Math.abs((e.point as Position).lat) <= 90 &&
+      Math.abs((e.point as Position).lon) <= 180
         ? { lat: Number((e.point as Position).lat), lon: Number((e.point as Position).lon) }
         : undefined;
     entries.push({
       id: e.id,
       fileName: e.fileName,
-      mimeType: typeof e.mimeType === 'string' && e.mimeType ? e.mimeType : 'application/octet-stream',
-      lastModified: typeof e.lastModified === 'number' && Number.isFinite(e.lastModified) ? e.lastModified : Date.now(),
+      mimeType:
+        typeof e.mimeType === 'string' && e.mimeType ? e.mimeType : 'application/octet-stream',
+      lastModified:
+        typeof e.lastModified === 'number' && Number.isFinite(e.lastModified)
+          ? e.lastModified
+          : Date.now(),
       filePath: e.filePath,
       thumb: typeof e.thumb === 'string' ? e.thumb : '',
       edits,
@@ -141,7 +156,8 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       lens: typeof e.lens === 'string' ? e.lens : undefined,
       captured: typeof e.captured === 'string' ? e.captured : undefined,
       added: typeof e.added === 'number' && Number.isFinite(e.added) ? e.added : undefined,
-      modified: typeof e.modified === 'number' && Number.isFinite(e.modified) ? e.modified : undefined,
+      modified:
+        typeof e.modified === 'number' && Number.isFinite(e.modified) ? e.modified : undefined,
       versions: validVersions,
     });
   }
@@ -229,7 +245,10 @@ export async function readLibraryBackup(
       if (entryCount > MAX_BACKUP_ENTRIES) {
         throw Error('Backup ZIP contains too many entries.');
       }
-      if (file.name !== 'manifest.json' && (!file.name.startsWith('files/') || file.name.includes('..'))) {
+      if (
+        file.name !== 'manifest.json' &&
+        (!file.name.startsWith('files/') || file.name.includes('..'))
+      ) {
         return false;
       }
       totalUncompressed += file.originalSize || 0;

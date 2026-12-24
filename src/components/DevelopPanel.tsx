@@ -165,14 +165,10 @@ function Curve() {
           strokeWidth={2}
         />
         {points.map((p, i) => (
-          <circle
-            key={i}
-            cx={200 * p.x}
-            cy={200 * (1 - p.y)}
-            r={5}
-            fill="var(--accent)"
-          >
-            <title>{i === 0 || i === points.length - 1 ? 'Endpoint' : 'Double-click to remove point'}</title>
+          <circle key={i} cx={200 * p.x} cy={200 * (1 - p.y)} r={5} fill="var(--accent)">
+            <title>
+              {i === 0 || i === points.length - 1 ? 'Endpoint' : 'Double-click to remove point'}
+            </title>
           </circle>
         ))}
       </svg>
@@ -225,7 +221,9 @@ type UserPreset = { id: string; name: string; settings: Settings };
 function readUserPresets(): UserPreset[] {
   try {
     const raw = JSON.parse(localStorage.getItem('luma-user-presets') || '[]');
-    return Array.isArray(raw) ? raw.filter((x) => x && typeof x.name === 'string' && x.settings) : [];
+    return Array.isArray(raw)
+      ? raw.filter((x) => x && typeof x.name === 'string' && x.settings)
+      : [];
   } catch {
     return [];
   }
@@ -324,7 +322,11 @@ function Controls({ name }: { name: string }) {
               onClick={() => {
                 const next = [
                   ...userPresets,
-                  { id: 'u-' + Date.now().toString(36), name: customName.trim(), settings: structuredClone(d) },
+                  {
+                    id: 'u-' + Date.now().toString(36),
+                    name: customName.trim(),
+                    settings: structuredClone(d),
+                  },
                 ];
                 setUserPresets(next);
                 try {
@@ -448,7 +450,9 @@ function Controls({ name }: { name: string }) {
           <input
             type="checkbox"
             checked={d.treatment === 'bw'}
-            onChange={(e) => change({ treatment: e.target.checked ? 'bw' : undefined }, 'Monochrome')}
+            onChange={(e) =>
+              change({ treatment: e.target.checked ? 'bw' : undefined }, 'Monochrome')
+            }
           />
           Black and white
         </label>
@@ -534,7 +538,9 @@ export function DevelopPanel({ tool }: { tool: Panel }) {
             <button
               className="btn-ghost"
               disabled={!keys.length}
-              onClick={() => change(Object.fromEntries(keys.map((k) => [k, undefined])), 'Reset ' + title)}
+              onClick={() =>
+                change(Object.fromEntries(keys.map((k) => [k, undefined])), 'Reset ' + title)
+              }
             >
               Reset
             </button>

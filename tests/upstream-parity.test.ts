@@ -23,7 +23,12 @@ import { BUILTIN_CITIES, parseGeoNamesTsv, reverseGeocode } from '../src/engine/
 import { buildPrintPages, fitRect, getPaperSizePt, PAPER_LABELS } from '../src/engine/printLayout';
 import { codecLabel, pickSlideshowMime } from '../src/engine/slideshowExport';
 import { isWatchedImageFile, scanDirectoryOnce, watchKey } from '../src/engine/watchedFolder';
-import { executeCommand, listCommands, runJsonlBatch, type CommandContext } from '../src/engine/commandRegistry';
+import {
+  executeCommand,
+  listCommands,
+  runJsonlBatch,
+  type CommandContext,
+} from '../src/engine/commandRegistry';
 import { createDefaultEditState } from '../src/types/editor';
 
 type IfdEntry = { tag: number; type: number; count: number; valueOffset: number };
@@ -65,10 +70,7 @@ test('encoder extension mapping covers all new formats', () => {
 
 test('16-bit TIFF writer produces valid ascending IFD and exact uint16 pixels', () => {
   const rgba = new Uint8ClampedArray([
-    0, 128, 255, 255,
-    255, 0, 127, 128,
-    10, 20, 30, 40,
-    200, 210, 220, 255,
+    0, 128, 255, 255, 255, 0, 127, 128, 10, 20, 30, 40, 200, 210, 220, 255,
   ]);
   const bytes = encodeTiff16Bytes(rgba, 2, 2);
   const { v, byTag, ifdEnd } = parseLeTiff(bytes);
@@ -111,10 +113,7 @@ test('32-bit float TIFF writer produces IEEE float linear values', () => {
 
 test('16-bit Linear DNG writer satisfies DNG 1.4 tags without overlapping sections', () => {
   const rgba = new Uint8ClampedArray([
-    0, 0, 0, 255,
-    255, 255, 255, 255,
-    128, 64, 32, 255,
-    10, 200, 100, 255,
+    0, 0, 0, 255, 255, 255, 255, 255, 128, 64, 32, 255, 10, 200, 100, 255,
   ]);
   const bytes = encodeLinearDngBytes(rgba, 2, 2);
   const { v, byTag, ifdEnd } = parseLeTiff(bytes);
@@ -269,10 +268,22 @@ test('print layout generator covers all paper sizes, orientations, and non-overl
 });
 
 test('slideshow codec picker prioritizes AV1 then VP9 then VP8 then WebM', () => {
-  assert.equal(pickSlideshowMime((m) => m.includes('vp9') || m.includes('vp8')), 'video/webm;codecs=vp9');
-  assert.equal(pickSlideshowMime((m) => m.includes('av01') || m.includes('vp9')), 'video/webm;codecs=av01.0.05M.08');
-  assert.equal(pickSlideshowMime((m) => m === 'video/webm;codecs=vp8'), 'video/webm;codecs=vp8');
-  assert.equal(pickSlideshowMime(() => false), null);
+  assert.equal(
+    pickSlideshowMime((m) => m.includes('vp9') || m.includes('vp8')),
+    'video/webm;codecs=vp9',
+  );
+  assert.equal(
+    pickSlideshowMime((m) => m.includes('av01') || m.includes('vp9')),
+    'video/webm;codecs=av01.0.05M.08',
+  );
+  assert.equal(
+    pickSlideshowMime((m) => m === 'video/webm;codecs=vp8'),
+    'video/webm;codecs=vp8',
+  );
+  assert.equal(
+    pickSlideshowMime(() => false),
+    null,
+  );
   assert.equal(codecLabel('video/webm;codecs=av01.0.05M.08'), 'AV1');
   assert.equal(codecLabel('video/webm;codecs=vp9'), 'VP9');
 });
@@ -300,7 +311,7 @@ test('watched folder filters image types and deduplicates by name/size/mtime', a
 
 test('command registry enforces allowlist, rejects prototype keys, and executes edits/undo/redo', () => {
   let state = createDefaultEditState();
-  const stack: typeof state[] = [];
+  const stack: (typeof state)[] = [];
   let tool = 'filters';
   let view = {};
   const ctx: CommandContext = {
@@ -335,10 +346,20 @@ test('command registry enforces allowlist, rejects prototype keys, and executes 
     },
   };
   assert.ok(listCommands().length >= 12);
-  assert.equal(executeCommand('edit.set', JSON.parse('{"__proto__":{"polluted":true}}'), ctx).ok, false);
+  assert.equal(
+    executeCommand('edit.set', JSON.parse('{"__proto__":{"polluted":true}}'), ctx).ok,
+    false,
+  );
   assert.equal(executeCommand('edit.set', { develop: { 'evil.key': 1 } }, ctx).ok, false);
   assert.equal(executeCommand('edit.set', { adjust: { exposure: 999 } }, ctx).ok, false);
-  assert.equal(executeCommand('edit.set', { adjust: { exposure: 20 }, develop: { 'light.exposure': 1.2 }, rotation: 90 }, ctx).ok, true);
+  assert.equal(
+    executeCommand(
+      'edit.set',
+      { adjust: { exposure: 20 }, develop: { 'light.exposure': 1.2 }, rotation: 90 },
+      ctx,
+    ).ok,
+    true,
+  );
   assert.equal(state.adjust.exposure, 20);
   assert.equal(state.develop['light.exposure'], 1.2);
   assert.equal(state.rotation, 90);
@@ -377,7 +398,10 @@ test('Node CLI subcommands and stdio MCP JSON-RPC server work end-to-end offline
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'spe-cli-'));
   try {
     const presetFile = path.join(tmp, 'p.json');
-    fs.writeFileSync(presetFile, JSON.stringify({ name: 'Test', settings: { light: { exposure: 0.5 }, bogus: { x: 1 } } }));
+    fs.writeFileSync(
+      presetFile,
+      JSON.stringify({ name: 'Test', settings: { light: { exposure: 0.5 }, bogus: { x: 1 } } }),
+    );
     const report = JSON.parse(cli(['validate-preset', presetFile]).stdout);
     assert.equal(report[0].acceptedCount, 1);
     assert.equal(report[0].rejectedCount, 1);
@@ -404,7 +428,9 @@ test('Node CLI subcommands and stdio MCP JSON-RPC server work end-to-end offline
     fs.writeFileSync(
       zipPath,
       zipSync({
-        'manifest.json': new TextEncoder().encode(JSON.stringify({ version: 1, entries: [{ imagePath: 'img/a.png' }] })),
+        'manifest.json': new TextEncoder().encode(
+          JSON.stringify({ version: 1, entries: [{ imagePath: 'img/a.png' }] }),
+        ),
         'img/a.png': new Uint8Array([1, 2, 3]),
       }),
     );
@@ -413,8 +439,8 @@ test('Node CLI subcommands and stdio MCP JSON-RPC server work end-to-end offline
     assert.equal(bkOk.entryCount, 1);
 
     // JSONL batch
-    const jsonlRes = cli(['run-jsonl'], '{"cmd":"looks"}\n{"cmd":"bogus"}\n').stdout
-      .trim()
+    const jsonlRes = cli(['run-jsonl'], '{"cmd":"looks"}\n{"cmd":"bogus"}\n')
+      .stdout.trim()
       .split('\n')
       .map((l) => JSON.parse(l));
     assert.equal(jsonlRes[0].ok, true);
@@ -428,8 +454,18 @@ test('Node CLI subcommands and stdio MCP JSON-RPC server work end-to-end offline
     JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
     JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
     JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
-    JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'reverse_geocode', arguments: { lat: 51.5, lon: -0.12 } } }),
-    JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'no_such_tool', arguments: {} } }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'reverse_geocode', arguments: { lat: 51.5, lon: -0.12 } },
+    }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: { name: 'no_such_tool', arguments: {} },
+    }),
     '{broken json',
     JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'no_such_method' }),
   ].join('\n');
@@ -439,7 +475,10 @@ test('Node CLI subcommands and stdio MCP JSON-RPC server work end-to-end offline
     encoding: 'utf8',
   });
   assert.equal(mcp.status, 0, mcp.stderr);
-  const replies = mcp.stdout.trim().split('\n').map((l) => JSON.parse(l));
+  const replies = mcp.stdout
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
   assert.equal(replies.length, 6);
   assert.equal(replies[0].result.protocolVersion, '2024-11-05');
   assert.equal(replies[1].result.tools.length, 6);

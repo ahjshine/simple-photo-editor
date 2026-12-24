@@ -43,7 +43,9 @@ const Preview = memo(PreviewImage);
 export function FilterStrip() {
   const duplicates = useMemo(
     () =>
-      new Set(looks.filter((p, i) => looks.findIndex((q) => q.name === p.name) < i).map((p) => p.id)),
+      new Set(
+        looks.filter((p, i) => looks.findIndex((q) => q.name === p.name) < i).map((p) => p.id),
+      ),
     [],
   );
 
@@ -270,8 +272,9 @@ export function FilterStrip() {
 }
 export function FilterDetails() {
   const active = useEditorStore((s) => getPresetById(s.editState.filter?.id));
-  const [details, showDetails] = useState(false);
-  useEffect(() => showDetails(false), [active?.id]);
+  const [detailsFor, setDetailsFor] = useState<string | null>(null);
+  const details = Boolean(active && detailsFor === active.id);
+  const showDetails = (next: boolean) => setDetailsFor(next && active ? active.id : null);
   return (
     <>
       {active && (
@@ -296,7 +299,12 @@ export function FilterDetails() {
                 <p key={n}>{n}</p>
               ))}
               <p>
-                <a className="inline-link" href={active.reelUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="inline-link"
+                  href={active.reelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   @ayitsphotography ↗
                 </a>
               </p>

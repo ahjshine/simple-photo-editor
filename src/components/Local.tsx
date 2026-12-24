@@ -126,7 +126,8 @@ function apply(points: Point[]) {
     if (mode === 'Color range')
       return addShape({ kind: 'colorRange', samples: [[lum, a, b]], refine: 50 });
     const colors = (d.point_colors ?? []) as object[];
-    if (colors.length >= 8) return store.getState().showToast('Remove a sample before adding another.');
+    if (colors.length >= 8)
+      return store.getState().showToast('Remove a sample before adding another.');
     patch({ index: colors.length });
     return change(
       {
@@ -191,7 +192,8 @@ function apply(points: Point[]) {
           size: radius,
           feather,
           opacity: 100,
-          source_offset: mode === 'Clone' && src ? { x: src.x - center.x, y: src.y - center.y } : null,
+          source_offset:
+            mode === 'Clone' && src ? { x: src.x - center.x, y: src.y - center.y } : null,
         },
       ],
     },
@@ -223,7 +225,10 @@ export function Drawing() {
           };
           const [r, g, bl] = sampleRgbPatch(pt);
           const { temp, tint } = computeWbFromNeutralRgb(r, g, bl);
-          change({ 'wb.mode': 'custom', 'wb.temp': temp, 'wb.tint': tint }, 'White balance eyedropper');
+          change(
+            { 'wb.mode': 'custom', 'wb.temp': temp, 'wb.tint': tint },
+            'White balance eyedropper',
+          );
           setWbPickerActive(false);
           store.getState().showToast(`White balance: ${temp}K, tint ${tint > 0 ? '+' : ''}${tint}`);
         }}
@@ -259,14 +264,16 @@ export function Drawing() {
               0.999,
               Math.max(
                 0,
-                (cursor?.x ?? 0.5) + (e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0),
+                (cursor?.x ?? 0.5) +
+                  (e.key === 'ArrowRight' ? 0.01 : e.key === 'ArrowLeft' ? -0.01 : 0),
               ),
             ),
             y: Math.min(
               0.999,
               Math.max(
                 0,
-                (cursor?.y ?? 0.5) + (e.key === 'ArrowDown' ? 0.01 : e.key === 'ArrowUp' ? -0.01 : 0),
+                (cursor?.y ?? 0.5) +
+                  (e.key === 'ArrowDown' ? 0.01 : e.key === 'ArrowUp' ? -0.01 : 0),
               ),
             ),
           });
@@ -324,7 +331,13 @@ export function Drawing() {
         ) : (
           <g opacity=".35">
             {trail.map((p, i) => (
-              <circle key={i} cx={p.x * 100 + '%'} cy={p.y * 100 + '%'} r={size + '%'} fill="#2563eb" />
+              <circle
+                key={i}
+                cx={p.x * 100 + '%'}
+                cy={p.y * 100 + '%'}
+                r={size + '%'}
+                fill="#2563eb"
+              />
             ))}
           </g>
         ))}
@@ -387,7 +400,11 @@ export function LocalPanel() {
         </select>
       )}
       {tool === 'mask' && list.length > 0 && (
-        <select aria-label="Combine mask" value={op} onChange={(e) => patch({ op: e.target.value })}>
+        <select
+          aria-label="Combine mask"
+          value={op}
+          onChange={(e) => patch({ op: e.target.value })}
+        >
           {['New', 'Add', 'Subtract', 'Intersect'].map((v) => (
             <option key={v}>{v}</option>
           ))}
@@ -411,7 +428,13 @@ export function LocalPanel() {
             onClick={() =>
               addShape(
                 mode === 'Luminance range'
-                  ? { kind: 'luminanceRange', lo: threshold / 100, hi: 1, lo_feather: 0.15, hi_feather: 0 }
+                  ? {
+                      kind: 'luminanceRange',
+                      lo: threshold / 100,
+                      hi: 1,
+                      lo_feather: 0.15,
+                      hi_feather: 0,
+                    }
                   : { kind: mode.toLowerCase() },
               )
             }
@@ -420,9 +443,9 @@ export function LocalPanel() {
           </button>
           {mode !== 'Luminance range' && (
             <div className="note-box">
-              {OPTIONAL_AI_MODELS[0].name} weights (~{OPTIONAL_AI_MODELS[0].approxSizeMb} MB) are not
-              bundled. Using built-in local mask engine; supply a local <code>.onnx</code> to inspect
-              compatibility.
+              {OPTIONAL_AI_MODELS[0].name} weights (~{OPTIONAL_AI_MODELS[0].approxSizeMb} MB) are
+              not bundled. Using built-in local mask engine; supply a local <code>.onnx</code> to
+              inspect compatibility.
               <input
                 ref={onnxRef}
                 type="file"
@@ -437,7 +460,7 @@ export function LocalPanel() {
                   setModelNote(
                     check.valid
                       ? `Valid ONNX header (${(f.size / 1048576).toFixed(1)} MB). Runtime execution requires WebGPU ONNX backend.`
-                      : check.reason ?? 'Unrecognized model file.',
+                      : (check.reason ?? 'Unrecognized model file.'),
                   );
                 }}
               />

@@ -84,7 +84,9 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     function move(e: TouchEvent) {
       if (!initial || e.touches.length !== 2) return;
       e.preventDefault();
-      useEditorStore.getState().setZoom(Math.min(3, Math.max(0.25, (scale * distance(e)) / initial)));
+      useEditorStore
+        .getState()
+        .setZoom(Math.min(3, Math.max(0.25, (scale * distance(e)) / initial)));
     }
     function end() {
       initial = 0;
@@ -187,7 +189,16 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
       includeCrop: !isCropMode && !comparing,
       includeText: !isCropMode && !comparing,
     });
-  }, [developed, previewSource, frameSize, displaySize, editState, isCropMode, cropDraft, comparing]);
+  }, [
+    developed,
+    previewSource,
+    frameSize,
+    displaySize,
+    editState,
+    isCropMode,
+    cropDraft,
+    comparing,
+  ]);
   useEffect(() => {
     const overlay = warning.current,
       source = canvasRef.current;
@@ -217,8 +228,19 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     overlay.height = source.height;
     const pixels = source.getContext('2d')!.getImageData(0, 0, source.width, source.height);
     const vis = visualizeSpotsPixels(pixels.data, source.width, source.height, 18);
-    overlay.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(vis), source.width, source.height), 0, 0);
-  }, [visualizeSpots, activeTool, developed, previewSource, frameSize, displaySize, editState, comparing]);
+    overlay
+      .getContext('2d')!
+      .putImageData(new ImageData(new Uint8ClampedArray(vis), source.width, source.height), 0, 0);
+  }, [
+    visualizeSpots,
+    activeTool,
+    developed,
+    previewSource,
+    frameSize,
+    displaySize,
+    editState,
+    comparing,
+  ]);
 
   useLayoutEffect(() => {
     const canvas = sideRef.current;
@@ -235,7 +257,15 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
         frameSize.width,
         frameSize.height,
       );
-  }, [previewSource, frameSize, editState.rotation, editState.straighten, editState.flip, editState.crop, sideBySide]);
+  }, [
+    previewSource,
+    frameSize,
+    editState.rotation,
+    editState.straighten,
+    editState.flip,
+    editState.crop,
+    sideBySide,
+  ]);
 
   useLayoutEffect(() => {
     const canvas = original.current;
@@ -311,9 +341,11 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
         const minSize = 0.08;
 
         if (drag.dir.includes('w')) left = Math.max(0, Math.min(right - minSize, s.x + dx));
-        if (drag.dir.includes('e')) right = Math.min(1, Math.max(left + minSize, s.x + s.width + dx));
+        if (drag.dir.includes('e'))
+          right = Math.min(1, Math.max(left + minSize, s.x + s.width + dx));
         if (drag.dir.includes('n')) top = Math.max(0, Math.min(bottom - minSize, s.y + dy));
-        if (drag.dir.includes('s')) bottom = Math.min(1, Math.max(top + minSize, s.y + s.height + dy));
+        if (drag.dir.includes('s'))
+          bottom = Math.min(1, Math.max(top + minSize, s.y + s.height + dy));
 
         next = { x: left, y: top, width: right - left, height: bottom - top };
 
@@ -429,8 +461,14 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
     const stage = stageRef.current;
     if (!drag || !stage) return;
     const rect = stage.getBoundingClientRect();
-    const nx = Math.max(0.02, Math.min(0.98, drag.originX + (e.clientX - drag.startX) / rect.width));
-    const ny = Math.max(0.02, Math.min(0.98, drag.originY + (e.clientY - drag.startY) / rect.height));
+    const nx = Math.max(
+      0.02,
+      Math.min(0.98, drag.originX + (e.clientX - drag.startX) / rect.width),
+    );
+    const ny = Math.max(
+      0.02,
+      Math.min(0.98, drag.originY + (e.clientY - drag.startY) / rect.height),
+    );
     updateText(drag.id, { x: nx, y: ny }, false);
   };
 
@@ -502,12 +540,12 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
             <button type="button" className="btn-primary" onClick={onOpenPhoto}>
               Open photo
             </button>
-            <p className="empty-hint">JPEG, PNG, WebP, TIFF or RAW. Your photo stays on this device.</p>
+            <p className="empty-hint">
+              JPEG, PNG, WebP, TIFF or RAW. Your photo stays on this device.
+            </p>
           </div>
         ) : (
-          <div
-            className={`side-wrap${sideBySide && !comparing && !isCropMode ? ' active' : ''}`}
-          >
+          <div className={`side-wrap${sideBySide && !comparing && !isCropMode ? ' active' : ''}`}>
             {sideBySide && !comparing && !isCropMode && (
               <div className="side-before">
                 <canvas
@@ -530,151 +568,169 @@ export function CanvasStage({ onOpenPhoto, split }: CanvasStageProps) {
                 style={{ width: displaySize.width, height: displaySize.height }}
                 aria-label={`Editing ${meta.name}`}
               />
-              {sideBySide && !comparing && !isCropMode && <span className="side-tag right">After</span>}
+              {sideBySide && !comparing && !isCropMode && (
+                <span className="side-tag right">After</span>
+              )}
               {!comparing && activeTool === 'repair' && visualizeSpots && (
                 <canvas aria-hidden="true" className="clipping spots-map" ref={spotsRef} />
               )}
 
-            {!comparing &&
-              ['tone', 'color', 'detail', 'optics'].includes(activeTool) &&
-              (shadows || highlights) && (
-                <canvas aria-hidden="true" className="clipping" ref={warning} />
+              {!comparing &&
+                ['tone', 'color', 'detail', 'optics'].includes(activeTool) &&
+                (shadows || highlights) && (
+                  <canvas aria-hidden="true" className="clipping" ref={warning} />
+                )}
+              {!split && !comparing && ['mask', 'repair', 'color'].includes(activeTool) && (
+                <React.Suspense fallback={null}>
+                  <Drawing />
+                </React.Suspense>
               )}
-            {!split && !comparing && ['mask', 'repair', 'color'].includes(activeTool) && (
-              <React.Suspense fallback={null}>
-                <Drawing />
-              </React.Suspense>
-            )}
-            {split && !comparing && !isCropMode && (
-              <div className="split">
-                <canvas
-                  ref={original}
-                  width={frameSize.width}
-                  height={frameSize.height}
-                  style={{ clipPath: 'inset(0 ' + (100 - position) + '% 0 0)' }}
-                />
-                <span>Before</span>
-                <span>After</span>
-                <div style={{ left: position + '%' }}>
-                  <ChevronsLeftRight />
-                </div>
-                <input
-                  aria-label="Before and after divider"
-                  type="range"
-                  value={position}
-                  onChange={(e) => setPosition(+e.target.value)}
-                />
-              </div>
-            )}
-            {comparing && <div className="compare-pill">Original</div>}
-
-            {isCropMode && !comparing && (
-              <div
-                className="crop-overlay"
-                onPointerMove={moveCropDrag}
-                onPointerUp={endCropDrag}
-                onPointerCancel={endCropDrag}
-              >
-                <div
-                  className="crop-box"
-                  role="region"
-                  aria-label="Crop area. Use arrow keys to move."
-                  tabIndex={0}
-                  style={{
-                    left: `${activeCrop.x * 100}%`,
-                    top: `${activeCrop.y * 100}%`,
-                    width: `${activeCrop.width * 100}%`,
-                    height: `${activeCrop.height * 100}%`,
-                  }}
-                  onPointerDown={(e) => startCropDrag('move', e)}
-                  onKeyDown={(e) => handleCropKey('move', e)}
-                >
-                  <div className="crop-grid" aria-hidden="true">
-                    {cropOverlay === 'thirds' && (
-                      <>
-                        <span className="crop-grid-v1" />
-                        <span className="crop-grid-v2" />
-                        <span className="crop-grid-h1" />
-                        <span className="crop-grid-h2" />
-                      </>
-                    )}
-                    {cropOverlay === 'golden' && (
-                      <>
-                        <span className="crop-grid-v1" style={{ left: '38.2%' }} />
-                        <span className="crop-grid-v2" style={{ left: '61.8%' }} />
-                        <span className="crop-grid-h1" style={{ top: '38.2%' }} />
-                        <span className="crop-grid-h2" style={{ top: '61.8%' }} />
-                      </>
-                    )}
-                    {cropOverlay === 'grid' && (
-                      <>
-                        <span className="crop-grid-v1" style={{ left: '20%' }} />
-                        <span className="crop-grid-v2" style={{ left: '40%' }} />
-                        <span className="crop-grid-v1" style={{ left: '60%' }} />
-                        <span className="crop-grid-v2" style={{ left: '80%' }} />
-                        <span className="crop-grid-h1" style={{ top: '20%' }} />
-                        <span className="crop-grid-h2" style={{ top: '40%' }} />
-                        <span className="crop-grid-h1" style={{ top: '60%' }} />
-                        <span className="crop-grid-h2" style={{ top: '80%' }} />
-                      </>
-                    )}
-                    {cropOverlay === 'diagonal' && (
-                      <svg className="crop-diag" viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <line x1="0" y1="0" x2="100" y2="100" stroke="rgba(255,255,255,0.65)" strokeWidth="0.6" />
-                        <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(255,255,255,0.65)" strokeWidth="0.6" />
-                      </svg>
-                    )}
+              {split && !comparing && !isCropMode && (
+                <div className="split">
+                  <canvas
+                    ref={original}
+                    width={frameSize.width}
+                    height={frameSize.height}
+                    style={{ clipPath: 'inset(0 ' + (100 - position) + '% 0 0)' }}
+                  />
+                  <span>Before</span>
+                  <span>After</span>
+                  <div style={{ left: position + '%' }}>
+                    <ChevronsLeftRight />
                   </div>
-                  {(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((dir) => (
-                    <button
-                      key={dir}
-                      type="button"
-                      className={`crop-handle ${dir}`}
-                      aria-label={`Resize crop ${dir.toUpperCase()}`}
-                      onPointerDown={(e) => startCropDrag(dir, e)}
-                      onKeyDown={(e) => handleCropKey(dir, e)}
-                    />
-                  ))}
+                  <input
+                    aria-label="Before and after divider"
+                    type="range"
+                    value={position}
+                    onChange={(e) => setPosition(+e.target.value)}
+                  />
                 </div>
-              </div>
-            )}
+              )}
+              {comparing && <div className="compare-pill">Original</div>}
 
-            {activeTool === 'text' && !split && !comparing && editState.texts.length > 0 && (
-              <div
-                className="text-overlay-layer"
-                onPointerMove={moveTextDrag}
-                onPointerUp={endTextDrag}
-                onPointerCancel={endTextDrag}
-              >
-                {editState.texts.map((item) => {
-                  const estWidth = Math.max(
-                    60,
-                    item.text.length * ((item.size / 100) * displaySize.height) * 0.56,
-                  );
-                  const estHeight = Math.max(
-                    36,
-                    item.text.split('\n').length * ((item.size / 100) * displaySize.height) * 1.25,
-                  );
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`text-handle-box${selectedTextId === item.id ? ' selected' : ''}`}
-                      aria-label={`Move text "${item.text.slice(0, 24)}". Use arrow keys to nudge.`}
-                      style={{
-                        left: `${item.x * 100}%`,
-                        top: `${item.y * 100}%`,
-                        width: Math.min(displaySize.width, estWidth + 20),
-                        height: Math.min(displaySize.height, estHeight + 12),
-                      }}
-                      onPointerDown={(e) => startTextDrag(item.id, item.x, item.y, e)}
-                      onKeyDown={(e) => handleTextKey(item.id, item.x, item.y, e)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
+              {isCropMode && !comparing && (
+                <div
+                  className="crop-overlay"
+                  onPointerMove={moveCropDrag}
+                  onPointerUp={endCropDrag}
+                  onPointerCancel={endCropDrag}
+                >
+                  <div
+                    className="crop-box"
+                    role="region"
+                    aria-label="Crop area. Use arrow keys to move."
+                    tabIndex={0}
+                    style={{
+                      left: `${activeCrop.x * 100}%`,
+                      top: `${activeCrop.y * 100}%`,
+                      width: `${activeCrop.width * 100}%`,
+                      height: `${activeCrop.height * 100}%`,
+                    }}
+                    onPointerDown={(e) => startCropDrag('move', e)}
+                    onKeyDown={(e) => handleCropKey('move', e)}
+                  >
+                    <div className="crop-grid" aria-hidden="true">
+                      {cropOverlay === 'thirds' && (
+                        <>
+                          <span className="crop-grid-v1" />
+                          <span className="crop-grid-v2" />
+                          <span className="crop-grid-h1" />
+                          <span className="crop-grid-h2" />
+                        </>
+                      )}
+                      {cropOverlay === 'golden' && (
+                        <>
+                          <span className="crop-grid-v1" style={{ left: '38.2%' }} />
+                          <span className="crop-grid-v2" style={{ left: '61.8%' }} />
+                          <span className="crop-grid-h1" style={{ top: '38.2%' }} />
+                          <span className="crop-grid-h2" style={{ top: '61.8%' }} />
+                        </>
+                      )}
+                      {cropOverlay === 'grid' && (
+                        <>
+                          <span className="crop-grid-v1" style={{ left: '20%' }} />
+                          <span className="crop-grid-v2" style={{ left: '40%' }} />
+                          <span className="crop-grid-v1" style={{ left: '60%' }} />
+                          <span className="crop-grid-v2" style={{ left: '80%' }} />
+                          <span className="crop-grid-h1" style={{ top: '20%' }} />
+                          <span className="crop-grid-h2" style={{ top: '40%' }} />
+                          <span className="crop-grid-h1" style={{ top: '60%' }} />
+                          <span className="crop-grid-h2" style={{ top: '80%' }} />
+                        </>
+                      )}
+                      {cropOverlay === 'diagonal' && (
+                        <svg className="crop-diag" viewBox="0 0 100 100" preserveAspectRatio="none">
+                          <line
+                            x1="0"
+                            y1="0"
+                            x2="100"
+                            y2="100"
+                            stroke="rgba(255,255,255,0.65)"
+                            strokeWidth="0.6"
+                          />
+                          <line
+                            x1="100"
+                            y1="0"
+                            x2="0"
+                            y2="100"
+                            stroke="rgba(255,255,255,0.65)"
+                            strokeWidth="0.6"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                    {(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const).map((dir) => (
+                      <button
+                        key={dir}
+                        type="button"
+                        className={`crop-handle ${dir}`}
+                        aria-label={`Resize crop ${dir.toUpperCase()}`}
+                        onPointerDown={(e) => startCropDrag(dir, e)}
+                        onKeyDown={(e) => handleCropKey(dir, e)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTool === 'text' && !split && !comparing && editState.texts.length > 0 && (
+                <div
+                  className="text-overlay-layer"
+                  onPointerMove={moveTextDrag}
+                  onPointerUp={endTextDrag}
+                  onPointerCancel={endTextDrag}
+                >
+                  {editState.texts.map((item) => {
+                    const estWidth = Math.max(
+                      60,
+                      item.text.length * ((item.size / 100) * displaySize.height) * 0.56,
+                    );
+                    const estHeight = Math.max(
+                      36,
+                      item.text.split('\n').length *
+                        ((item.size / 100) * displaySize.height) *
+                        1.25,
+                    );
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`text-handle-box${selectedTextId === item.id ? ' selected' : ''}`}
+                        aria-label={`Move text "${item.text.slice(0, 24)}". Use arrow keys to nudge.`}
+                        style={{
+                          left: `${item.x * 100}%`,
+                          top: `${item.y * 100}%`,
+                          width: Math.min(displaySize.width, estWidth + 20),
+                          height: Math.min(displaySize.height, estHeight + 12),
+                        }}
+                        onPointerDown={(e) => startTextDrag(item.id, item.x, item.y, e)}
+                        onKeyDown={(e) => handleTextKey(item.id, item.x, item.y, e)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

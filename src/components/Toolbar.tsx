@@ -1,4 +1,14 @@
-import { Undo2, Redo2, Eye, Columns2, LayoutGrid, ZoomOut, ZoomIn, Download, Search } from 'lucide-react';
+import {
+  Undo2,
+  Redo2,
+  Eye,
+  Columns2,
+  LayoutGrid,
+  ZoomOut,
+  ZoomIn,
+  Download,
+  Search,
+} from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { useUiExtras } from '../store/useUiExtras';
 import { loadCatalogue } from '../data/presets';

@@ -1,20 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  parseLightCraftPresets,
-  fromXmpDetailed,
-} from '../src/engine/presetFiles';
-import {
-  estimateOffset,
-  shiftImageData,
-  accumulate,
-  linear,
-} from '../src/engine/brackets';
-import {
-  validateBackupManifest,
-  buildSafeBackupPath,
-  isQuotaError,
-} from '../src/engine/backup';
+import { parseLightCraftPresets, fromXmpDetailed } from '../src/engine/presetFiles';
+import { estimateOffset, shiftImageData, accumulate, linear } from '../src/engine/brackets';
+import { validateBackupManifest, buildSafeBackupPath, isQuotaError } from '../src/engine/backup';
 import { clusterFaces, faceSimilarity } from '../src/engine/people';
 import { clampSeamGain } from '../src/engine/collection';
 import { develop } from '../src/engine/develop';
@@ -132,7 +120,7 @@ test('HDR translational alignment and motion deghosting suppress shifted and mov
         const sx = x - ox;
         const sy = y - oy;
         const box = sx >= 14 && sx < 28 && sy >= 12 && sy < 30 ? 180 : 30;
-        const stripe = ((sx + sy) & 4) ? 25 : 0;
+        const stripe = (sx + sy) & 4 ? 25 : 0;
         const v = Math.min(255, Math.round((box + stripe) * gain));
         buf[j] = v;
         buf[j + 1] = v;

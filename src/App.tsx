@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Images, FolderOpen } from 'lucide-react';
 import { useDevelop } from './store/useDevelop';
 import { sections, type Panel } from './engine/developHelpers';
@@ -36,10 +36,20 @@ export function App() {
   const activeTool = useEditorStore((s) => s.activeTool);
   const commandOpen = useUiExtras((s) => s.commandOpen);
   const meta = useEditorStore((s) => s.meta);
-  const [split, setSplit] = React.useState(false);
-  useEffect(() => {
-    setSplit(false);
-  }, [meta, activeTool]);
+  const [splitState, setSplitState] = React.useState<{ key: string; value: boolean }>({
+    key: '',
+    value: false,
+  });
+  const splitKey = `${meta?.name ?? ''}:${meta?.width ?? 0}:${meta?.height ?? 0}:${activeTool}`;
+  const split = splitState.key === splitKey ? splitState.value : false;
+  const setSplit = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) =>
+      setSplitState((prev) => {
+        const cur = prev.key === splitKey ? prev.value : false;
+        return { key: splitKey, value: typeof next === 'function' ? next(cur) : next };
+      }),
+    [splitKey],
+  );
   useEffect(() => {
     const tab = document.querySelector<HTMLElement>('.mobile-tab[aria-pressed=true]');
     if (tab?.offsetWidth) tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
@@ -167,7 +177,7 @@ export function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [redo, setActiveTool, setComparing, setExportOpen, setZoom, undo]);
+  }, [redo, setActiveTool, setComparing, setExportOpen, setSplit, setZoom, undo]);
 
   return (
     <div className="app" data-tool={activeTool} data-photo={!!meta}>

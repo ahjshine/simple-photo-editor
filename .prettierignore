@@ -1,0 +1,12 @@
+dist
+node_modules
+public
+package-lock.json
+*.tsbuildinfo
+*.trace.json
+.mutation-*
+.tls-*
+test-results
+playwright-report
+docs
+*.md

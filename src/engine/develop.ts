@@ -7,7 +7,8 @@ export function expand(flat: Settings) {
   const result: Settings = { process: 19 };
   for (const [path, value] of Object.entries(flat)) {
     const parts = path.split('.');
-    if (parts.some((k) => !/^\w+$/.test(k) || k in Object.prototype)) throw Error('Invalid control');
+    if (parts.some((k) => !/^\w+$/.test(k) || k in Object.prototype))
+      throw Error('Invalid control');
     const last = parts.pop()!;
     let item = result;
     for (const k of parts) item = (item[k] ??= {}) as Settings;
@@ -157,8 +158,17 @@ export function develop(
   pending = result.catch(() => {});
   return result;
 }
-export async function exportSource(blob: Blob, meta: PhotoMeta, edits: EditState, bitmap: ImageBitmap) {
-  if (!Object.keys(edits.develop).length && meta.width === bitmap.width && meta.height === bitmap.height)
+export async function exportSource(
+  blob: Blob,
+  meta: PhotoMeta,
+  edits: EditState,
+  bitmap: ImageBitmap,
+) {
+  if (
+    !Object.keys(edits.develop).length &&
+    meta.width === bitmap.width &&
+    meta.height === bitmap.height
+  )
     return bitmap;
   return develop(
     blob,

@@ -605,7 +605,8 @@ function applyPixelsFallback(
         lo = Math.min(r, g, b),
         delta = hi - lo;
       const hue =
-        ((hi === r ? (g - b) / delta : hi === g ? 2 + (b - r) / delta : 4 + (r - g) / delta) / 6 + 1) %
+        ((hi === r ? (g - b) / delta : hi === g ? 2 + (b - r) / delta : 4 + (r - g) / delta) / 6 +
+          1) %
         1;
       let dh = 0,
         ds = 0,
@@ -620,7 +621,9 @@ function applyPixelsFallback(
       const light = (hi + lo) / 2 + dl * 0.25 * delta;
       const component = (offset: number) =>
         light +
-        (clamp(Math.abs(((hue + dh * 0.09 + offset + 1) % 1) * 6 - 3) - 1) - 0.5) * delta * (1 + ds);
+        (clamp(Math.abs(((hue + dh * 0.09 + offset + 1) % 1) * 6 - 3) - 1) - 0.5) *
+          delta *
+          (1 + ds);
       r = component(0);
       g = component(2 / 3);
       b = component(1 / 3);
@@ -633,7 +636,8 @@ function applyPixelsFallback(
         col +=
           (detail *
             (original[k] -
-              (original[k - 4] + original[k + 4] + original[k - w * 4] + original[k + w * 4]) * 0.25)) /
+              (original[k - 4] + original[k + 4] + original[k - w * 4] + original[k + w * 4]) *
+                0.25)) /
           255;
       }
       col = (col - 0.5) * contrast + 0.5 + haze * (col * 0.18 - 0.14);
@@ -756,7 +760,7 @@ export function renderPhoto(opts: RenderOptions): void {
   const { whites, blacks, vibrance, texture, clarity, dehaze, grain } = editState.adjust;
   const manual = { whites, blacks, vibrance, texture, clarity, dehaze, grain };
   if (Object.values(manual).some(Boolean)) {
-    const { vignette, ...rest } = editState.adjust;
+    const { vignette: _vignette, ...rest } = editState.adjust;
     const base = { ...rest, vignette: 0 };
     const effect = { values: manual };
     if (!applyPixelsWebGL(scratch, target, base, effect, 1))

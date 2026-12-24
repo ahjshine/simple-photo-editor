@@ -9,7 +9,7 @@ export function latLonToTile(lat: number, lon: number, zoom: number): TileCoord 
   const n = 2 ** z;
   const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
   const rad = (clampedLat * Math.PI) / 180;
-  const x = Math.floor((((lon + 180) / 360) % 1 + 1) % 1 * n);
+  const x = Math.floor((((((lon + 180) / 360) % 1) + 1) % 1) * n);
   const y = Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n);
   return { z, x: Math.max(0, Math.min(n - 1, x)), y: Math.max(0, Math.min(n - 1, y)) };
 }
@@ -21,9 +21,16 @@ export function tileToLatLon(z: number, x: number, y: number): { lat: number; lo
   return { lat: (latRad * 180) / Math.PI, lon };
 }
 
+function hasControlChar(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    if (s.charCodeAt(i) <= 0x1f) return true;
+  }
+  return false;
+}
+
 export function parseTileArchivePath(path: string): TileCoord | null {
   const norm = path.replace(/\\/g, '/').trim();
-  if (!norm || norm.includes('..') || norm.startsWith('/') || /[\x00-\x1f]/.test(norm)) return null;
+  if (!norm || norm.includes('..') || norm.startsWith('/') || hasControlChar(norm)) return null;
   const m = norm.match(TILE_PATH_RE);
   if (!m) return null;
   const z = Number(m[1]);

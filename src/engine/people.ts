@@ -9,8 +9,8 @@ async function init() {
   await tf.setBackend('cpu');
   await tf.ready();
   await Promise.all(
-    [api.nets.tinyFaceDetector, api.nets.faceLandmark68TinyNet, api.nets.faceRecognitionNet].map((n) =>
-      n.loadFromUri('/models'),
+    [api.nets.tinyFaceDetector, api.nets.faceLandmark68TinyNet, api.nets.faceRecognitionNet].map(
+      (n) => n.loadFromUri('/models'),
     ),
   );
   return api;
@@ -76,7 +76,9 @@ export function evaluateFaceClustering(
   const clusterOf = new Map<string, number>();
   predictedClusters.forEach((grp, idx) => grp.forEach((id) => clusterOf.set(id, idx)));
   const ids = Object.keys(truthLabels);
-  let tp = 0, fp = 0, fn = 0;
+  let tp = 0,
+    fp = 0,
+    fn = 0;
   for (let i = 0; i < ids.length; i++) {
     for (let j = i + 1; j < ids.length; j++) {
       const sameTruth = truthLabels[ids[i]] === truthLabels[ids[j]];

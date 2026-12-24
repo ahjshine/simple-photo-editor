@@ -115,7 +115,8 @@ const grades: Record<string, Grade> = {
 };
 export function completePreset(p: Preset): Preset {
   if (p.runnable) return p;
-  const [category, temp, tint, contrast, saturation, shadows, exposure, grain, vignette] = grades[p.id];
+  const [category, temp, tint, contrast, saturation, shadows, exposure, grain, vignette] =
+    grades[p.id];
   return {
     ...p,
     category,

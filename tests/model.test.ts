@@ -18,7 +18,12 @@ test('regression SEC-XML & SEC-ZIP: blocks XXE/DOCTYPE/oversized XMP and empty b
   // Filter skips entries outside files/ and manifest.json
   const z = zipSync({
     'manifest.json': strToU8(
-      JSON.stringify({ format: 'simple-photo-editor.library', version: 1, createdAt: 1, entries: [] }),
+      JSON.stringify({
+        format: 'simple-photo-editor.library',
+        version: 1,
+        createdAt: 1,
+        entries: [],
+      }),
     ),
     '../../etc/passwd': new Uint8Array([1, 2, 3]),
   });
@@ -69,17 +74,13 @@ test('model: editor history state machine invariants across 400 random transitio
     assert.ok(cur.historyIndex >= 0 && cur.historyIndex < cur.history.length);
     // INV-2: no dangling selectedTextId
     assert.ok(
-      cur.selectedTextId === null ||
-        cur.editState.texts.some((t) => t.id === cur.selectedTextId),
+      cur.selectedTextId === null || cur.editState.texts.some((t) => t.id === cur.selectedTextId),
       `Dangling selectedTextId=${cur.selectedTextId} at step ${step}`,
     );
     // INV-3: current editState matches active history snapshot
     assert.ok(editStatesEqual(cur.editState, cur.history[cur.historyIndex].state));
     // INV-4: unsaved flag reflects diff from default
-    assert.equal(
-      cur.hasUnsavedChanges,
-      !editStatesEqual(cur.editState, createDefaultEditState()),
-    );
+    assert.equal(cur.hasUnsavedChanges, !editStatesEqual(cur.editState, createDefaultEditState()));
   }
 });
 
@@ -98,7 +99,13 @@ test('model: crop geometry invariants under arbitrary sequences', () => {
 });
 
 test('regression BUG-01: format extension helper produces single dot filenames', () => {
-  for (const mime of ['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/vnd.adobe.photoshop']) {
+  for (const mime of [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/tiff',
+    'image/vnd.adobe.photoshop',
+  ]) {
     const ext = extension(mime);
     assert.ok(ext.startsWith('.') && !ext.startsWith('..'));
     const next = 'photo-edited'.replace(/\.[^/.]+$/, '') + ext;

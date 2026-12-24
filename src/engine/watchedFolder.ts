@@ -1,4 +1,5 @@
-const IMAGE_EXT_RE = /\.(?:jpe?g|png|webp|avif|gif|tiff?|bmp|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i;
+const IMAGE_EXT_RE =
+  /\.(?:jpe?g|png|webp|avif|gif|tiff?|bmp|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i;
 
 export type DirEntryLike = {
   kind: 'file' | 'directory';
@@ -12,7 +13,10 @@ export type DirHandleLike = {
 };
 
 export function isFileSystemAccessSupported(): boolean {
-  return typeof window !== 'undefined' && typeof (window as unknown as Record<string, unknown>).showDirectoryPicker === 'function';
+  return (
+    typeof window !== 'undefined' &&
+    typeof (window as unknown as Record<string, unknown>).showDirectoryPicker === 'function'
+  );
 }
 
 export function isWatchedImageFile(name: string): boolean {
@@ -23,10 +27,7 @@ export function watchKey(file: Pick<File, 'name' | 'size' | 'lastModified'>): st
   return `${file.name}\0${file.size}\0${file.lastModified}`;
 }
 
-export async function scanDirectoryOnce(
-  dir: DirHandleLike,
-  seen: Set<string>,
-): Promise<File[]> {
+export async function scanDirectoryOnce(dir: DirHandleLike, seen: Set<string>): Promise<File[]> {
   const incoming: File[] = [];
   for await (const entry of dir.values()) {
     if (entry.kind !== 'file' || !isWatchedImageFile(entry.name) || !entry.getFile) continue;
@@ -55,9 +56,11 @@ export async function startWatchedFolder(
   if (!isFileSystemAccessSupported()) {
     throw Error('Watched folders require a Chromium browser with File System Access support.');
   }
-  const picker = (window as unknown as {
-    showDirectoryPicker: (opts?: { mode?: 'read' }) => Promise<DirHandleLike>;
-  }).showDirectoryPicker;
+  const picker = (
+    window as unknown as {
+      showDirectoryPicker: (opts?: { mode?: 'read' }) => Promise<DirHandleLike>;
+    }
+  ).showDirectoryPicker;
   const dir = await picker({ mode: 'read' });
   const seen = new Set<string>();
   let active = true;
@@ -75,9 +78,12 @@ export async function startWatchedFolder(
   };
 
   await poll();
-  const timer = window.setInterval(() => {
-    void poll();
-  }, Math.max(1000, intervalMs));
+  const timer = window.setInterval(
+    () => {
+      void poll();
+    },
+    Math.max(1000, intervalMs),
+  );
 
   return {
     folderName: dir.name ?? 'Selected folder',

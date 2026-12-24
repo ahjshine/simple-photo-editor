@@ -118,8 +118,8 @@ export function HelpModal() {
         </div>
         <div className="modal-body">
           <p className="inspector-hint" style={{ fontSize: '0.8125rem' }}>
-            Every edit runs locally in your browser. Your original file is never changed or uploaded.
-            Unfinished sessions are saved on this device until you open a new photo.
+            Every edit runs locally in your browser. Your original file is never changed or
+            uploaded. Unfinished sessions are saved on this device until you open a new photo.
           </p>
           <p className="inspector-hint">
             Choose Split view and drag the divider across your photo. Select a filter’s name above
@@ -130,9 +130,9 @@ export function HelpModal() {
             Hold Compare to see the original, or press and hold the backslash key.
           </p>
           <p className="inspector-hint">
-            Use Library to organize photos locally. Save named versions or copy edits under Versions.
-            LightCraft processes the controls on this canvas. Keep your originals and export before
-            clearing site data.
+            Use Library to organize photos locally. Save named versions or copy edits under
+            Versions. LightCraft processes the controls on this canvas. Keep your originals and
+            export before clearing site data.
           </p>
           <div className="shortcut-table">
             {SHORTCUTS.map(([label, key]) => (
@@ -262,64 +262,64 @@ export function CatalogueModal() {
           <div className="cat-list">
             {tab === 'tier2'
               ? tier2Filtered.map((demo, idx) => (
-                <div className="cat-row" key={`${demo.reelUrl}-${idx}`}>
-                  <div>
-                    <p className="cat-name">{demo.date}</p>
-                    <p className="cat-settings">{demo.caption}</p>
-                  </div>
-                  <div className="cat-actions">
-                    <a
-                      className="inline-link"
-                      href={demo.reelUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Reel <ExternalLink size={12} strokeWidth={2} />
-                    </a>
-                  </div>
-                </div>
-              ))
-              : tier1Filtered.map((p) => (
-                <div className="cat-row" key={p.id}>
-                  <div>
-                    <p className="cat-name">
-                      {p.number}. {p.name}
-                    </p>
-                    <p className="cat-meta">
-                      {p.date} · {formatViews(p.views)}
-                    </p>
-                    <p className="cat-settings">
-                      {!p.runnable && 'Interpretation based on the title. '}
-                      {p.rawSettings}
-                    </p>
-                  </div>
-                  <div className="cat-actions">
-                    {
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        disabled={!meta}
-                        onClick={() => {
-                          setFilter(p.id, p.name);
-                          setActiveTool('filters');
-                          setOpen(false);
-                          showToast(`Applied ${p.name}`);
-                        }}
+                  <div className="cat-row" key={`${demo.reelUrl}-${idx}`}>
+                    <div>
+                      <p className="cat-name">{demo.date}</p>
+                      <p className="cat-settings">{demo.caption}</p>
+                    </div>
+                    <div className="cat-actions">
+                      <a
+                        className="inline-link"
+                        href={demo.reelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        Apply
-                      </button>
-                    }
-                    <a
-                      className="inline-link"
-                      href={p.reelUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Reel <ExternalLink size={12} strokeWidth={2} />
-                    </a>
+                        Reel <ExternalLink size={12} strokeWidth={2} />
+                      </a>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              : tier1Filtered.map((p) => (
+                  <div className="cat-row" key={p.id}>
+                    <div>
+                      <p className="cat-name">
+                        {p.number}. {p.name}
+                      </p>
+                      <p className="cat-meta">
+                        {p.date} · {formatViews(p.views)}
+                      </p>
+                      <p className="cat-settings">
+                        {!p.runnable && 'Interpretation based on the title. '}
+                        {p.rawSettings}
+                      </p>
+                    </div>
+                    <div className="cat-actions">
+                      {
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          disabled={!meta}
+                          onClick={() => {
+                            setFilter(p.id, p.name);
+                            setActiveTool('filters');
+                            setOpen(false);
+                            showToast(`Applied ${p.name}`);
+                          }}
+                        >
+                          Apply
+                        </button>
+                      }
+                      <a
+                        className="inline-link"
+                        href={p.reelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Reel <ExternalLink size={12} strokeWidth={2} />
+                      </a>
+                    </div>
+                  </div>
+                ))}
           </div>
         </div>
       </div>
@@ -352,8 +352,8 @@ export function ConfirmReplaceModal() {
         </div>
         <div className="modal-body">
           <p className="inspector-hint" style={{ fontSize: '0.875rem', color: 'var(--text)' }}>
-            You have unsaved edits. Opening <strong>{file.name}</strong> will discard them unless you
-            export first.
+            You have unsaved edits. Opening <strong>{file.name}</strong> will discard them unless
+            you export first.
           </p>
         </div>
         <div className="modal-footer">

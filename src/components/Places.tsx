@@ -45,6 +45,12 @@ export function Places({
 }) {
   const [lat, x] = useState(String(point?.lat ?? ''));
   const [lon, y] = useState(String(point?.lon ?? ''));
+  const [prevCoords, setPrevCoords] = useState({ lat: point?.lat, lon: point?.lon });
+  if (prevCoords.lat !== point?.lat || prevCoords.lon !== point?.lon) {
+    setPrevCoords({ lat: point?.lat, lon: point?.lon });
+    x(String(point?.lat ?? ''));
+    y(String(point?.lon ?? ''));
+  }
   const [error, warn] = useState('');
   const [customCities, setCustomCities] = useState<CityEntry[]>();
   const [geoNote, setGeoNote] = useState('');
@@ -54,11 +60,6 @@ export function Places({
   const geoRef = useRef<HTMLInputElement>(null);
   const tileRef = useRef<HTMLInputElement>(null);
   const tileCanvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    x(String(point?.lat ?? ''));
-    y(String(point?.lon ?? ''));
-  }, [point?.lat, point?.lon]);
 
   useEffect(() => {
     if (!tileArchive || !tileCanvasRef.current) return;
@@ -78,7 +79,9 @@ export function Places({
         const k = tileKey(z, tx, ty);
         const bytes = tileArchive.tiles.get(k);
         if (!bytes) continue;
-        const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: tileArchive.mimes.get(k) ?? 'image/png' }));
+        const url = URL.createObjectURL(
+          new Blob([new Uint8Array(bytes)], { type: tileArchive.mimes.get(k) ?? 'image/png' }),
+        );
         urls.push(url);
         const img = new Image();
         img.onload = () => {
@@ -203,13 +206,7 @@ export function Places({
             if (pin.id === currentId) return null;
             const pt = toSvg(pin.point);
             return (
-              <circle
-                key={pin.id}
-                cx={pt.x}
-                cy={pt.y}
-                r={3}
-                className="map-pin-other"
-              >
+              <circle key={pin.id} cx={pt.x} cy={pt.y} r={3} className="map-pin-other">
                 <title>{pin.name}</title>
               </circle>
             );

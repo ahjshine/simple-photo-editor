@@ -97,7 +97,13 @@ export async function contactSheet(
 ) {
   const opts: PrintOptions & PdfIccOptions =
     typeof paperOrOptions === 'string'
-      ? { paper: paperOrOptions as PaperKey, columns, style: 'contact', showCaptions: true, embedIcc: true }
+      ? {
+          paper: paperOrOptions as PaperKey,
+          columns,
+          style: 'contact',
+          showCaptions: true,
+          embedIcc: true,
+        }
       : { showCaptions: true, embedIcc: true, ...paperOrOptions };
   const paperKey = opts.paper ?? 'a4';
   const orientation = opts.orientation ?? 'portrait';
@@ -119,7 +125,10 @@ export async function contactSheet(
   const getPhotoCanvas = async (idx: number, maxDim: number) => {
     const prev = cache.get(idx);
     if (prev && Math.max(prev.width, prev.height) >= maxDim * 0.9) return prev;
-    const rendered = await renderEntry(photos[idx], Math.min(2400, Math.max(320, Math.round(maxDim))));
+    const rendered = await renderEntry(
+      photos[idx],
+      Math.min(2400, Math.max(320, Math.round(maxDim))),
+    );
     cache.set(idx, rendered);
     return rendered;
   };
@@ -130,7 +139,12 @@ export async function contactSheet(
       ctx.fillStyle = '#111827';
       ctx.font = `600 ${Math.round(13 * scale)}px Inter, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(opts.headerTitle.trim(), canvas.width / 2, Math.round(28 * scale), canvas.width - 40 * scale);
+      ctx.fillText(
+        opts.headerTitle.trim(),
+        canvas.width / 2,
+        Math.round(28 * scale),
+        canvas.width - 40 * scale,
+      );
     }
     for (const cell of pages[pIdx]) {
       const boxX = cell.x * scale;
@@ -141,17 +155,7 @@ export async function contactSheet(
       const imgH = Math.max(12, boxH - captionH);
       const rendered = await getPhotoCanvas(cell.photoIndex, Math.max(boxW, imgH));
       const r = fitRect(rendered.width, rendered.height, boxW, imgH, opts.fillMode ?? 'fit');
-      ctx.drawImage(
-        rendered,
-        r.sx,
-        r.sy,
-        r.sw,
-        r.sh,
-        boxX + r.dx,
-        boxY + r.dy,
-        r.dw,
-        r.dh,
-      );
+      ctx.drawImage(rendered, r.sx, r.sy, r.sw, r.sh, boxX + r.dx, boxY + r.dy, r.dw, r.dh);
       if (captionH > 0) {
         ctx.fillStyle = '#111827';
         ctx.font = `${Math.round(9 * scale)}px Inter, sans-serif`;
@@ -307,9 +311,7 @@ function matchPair(
       score: bestV,
     };
   }
-  throw Error(
-    'Could not align this pair. Select overlapping photos taken from the same spot.',
-  );
+  throw Error('Could not align this pair. Select overlapping photos taken from the same spot.');
 }
 
 function matchSeamExposure(
@@ -325,7 +327,9 @@ function matchSeamExposure(
   const pCtx = prev.getContext('2d')!,
     nCtx = next.getContext('2d')!;
   const ovW = vertical ? Math.min(pw, next.width) : Math.max(4, Math.min(overlapX, pw, next.width));
-  const ovH = vertical ? Math.max(4, Math.min(overlapY, ph, next.height)) : Math.min(ph, next.height);
+  const ovH = vertical
+    ? Math.max(4, Math.min(overlapY, ph, next.height))
+    : Math.min(ph, next.height);
   if (ovW < 4 || ovH < 4) return;
   const pX = vertical ? 0 : reverseX ? 0 : pw - ovW;
   const nX = vertical ? 0 : reverseX ? next.width - ovW : 0;
@@ -426,7 +430,14 @@ function sampleBilinear(
   dst: Uint8ClampedArray,
   di: number,
 ) {
-  if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < 0 || sy < 0 || sx > w - 1 || sy > h - 1) {
+  if (
+    !Number.isFinite(sx) ||
+    !Number.isFinite(sy) ||
+    sx < 0 ||
+    sy < 0 ||
+    sx > w - 1 ||
+    sy > h - 1
+  ) {
     dst[di] = 0;
     dst[di + 1] = 0;
     dst[di + 2] = 0;
@@ -448,7 +459,9 @@ function sampleBilinear(
   const w01 = (1 - fx) * fy;
   const w11 = fx * fy;
   for (let c = 0; c < 4; c++) {
-    dst[di + c] = Math.round(src[i00 + c] * w00 + src[i10 + c] * w10 + src[i01 + c] * w01 + src[i11 + c] * w11);
+    dst[di + c] = Math.round(
+      src[i00 + c] * w00 + src[i10 + c] * w10 + src[i01 + c] * w01 + src[i11 + c] * w11,
+    );
   }
 }
 
@@ -464,8 +477,13 @@ export function warpPanoramaPixels(
   options: PanoramaOptions = {},
 ): { data: Uint8ClampedArray; width: number; height: number } {
   const projection = options.projection ?? 'planar';
-  const hfovDeg = Math.max(20, Math.min(160, Number.isFinite(options.hfovDeg) ? options.hfovDeg! : 75));
-  const boundaryWarp = Math.max(0, Math.min(100, Number.isFinite(options.boundaryWarp) ? options.boundaryWarp! : 0)) / 100;
+  const hfovDeg = Math.max(
+    20,
+    Math.min(160, Number.isFinite(options.hfovDeg) ? options.hfovDeg! : 75),
+  );
+  const boundaryWarp =
+    Math.max(0, Math.min(100, Number.isFinite(options.boundaryWarp) ? options.boundaryWarp! : 0)) /
+    100;
   const autoCrop = Boolean(options.autoCrop);
   if (w < 4 || h < 4 || (projection === 'planar' && boundaryWarp === 0 && !autoCrop)) {
     return { data: new Uint8ClampedArray(src), width: w, height: h };
@@ -512,12 +530,16 @@ export function warpPanoramaPixels(
         // Pull warped coordinates inward toward the source bounds smoothly near borders
         const clampedX = Math.max(0, Math.min(w - 1, sx));
         const clampedY = Math.max(0, Math.min(h - 1, sy));
-        const pullY = projection === 'cylindrical' || projection === 'spherical'
-          ? Math.max(0, 1 - Math.abs(nx) * 0.28)
-          : 1;
-        const edgeScaleX = 1 / Math.max(0.5, 1 + boundaryWarp * (Math.abs(sx - cx) / Math.max(1, cx) - 1) * 0.75);
+        const pullY =
+          projection === 'cylindrical' || projection === 'spherical'
+            ? Math.max(0, 1 - Math.abs(nx) * 0.28)
+            : 1;
+        const edgeScaleX =
+          1 / Math.max(0.5, 1 + boundaryWarp * (Math.abs(sx - cx) / Math.max(1, cx) - 1) * 0.75);
         const warpedY = cy + (y - cy) * (1 - boundaryWarp * (1 - pullY));
-        sx = sx * (1 - boundaryWarp * 0.65) + (cx + (clampedX - cx) * edgeScaleX) * (boundaryWarp * 0.65);
+        sx =
+          sx * (1 - boundaryWarp * 0.65) +
+          (cx + (clampedX - cx) * edgeScaleX) * (boundaryWarp * 0.65);
         sy = sy * (1 - boundaryWarp * 0.75) + warpedY * (boundaryWarp * 0.75);
         if (sx < 0 || sx > w - 1 || sy < 0 || sy > h - 1) {
           sx = clampedX;
@@ -546,10 +568,22 @@ export function warpPanoramaPixels(
   };
   for (let iter = 0; iter < Math.max(w, h) && top < bottom && left < right; iter++) {
     let changed = false;
-    if (!rowOpaque(top, left, right)) { top++; changed = true; }
-    if (top < bottom && !rowOpaque(bottom, left, right)) { bottom--; changed = true; }
-    if (left < right && !colOpaque(left, top, bottom)) { left++; changed = true; }
-    if (left < right && !colOpaque(right, top, bottom)) { right--; changed = true; }
+    if (!rowOpaque(top, left, right)) {
+      top++;
+      changed = true;
+    }
+    if (top < bottom && !rowOpaque(bottom, left, right)) {
+      bottom--;
+      changed = true;
+    }
+    if (left < right && !colOpaque(left, top, bottom)) {
+      left++;
+      changed = true;
+    }
+    if (left < right && !colOpaque(right, top, bottom)) {
+      right--;
+      changed = true;
+    }
     if (!changed) break;
   }
   const cw = right - left + 1;
@@ -563,7 +597,10 @@ export function warpPanoramaPixels(
   return { data: cropped, width: cw, height: ch };
 }
 
-function warpPanoramaCanvas(source: HTMLCanvasElement, options: PanoramaOptions): HTMLCanvasElement {
+function warpPanoramaCanvas(
+  source: HTMLCanvasElement,
+  options: PanoramaOptions,
+): HTMLCanvasElement {
   if (
     (!options.projection || options.projection === 'planar') &&
     !options.boundaryWarp &&
@@ -577,7 +614,13 @@ function warpPanoramaCanvas(source: HTMLCanvasElement, options: PanoramaOptions)
   const out = document.createElement('canvas');
   out.width = warped.width;
   out.height = warped.height;
-  out.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(warped.data), warped.width, warped.height), 0, 0);
+  out
+    .getContext('2d')!
+    .putImageData(
+      new ImageData(new Uint8ClampedArray(warped.data), warped.width, warped.height),
+      0,
+      0,
+    );
   return out;
 }
 
@@ -604,7 +647,9 @@ export async function panorama(photos: Photo[], options: PanoramaOptions = {}) {
     }
     const solved = solvePanoramaGrid(frames.length, edges);
     if (solved.some((p) => !p.connected)) {
-      throw Error('Could not connect all frames in the panorama grid. Ensure every frame overlaps a neighbor.');
+      throw Error(
+        'Could not connect all frames in the panorama grid. Ensure every frame overlaps a neighbor.',
+      );
     }
     positions = solved.map(({ x, y }) => ({ x, y }));
     const spanX = Math.max(...positions.map((p) => p.x)) - Math.min(...positions.map((p) => p.x));
@@ -646,7 +691,10 @@ export async function panorama(photos: Photo[], options: PanoramaOptions = {}) {
       const prevX = positions[i - 1].x - (isGrid ? minX : isVertical ? maxX : minX);
       const prevY = positions[i - 1].y - (isGrid ? minY : isVertical ? minY : maxY);
       const overlapX = Math.max(0, Math.min(prevX + prev.width, x + c.width) - Math.max(prevX, x));
-      const overlapY = Math.max(0, Math.min(prevY + prev.height, y + c.height) - Math.max(prevY, y));
+      const overlapY = Math.max(
+        0,
+        Math.min(prevY + prev.height, y + c.height) - Math.max(prevY, y),
+      );
       const reverseX = !isVertical && positions[i].x < positions[i - 1].x;
       if (isGrid) {
         // 2D feathered blending for multi-row grids so row & column seams both dissolve smoothly
@@ -732,9 +780,7 @@ export async function hdr(photos: Photo[], step: number, options: HdrOptions = {
   const sortedExif = frames.every((f) => f.relEv !== null);
   const exifValues = sortedExif ? frames.map((f) => f.relEv!).sort((a, b) => a - b) : [];
   const hasFullExif = sortedExif && exifValues[exifValues.length - 1] - exifValues[0] >= 0.05;
-  frames.sort((a, b) =>
-    hasFullExif ? (a.relEv ?? 0) - (b.relEv ?? 0) : a.level - b.level,
-  );
+  frames.sort((a, b) => (hasFullExif ? (a.relEv ?? 0) - (b.relEv ?? 0) : a.level - b.level));
   const midIdx = Math.floor(frames.length / 2);
   const refEvRaw = hasFullExif ? (frames[midIdx].relEv ?? 0) : 0;
   const evs = frames.map((f, i) =>

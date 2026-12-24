@@ -9,7 +9,9 @@ export function useDialogA11y(
   onClose?: () => void,
 ) {
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;

@@ -46,9 +46,7 @@ export function CommandPalette({
 
   const [query, setQuery] = useState('');
   const [consoleOpen, setConsoleOpen] = useState(false);
-  const [jsonlInput, setJsonlInput] = useState(
-    '{"cmd":"command.list"}\n{"cmd":"photo.get"}',
-  );
+  const [jsonlInput, setJsonlInput] = useState('{"cmd":"command.list"}\n{"cmd":"photo.get"}');
   const [jsonlOut, setJsonlOut] = useState('');
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(open, dialogRef, () => {
@@ -65,7 +63,8 @@ export function CommandPalette({
         return m ? { name: m.name, width: m.width, height: m.height, mimeType: m.mimeType } : null;
       },
       getEditState: () => useEditorStore.getState().editState,
-      listControls: () => controlSpecs.map((c) => ({ path: c.path, label: c.label, group: c.group })),
+      listControls: () =>
+        controlSpecs.map((c) => ({ path: c.path, label: c.label, group: c.group })),
       listPresets: () => lcPresets.map((p) => ({ id: p.id, name: p.name, group: p.group })),
       applyEdit: (patch, label) => {
         const s = useEditorStore.getState();
@@ -110,12 +109,24 @@ export function CommandPalette({
   const items = useMemo<CommandItem[]>(() => {
     if (!open) return [];
     const base: CommandItem[] = [
-      { id: 'jsonl', group: 'Automation', label: 'Open JSONL command console', hint: 'JSONL', run: () => setConsoleOpen(true) },
+      {
+        id: 'jsonl',
+        group: 'Automation',
+        label: 'Open JSONL command console',
+        hint: 'JSONL',
+        run: () => setConsoleOpen(true),
+      },
       { id: 'open', group: 'File', label: 'Open photo', hint: '⌘/Ctrl+O', run: onOpenPhoto },
       { id: 'lib', group: 'File', label: 'Open library', run: onLibrary },
       ...(meta
         ? [
-            { id: 'export', group: 'File', label: 'Export photo', hint: '⌘/Ctrl+S', run: () => setExportOpen(true) },
+            {
+              id: 'export',
+              group: 'File',
+              label: 'Export photo',
+              hint: '⌘/Ctrl+S',
+              run: () => setExportOpen(true),
+            },
             { id: 'undo', group: 'Edit', label: 'Undo', hint: '⌘/Ctrl+Z', run: undo },
             { id: 'redo', group: 'Edit', label: 'Redo', hint: '⌘/Ctrl+Shift+Z', run: redo },
             {
@@ -142,7 +153,13 @@ export function CommandPalette({
               hint: 'Shift+Y',
               run: onToggleSplit,
             },
-            { id: 'fit', group: 'View', label: 'Fit photo to screen', hint: '0', run: () => setZoom('fit') },
+            {
+              id: 'fit',
+              group: 'View',
+              label: 'Fit photo to screen',
+              hint: '0',
+              run: () => setZoom('fit'),
+            },
           ]
         : []),
       ...TOOLS.map((t) => ({
@@ -250,7 +267,11 @@ export function CommandPalette({
                 <button type="button" className="btn-primary" onClick={() => void runConsole()}>
                   Run batch
                 </button>
-                <button type="button" className="btn-secondary" onClick={() => setConsoleOpen(false)}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setConsoleOpen(false)}
+                >
                   Back to palette
                 </button>
               </div>

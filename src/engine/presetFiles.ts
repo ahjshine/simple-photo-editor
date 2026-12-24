@@ -23,7 +23,12 @@ export function saveDevelopPreset(state: EditState) {
     format: 'lightcraft.preset',
     version: 1,
     presets: [
-      { name: 'Photo settings', id: 'photo-settings', group: 'User', settings: expand(state.develop) },
+      {
+        name: 'Photo settings',
+        id: 'photo-settings',
+        group: 'User',
+        settings: expand(state.develop),
+      },
     ],
   };
   saveFile(new Blob([JSON.stringify(json, null, 2)]), 'photo-settings.lcpreset');
@@ -113,13 +118,46 @@ const XMP_CURVE_FIELDS: Record<string, string> = {
   ToneCurvePV2012Blue: 'curve.blue',
 };
 const XMP_META_IGNORE = new Set([
-  'RDF', 'Description', 'xmpmeta', 'Seq', 'li', 'Bag', 'Alt', 'Look', 'Name',
-  'Group', 'CRS', 'About', 'Version', 'ProcessVersion', 'PresetType', 'Cluster',
-  'UUID', 'SupportsAmount', 'SupportsAmount2', 'SupportsColor', 'SupportsMonochrome',
-  'SupportsHighDynamicRange', 'SupportsNormalDynamicRange', 'SupportsSceneReferred',
-  'SupportsOutputReferred', 'RequiresRGBTables', 'CameraModelRestriction',
-  'Copyright', 'ContactInfo', 'Parameters', 'ShortName', 'SortName', 'HasSettings',
-  'CreatorTool', 'about', 'crs', 'rdf', 'x', 'xmptk', 'xmlns',
+  'RDF',
+  'Description',
+  'xmpmeta',
+  'Seq',
+  'li',
+  'Bag',
+  'Alt',
+  'Look',
+  'Name',
+  'Group',
+  'CRS',
+  'About',
+  'Version',
+  'ProcessVersion',
+  'PresetType',
+  'Cluster',
+  'UUID',
+  'SupportsAmount',
+  'SupportsAmount2',
+  'SupportsColor',
+  'SupportsMonochrome',
+  'SupportsHighDynamicRange',
+  'SupportsNormalDynamicRange',
+  'SupportsSceneReferred',
+  'SupportsOutputReferred',
+  'RequiresRGBTables',
+  'CameraModelRestriction',
+  'Copyright',
+  'ContactInfo',
+  'Parameters',
+  'ShortName',
+  'SortName',
+  'HasSettings',
+  'CreatorTool',
+  'about',
+  'crs',
+  'rdf',
+  'x',
+  'xmptk',
+  'xmlns',
 ]);
 export type PresetImportReport = {
   name: string;
@@ -169,7 +207,8 @@ export function fromXmpDetailed(text: string): PresetImportReport {
     }
     for (const node of [el, ...Array.from(el.attributes)]) {
       const ln = node.localName;
-      if (!ln || XMP_META_IGNORE.has(ln) || ln.startsWith('xmlns') || ln in XMP_CURVE_FIELDS) continue;
+      if (!ln || XMP_META_IGNORE.has(ln) || ln.startsWith('xmlns') || ln in XMP_CURVE_FIELDS)
+        continue;
       if (ln in XMP_BOOL_FIELDS) {
         const raw = node.textContent?.trim().toLowerCase();
         if (!raw) continue;
@@ -242,7 +281,9 @@ export function toXmpSidecar(develop: Settings, title?: string): string {
         .map((p) => `          <rdf:li>${Math.round(p.x * 255)}, ${Math.round(p.y * 255)}</rdf:li>`)
         .join('\n');
       if (items) {
-        children.push(`      <crs:${curveTag}>\n        <rdf:Seq>\n${items}\n        </rdf:Seq>\n      </crs:${curveTag}>`);
+        children.push(
+          `      <crs:${curveTag}>\n        <rdf:Seq>\n${items}\n        </rdf:Seq>\n      </crs:${curveTag}>`,
+        );
       }
       continue;
     }
@@ -282,11 +323,7 @@ function flattenSafe(obj: Settings, prefix = ''): { flat: Settings; skipped: str
 }
 export function parseLightCraftPresets(data: unknown): PresetImportReport[] {
   if (!record(data)) invalid();
-  const list = Array.isArray(data.presets)
-    ? data.presets
-    : record(data.settings)
-      ? [data]
-      : null;
+  const list = Array.isArray(data.presets) ? data.presets : record(data.settings) ? [data] : null;
   if (!list || !list.length) invalid();
   const out: PresetImportReport[] = [];
   for (const raw of list) {
@@ -303,7 +340,10 @@ export function parseLightCraftPresets(data: unknown): PresetImportReport[] {
     }
     if (Object.keys(valid).length > 0) {
       out.push({
-        name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `Preset ${out.length + 1}`,
+        name:
+          typeof raw.name === 'string' && raw.name.trim()
+            ? raw.name.trim()
+            : `Preset ${out.length + 1}`,
         settings: valid,
         unsupported,
       });
@@ -370,7 +410,8 @@ export function checked(d: Settings) {
         v[0].x !== 0 ||
         v[v.length - 1].x !== 1 ||
         v.some(
-          (p, i) => !within(p.x, 0, 1) || !within(p.y, 0, 1) || (i > 0 && p.x <= Number(v[i - 1].x)),
+          (p, i) =>
+            !within(p.x, 0, 1) || !within(p.y, 0, 1) || (i > 0 && p.x <= Number(v[i - 1].x)),
         )
       )
         invalid();

@@ -94,7 +94,8 @@ export type PresetValues = {
   vignette?: number;
 };
 
-export type HslChannel = 'red' | 'orange' | 'yellow' | 'green' | 'aqua' | 'blue' | 'purple' | 'magenta';
+export type HslChannel =
+  'red' | 'orange' | 'yellow' | 'green' | 'aqua' | 'blue' | 'purple' | 'magenta';
 
 export type HslAdjust = {
   h: number;
@@ -102,7 +103,8 @@ export type HslAdjust = {
   l: number;
 };
 
-export type PresetCategory = 'warm' | 'cool' | 'film' | 'vivid' | 'moody' | 'cinematic' | 'reference';
+export type PresetCategory =
+  'warm' | 'cool' | 'film' | 'vivid' | 'moody' | 'cinematic' | 'reference';
 
 export type Preset = {
   id: string;

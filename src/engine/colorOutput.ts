@@ -27,8 +27,14 @@ export function detectHdrDisplay(): DisplayHdrCaps {
       const c = document.createElement('canvas');
       c.width = 1;
       c.height = 1;
-      const ctx = c.getContext('2d', { colorSpace: 'display-p3' } as CanvasRenderingContext2DSettings);
-      canvasDisplayP3 = Boolean(ctx && (ctx.getContextAttributes?.() as { colorSpace?: string } | undefined)?.colorSpace === 'display-p3');
+      const ctx = c.getContext('2d', {
+        colorSpace: 'display-p3',
+      } as CanvasRenderingContext2DSettings);
+      canvasDisplayP3 = Boolean(
+        ctx &&
+        (ctx.getContextAttributes?.() as { colorSpace?: string } | undefined)?.colorSpace ===
+          'display-p3',
+      );
     } catch {
       canvasDisplayP3 = false;
     }
@@ -223,10 +229,17 @@ function buildIso21496App2(minLog2: number, maxLog2: number): Uint8Array {
   body[p++] = 0; // reserved
   const scale = 10000;
   // baseHdrHeadroom (0..max), alternateHdrHeadroom, gainMapMin, gainMapMax as signed/unsigned rationals
-  v.setUint32(p, 0, false); v.setUint32(p + 4, scale, false); p += 8;
-  v.setUint32(p, Math.round(Math.max(0, maxLog2) * scale), false); v.setUint32(p + 4, scale, false); p += 8;
-  v.setInt32(p, Math.round(minLog2 * scale), false); v.setUint32(p + 4, scale, false); p += 8;
-  v.setInt32(p, Math.round(maxLog2 * scale), false); v.setUint32(p + 4, scale, false);
+  v.setUint32(p, 0, false);
+  v.setUint32(p + 4, scale, false);
+  p += 8;
+  v.setUint32(p, Math.round(Math.max(0, maxLog2) * scale), false);
+  v.setUint32(p + 4, scale, false);
+  p += 8;
+  v.setInt32(p, Math.round(minLog2 * scale), false);
+  v.setUint32(p + 4, scale, false);
+  p += 8;
+  v.setInt32(p, Math.round(maxLog2 * scale), false);
+  v.setUint32(p + 4, scale, false);
   return makeJpegSegment(0xe2, body);
 }
 
@@ -234,7 +247,11 @@ function buildIso21496App2(minLog2: number, maxLog2: number): Uint8Array {
  * Builds a big-endian TIFF-inside-APP2 Multi-Picture Format (MPF / CIPA DC-007) segment.
  * Offset of image 2 is measured relative to the 'II'/'MM' TIFF header start (`tiffBase`).
  */
-function buildMpfApp2(primaryTotalSize: number, gainMapSize: number, mpfPayloadOffsetFromFileStart: number): Uint8Array {
+function buildMpfApp2(
+  primaryTotalSize: number,
+  gainMapSize: number,
+  mpfPayloadOffsetFromFileStart: number,
+): Uint8Array {
   // Header: "MPF\0" (4) + "MM\0*" (4) + IFD0 offset (4) = 12 bytes
   // IFD0: count=3 (2) + 3*12 entries (36) + nextIFD=0 (4) = 42 bytes
   // MPEntry array: 2 entries * 16 bytes = 32 bytes
@@ -302,11 +319,16 @@ export function encodeGainMapJpegBytes(
   const mpf = buildMpfApp2(primaryTotal, gainMapJpeg.length, mpfPayloadStart);
   const out = new Uint8Array(primaryTotal + gainMapJpeg.length);
   let pos = 0;
-  out.set(primaryJpeg.subarray(0, 2), pos); pos += 2;
-  out.set(app1, pos); pos += app1.length;
-  out.set(iso, pos); pos += iso.length;
-  out.set(mpf, pos); pos += mpf.length;
-  out.set(primaryJpeg.subarray(2), pos); pos += primaryJpeg.length - 2;
+  out.set(primaryJpeg.subarray(0, 2), pos);
+  pos += 2;
+  out.set(app1, pos);
+  pos += app1.length;
+  out.set(iso, pos);
+  pos += iso.length;
+  out.set(mpf, pos);
+  pos += mpf.length;
+  out.set(primaryJpeg.subarray(2), pos);
+  pos += primaryJpeg.length - 2;
   out.set(gainMapJpeg, pos);
   return out;
 }

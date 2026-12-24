@@ -25,12 +25,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [
         "Value conflict in stored text (Whites +18 vs +10) — on-screen value listed first, verify in reel"
       ],
@@ -57,12 +52,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Temp -1, Tint +2, Vibrance -20, Saturation +10, Texture +16, Clarity -26, Dehaze +2; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -94,11 +84,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.95, Contrast -19, Highlights -39, Shadows +35, Whites +59, Blacks +73, Temp -31, Tint +18, Vibrance -25, Saturation -11, Texture +15, Clarity +20, Dehaze -8, Grain 54; Panels: Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -168,11 +154,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure -0.30, Contrast -6, Highlights -73, Shadows +63, Whites +49, Blacks +57, Temp +9, Tint +35, Vibrance +14, Saturation +53, Texture +15, Clarity 0, Dehaze -5, Grain 54; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -270,9 +252,7 @@
         "Effects",
         "White Balance (shadows blue hue"
       ],
-      "notes": [
-        "Grading note: shadows blue hue; highlights orange/yellow"
-      ],
+      "notes": ["Grading note: shadows blue hue; highlights orange/yellow"],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance (shadows blue hue; highlights orange/yellow); Numeric values not captured in stored text — read them from the reel's settings screen"
     },
     {
@@ -288,11 +268,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette); Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -353,9 +329,7 @@
         "Effects",
         "White Balance"
       ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0 vs +28"
-      ],
+      "notes": ["Value conflict in stored text (Exposure 0 vs +28"],
       "rawSettings": "Exposure 0, Contrast +11, Highlights -65, Shadows +75, Whites +32, Blacks -18, Temp +28, Tint +11, Texture +15, Clarity -43, Dehaze -32, Grain 56, Vignette -14; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance; Value conflict in stored text (Exposure 0 vs +28; Temp +28 vs +6; Tint +11 vs -49) — on-screen value listed first, verify in reel"
     },
     {
@@ -378,12 +352,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Temp +26, Tint -37, Texture +15, Clarity -4, Dehaze -17, Grain 54; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -452,12 +421,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [
         "Value conflict in stored text (Saturation +49 vs 19) — on-screen value listed first, verify in reel"
       ],
@@ -525,11 +489,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.45, Contrast -19, Highlights -60, Shadows +64, Whites -44, Blacks +57, Texture +15, Clarity -31, Dehaze -5, Grain 54; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -557,12 +517,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.20, Contrast -10, Highlights -65, Shadows +13, Whites +9, Blacks +42, Texture +15, Clarity -12, Dehaze -5, Grain 54; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -1027,12 +982,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure +1.20, Contrast +6, Highlights -16, Shadows +9, Whites -18, Blacks -10, Temp 0, Tint +5, Vibrance -8, Saturation -4, Clarity -20, Dehaze -1, Grain 45; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette), White Balance"
     },
@@ -1129,12 +1079,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure +0.82, Contrast +38, Highlights -55, Shadows +61, Whites +3, Blacks +60, Temp +11, Tint -5, Texture +14, Clarity -21, Dehaze -5, Grain 54; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -1166,11 +1111,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.95, Contrast +20, Highlights -39, Shadows +35, Whites +49, Blacks +73, Temp +21, Tint +2, Vibrance -16, Saturation +29, Texture +15, Clarity -33, Dehaze -19, Grain 54; Panels: HSL / Color Mixer, Effects (Grain/Vignette), White Balance"
     },
@@ -1225,15 +1166,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
-      "notes": [
-        "Value conflict in stored text (Saturation +19 vs -23"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
+      "notes": ["Value conflict in stored text (Saturation +19 vs -23"],
       "rawSettings": "Exposure +0.95, Contrast +24, Highlights -51, Shadows +61, Whites +33, Blacks +25, Temp -11, Tint +2, Vibrance -9, Saturation +19, Texture -4, Clarity -19, Dehaze -25, Vignette -18; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance; Value conflict in stored text (Saturation +19 vs -23; Saturation +19 vs -58; Saturation +19 vs -32) — on-screen value listed first, verify in reel"
     },
     {
@@ -1320,11 +1254,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.54, Contrast -53, Highlights -63, Shadows +49, Whites +48, Blacks +48, Texture -4, Clarity -64, Dehaze -22, Vignette -3; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -1608,9 +1538,7 @@
         "liftedBlacks": true,
         "sCurve": true
       },
-      "panels": [
-        "Tone Curve"
-      ],
+      "panels": ["Tone Curve"],
       "notes": [],
       "rawSettings": "Browser-read settings: Tone curve only: S-curve with four control points and lifted shadows; no slider values shown; Panels: Tone Curve"
     },
@@ -1700,11 +1628,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.50, Contrast -11, Highlights -42, Shadows +27, Whites +49, Blacks +57, Temp +6, Tint +13, Saturation +17, Texture +25, Dehaze -5; Panels: HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -1721,10 +1645,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1758,9 +1679,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1794,9 +1713,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1862,11 +1779,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1883,11 +1796,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels",
-        "Masking",
-        "White Balance"
-      ],
+      "panels": ["Colour Grading wheels", "Masking", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels, Masking, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1936,12 +1845,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -1973,12 +1877,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.60, Contrast +67, Highlights -68, Shadows +75, Whites +67, Blacks +48, Temp +26, Tint -42, Vibrance -3, Saturation +2, Texture -4, Clarity -22, Dehaze -22, Vignette -26; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette), White Balance"
     },
@@ -1995,9 +1894,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2029,9 +1926,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Exposure +0.60, Contrast +10, Highlights -58, Shadows +29, Whites +26, Blacks 0, Temp +23, Tint -7, Vibrance +1, Saturation +57, Clarity +54, Dehaze +25, Grain 10, Vignette 0; Panels: Colour Grading wheels"
     },
@@ -2048,9 +1943,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2067,9 +1960,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2103,9 +1994,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2139,9 +2028,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2158,10 +2045,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "Colour Grading wheels"
-      ],
+      "panels": ["Tone Curve", "Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2192,9 +2076,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer"
-      ],
+      "panels": ["HSL / Color Mixer"],
       "notes": [
         "Value conflict in stored text (Exposure 0 vs +43) — on-screen value listed first, verify in reel"
       ],
@@ -2264,9 +2146,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2283,11 +2163,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2304,9 +2180,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2393,11 +2267,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2424,12 +2294,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure +0.80, Highlights -61, Shadows +89, Temp +14, Saturation -34, Texture +15, Clarity -20, Dehaze -15, Grain 54; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette), White Balance"
     },
@@ -2453,12 +2318,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Temp +19, Tint +5, Texture +15, Clarity -33, Dehaze -13, Grain 56; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -2475,9 +2335,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2511,9 +2369,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2578,11 +2434,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.35, Contrast -17, Highlights -24, Shadows -9, Whites -24, Blacks -10, Vibrance +21, Saturation -24, Texture 0, Clarity -14, Dehaze +11, Grain 46, Vignette -14; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette)"
     },
@@ -2613,12 +2465,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Highlights -63, Shadows +41, Whites +4, Blacks +65, Temp -8, Tint -1, Vibrance +40, Saturation +11, Texture 0, Clarity -13, Dehaze +14, Grain 10, Vignette 0; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette), White Balance"
     },
@@ -2650,9 +2497,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Exposure +0.02, Contrast +44, Highlights -60, Shadows +91, Whites +17, Blacks -25, Temp +19, Tint +8, Vibrance -30, Saturation +11, Texture +15, Clarity -42, Dehaze -7, Grain 56; Panels: White Balance"
     },
@@ -2703,10 +2548,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: HSL / Color Mixer, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2723,9 +2565,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2780,10 +2620,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2800,9 +2637,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2869,12 +2704,8 @@
         "liftedBlacks": true,
         "sCurve": false
       },
-      "panels": [
-        "Colour Grading wheels"
-      ],
-      "notes": [
-        "Tone curve hint: lifted blacks"
-      ],
+      "panels": ["Colour Grading wheels"],
+      "notes": ["Tone curve hint: lifted blacks"],
       "rawSettings": "Browser-read settings: Light: Exposure +0.30, Contrast +35, Highlights -36, Shadows +84, Whites +5, Blacks +1; Effects: Texture +15, Clarity -33, Dehaze -7, Vignette 0, Grain 20; Colour Mix Red Hue +10 / Saturation -15 / Luminance 0; four-point tone curve with lifted blacks; Panels: Colour Grading wheels"
     },
     {
@@ -2890,10 +2721,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2910,9 +2738,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -2951,9 +2777,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Temp +14, Tint +37, Vibrance +47, Saturation +35; Panels: White Balance"
     },
@@ -3004,9 +2828,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3038,12 +2860,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure +0.20, Contrast +26, Highlights -66, Shadows +100, Whites +35, Blacks -24, Temp +22, Tint +17, Vibrance -5, Saturation +11, Texture +15, Clarity -42, Dehaze -3, Grain 56; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -3068,14 +2885,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
-      "notes": [
-        "Value conflict in stored text (Texture +6 vs -14"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "White Balance"],
+      "notes": ["Value conflict in stored text (Texture +6 vs -14"],
       "rawSettings": "Temp -63, Tint +7, Vibrance +10, Saturation +54, Texture +6, Clarity +38, Dehaze +5; Panels: Tone Curve, HSL / Color Mixer, White Balance; Value conflict in stored text (Texture +6 vs -14; Clarity +38 vs -84; Dehaze +5 vs -22) — on-screen value listed first, verify in reel"
     },
     {
@@ -3106,15 +2917,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
-      "notes": [
-        "Value conflict in stored text (Saturation +2 vs -5"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Effects"],
+      "notes": ["Value conflict in stored text (Saturation +2 vs -5"],
       "rawSettings": "Exposure +0.65, Contrast +36, Highlights -40, Shadows +87, Whites +31, Blacks +48, Temp +24, Tint +3, Vibrance +4, Saturation +2, Texture -4, Clarity -22, Dehaze -22, Grain 45; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette); Value conflict in stored text (Saturation +2 vs -5; Saturation +2 vs -58; Saturation +2 vs -39) — on-screen value listed first, verify in reel"
     },
     {
@@ -3137,11 +2941,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Contrast +100, Highlights -56, Shadows +66, Whites -24, Clarity -68, Dehaze -23; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels"
     },
@@ -3173,15 +2973,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
-      "notes": [
-        "Source listed Exposure -18 (interpreted as -0.18 EV — verify in reel)"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
+      "notes": ["Source listed Exposure -18 (interpreted as -0.18 EV — verify in reel)"],
       "rawSettings": "Exposure -18, Contrast -18, Highlights -71, Shadows +67, Whites -8, Blacks +49, Temp +60, Tint -5, Vibrance -67, Saturation -48, Texture -4, Clarity -5, Dehaze -44, Grain 52; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance; Exposure -18 looks like a transcription error (Lightroom range ±5) — verify in reel"
     },
     {
@@ -3204,12 +2997,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.55, Contrast -19, Shadows -40, Clarity -14, Dehaze +11, Vignette -14; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -3235,11 +3023,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Contrast +29, Highlights -61, Shadows +77, Blacks +60, Texture +15, Clarity -2, Dehaze -5, Grain 54; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -3273,9 +3057,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3320,11 +3102,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.50, Contrast +31, Highlights -52, Shadows +74, Whites +25, Vibrance -20, Saturation -15, Clarity -26, Dehaze -2, Grain 10; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette)"
     },
@@ -3351,12 +3129,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure -0.35, Contrast +44, Highlights -41, Shadows +88, Texture +15, Clarity -42, Dehaze -7, Grain 56, Vignette -14; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -3422,11 +3195,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.80, Contrast +10, Highlights -67, Shadows +65, Whites +26, Blacks 0, Temp +10, Tint +9, Saturation +8, Texture 0, Clarity -35, Dehaze +25, Grain 56, Vignette 0; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette)"
     },
@@ -3477,9 +3246,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3547,9 +3314,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3566,9 +3331,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Effects"
-      ],
+      "panels": ["Effects"],
       "notes": [],
       "rawSettings": "Panels: Effects (Grain/Vignette); Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3585,9 +3348,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3635,12 +3396,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure +0.50, Contrast -14, Highlights -40, Shadows +87, Whites +31, Blacks +48, Temp +15, Tint +37, Vibrance +24, Saturation +2, Texture -4, Clarity -22, Dehaze -22; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -3682,13 +3438,8 @@
         "liftedBlacks": false,
         "sCurve": true
       },
-      "panels": [
-        "Masking"
-      ],
-      "notes": [
-        "Includes partial comment-transcribed WB/color values",
-        "Tone curve hint: S-curve"
-      ],
+      "panels": ["Masking"],
+      "notes": ["Includes partial comment-transcribed WB/color values", "Tone curve hint: S-curve"],
       "rawSettings": "Browser-read settings: Light: Exposure +0.30, Contrast -2, Highlights -74, Shadows +89, Whites +49, Blacks +57; four-point S tone curve; Colour Mixer Yellow Hue 0 / Saturation -25 / Luminance +11; Purple Hue 0 / Saturation -22 / Luminance 0; Panels: Masking; Comment-transcribed: Exposure +.3, Contrast -2, Highlights -74, Shadows +89, Whites +49, Blacks +57; Temp +17, Tint +18, Vibrance 0, Saturation +17 (partial, transcribed in comments)"
     },
     {
@@ -3733,13 +3484,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
-      "notes": [
-        "Source listed Exposure -75 (interpreted as -0.75 EV — verify in reel)"
-      ],
+      "panels": ["HSL / Color Mixer", "White Balance"],
+      "notes": ["Source listed Exposure -75 (interpreted as -0.75 EV — verify in reel)"],
       "rawSettings": "Exposure -75, Contrast +79, Highlights -14, Shadows +93, Whites +49, Blacks +48, Temp +4, Tint +14, Texture +15, Clarity -21, Dehaze -5; Panels: HSL / Color Mixer, White Balance; Exposure -75 looks like a transcription error (Lightroom range ±5) — verify in reel"
     },
     {
@@ -3755,9 +3501,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3787,12 +3531,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.50, Contrast +37, Highlights -100, Shadows +81, Whites -33, Blacks +100, Temp +1, Tint +10, Vibrance -17, Saturation +43, Clarity +19, Dehaze -10; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -3854,11 +3593,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: HSL / Color Mixer, Effects (Grain/Vignette), White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3903,9 +3638,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -3951,10 +3684,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Effects"],
       "notes": [],
       "rawSettings": "Panels: HSL / Color Mixer, Effects (Grain/Vignette); Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4002,15 +3732,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
-      "notes": [
-        "Value conflict in stored text (Clarity 19 vs -19"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
+      "notes": ["Value conflict in stored text (Clarity 19 vs -19"],
       "rawSettings": "Exposure +0.55, Contrast 27, Highlights 72, Shadows +78, Whites +56, Blacks +26, Temp +13, Tint +1, Vibrance +19, Saturation +26, Texture +15, Clarity 19, Grain 63; Panels: Tone Curve, HSL / Color Mixer, Effects (Grain/Vignette), White Balance; Value conflict in stored text (Clarity 19 vs -19; Contrast 27 vs -27; Highlights 72 vs -72) — on-screen value listed first, verify in reel"
     },
     {
@@ -4038,11 +3761,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure -0.50, Contrast +57, Highlights -57, Shadows +79, Whites +26, Blacks +83, Vibrance -42, Saturation -13, Clarity +39, Dehaze +12, Grain 10; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -4059,9 +3778,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4078,9 +3795,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Panels: Colour Grading wheels; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4195,14 +3910,8 @@
         "liftedBlacks": true,
         "sCurve": true
       },
-      "panels": [
-        "Tone Curve",
-        "Effects",
-        "White Balance"
-      ],
-      "notes": [
-        "Tone curve hint: S-curve, lifted blacks"
-      ],
+      "panels": ["Tone Curve", "Effects", "White Balance"],
+      "notes": ["Tone curve hint: S-curve, lifted blacks"],
       "rawSettings": "Browser-read settings: Colour: Temp +7, Tint +3, Vibrance 0, Saturation -37; faded lifted-blacks tone curve; Colour Mixer Yellow Hue 0 / Saturation -25 / Luminance +11; Aqua Hue 0 / Saturation -36 / Luminance 0; Magenta Hue -9 / Saturation -15 / Luminance 0; Panels: Tone Curve, Effects (Grain/Vignette), White Balance"
     },
     {
@@ -4311,14 +4020,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
-      "notes": [
-        "Value conflict in stored text (Saturation 7 vs 24"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
+      "notes": ["Value conflict in stored text (Saturation 7 vs 24"],
       "rawSettings": "Exposure 0.00, Contrast 45, Highlights -57, Shadows 64, Whites 21, Blacks 12, Temp -1, Tint 7, Vibrance 27, Saturation 7, Texture 0, Clarity 13, Dehaze 17, Vignette 0; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels; Value conflict in stored text (Saturation 7 vs 24; Contrast 45 vs +45; Shadows 64 vs +64) — on-screen value listed first, verify in reel"
     },
     {
@@ -4347,11 +4050,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.01, Contrast +27, Highlights -73, Shadows +100, Whites -12, Blacks -2, Temp +10, Tint +13, Saturation 18, Texture +15, Clarity -50, Dehaze -41; Panels: Tone Curve, HSL / Color Mixer, White Balance"
     },
@@ -4420,13 +4119,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
-      "notes": [
-        "Value conflict in stored text (Saturation -15 vs 16"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels"],
+      "notes": ["Value conflict in stored text (Saturation -15 vs 16"],
       "rawSettings": "Exposure 0.00, Contrast 57, Highlights -100, Shadows 100, Whites 26, Blacks 55, Saturation -15, Texture 0, Clarity 45, Dehaze 2, Vignette 0; Panels: HSL / Color Mixer, Colour Grading wheels; Value conflict in stored text (Saturation -15 vs 16; Saturation -15 vs 50; Saturation -15 vs -24) — on-screen value listed first, verify in reel"
     },
     {
@@ -4455,12 +4149,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
-      "notes": [
-        "Source listed Shadows 109 (clamped to +100)"
-      ],
+      "panels": ["White Balance"],
+      "notes": ["Source listed Shadows 109 (clamped to +100)"],
       "rawSettings": "Exposure 0.00, Contrast 64, Highlights -100, Shadows 109, Whites 26, Blacks -49, Temp 25, Tint 6, Vibrance -36, Saturation -2, Texture 0, Dehaze 45; Panels: White Balance"
     },
     {
@@ -4476,11 +4166,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette); Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4508,11 +4194,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Exposure 0.00, Contrast -19, Highlights -48, Shadows 88, Whites 31, Blacks -24, Saturation 30, Texture -19, Clarity -57, Dehaze -29; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels"
     },
@@ -4543,14 +4225,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.00 vs -0.55"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
+      "notes": ["Value conflict in stored text (Exposure 0.00 vs -0.55"],
       "rawSettings": "Exposure 0.00, Contrast 55, Highlights -52, Shadows 100, Whites 0, Blacks 0, Temp -2, Tint -14, Vibrance -43, Saturation -17, Texture 26, Clarity -10, Dehaze -10; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels; Value conflict in stored text (Exposure 0.00 vs -0.55; Contrast 55 vs +55; Shadows 100 vs +100) — on-screen value listed first, verify in reel"
     },
     {
@@ -4566,9 +4242,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4615,13 +4289,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer"
-      ],
-      "notes": [
-        "Value conflict in stored text (Saturation -26 vs 0"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer"],
+      "notes": ["Value conflict in stored text (Saturation -26 vs 0"],
       "rawSettings": "Exposure 0.65, Contrast 55, Highlights -86, Shadows 100, Whites -67, Blacks 3, Temp -6, Tint -9, Vibrance 12, Saturation -26, Texture 0, Clarity -40; Panels: Tone Curve, HSL / Color Mixer; Value conflict in stored text (Saturation -26 vs 0; Saturation -26 vs 22) — on-screen value listed first, verify in reel"
     },
     {
@@ -4651,14 +4320,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.71 vs +0.71"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
+      "notes": ["Value conflict in stored text (Exposure 0.71 vs +0.71"],
       "rawSettings": "Exposure 0.71, Contrast -7, Highlights -74, Shadows 69, Whites -27, Blacks 21, Temp -5, Tint 32, Vibrance 4, Saturation 10, Texture 0, Clarity -33, Dehaze -21; Panels: HSL / Color Mixer, Colour Grading wheels, White Balance; Value conflict in stored text (Exposure 0.71 vs +0.71; Shadows 69 vs +69; Blacks 21 vs +21) — on-screen value listed first, verify in reel"
     },
     {
@@ -4681,9 +4344,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer"
-      ],
+      "panels": ["HSL / Color Mixer"],
       "notes": [],
       "rawSettings": "Contrast +67, Highlights -85, Shadows +79, Blacks +64, Vibrance -45, Clarity -36; Panels: HSL / Color Mixer"
     },
@@ -4746,12 +4407,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure 0.60, Contrast 38, Highlights -74, Shadows 100, Whites 31, Blacks 48, Temp -3, Tint 38, Vibrance -21, Saturation 17, Texture 0, Clarity -55, Dehaze -21, Vignette -17; Panels: Tone Curve, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -4785,11 +4441,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "White Balance"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve, HSL / Color Mixer, White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4811,12 +4463,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Temp +29, Clarity -54, Dehaze -24, Vignette -18; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -4880,12 +4527,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Contrast +55, Highlights -55, Shadows +98, Whites +14, Blacks +26, Temp -7, Tint -10, Vibrance +17, Saturation -43, Texture +15, Clarity -10, Dehaze +5; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -4917,9 +4559,7 @@
       "hsl": null,
       "curve": null,
       "panels": [],
-      "notes": [
-        "Value conflict in stored text (Saturation 29 vs -25"
-      ],
+      "notes": ["Value conflict in stored text (Saturation 29 vs -25"],
       "rawSettings": "Exposure 0.00, Contrast -36, Highlights -46, Shadows 81, Whites 31, Blacks 48, Temp 16, Tint 30, Vibrance 24, Saturation 29, Texture -4, Clarity -54, Dehaze -22; Value conflict in stored text (Saturation 29 vs -25; Saturation 29 vs -34; Saturation 29 vs -68) — on-screen value listed first, verify in reel"
     },
     {
@@ -4935,9 +4575,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve"
-      ],
+      "panels": ["Tone Curve"],
       "notes": [],
       "rawSettings": "Panels: Tone Curve; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -4966,14 +4604,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels"
-      ],
-      "notes": [
-        "Value conflict in stored text (Contrast 60 vs +60"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels"],
+      "notes": ["Value conflict in stored text (Contrast 60 vs +60"],
       "rawSettings": "Exposure -1.79, Contrast 60, Highlights -2, Shadows 64, Whites -19, Blacks 0, Vibrance 0, Saturation -17, Texture 0, Clarity -17, Dehaze -45; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels; Value conflict in stored text (Contrast 60 vs +60; Shadows 64 vs +64) — on-screen value listed first, verify in reel"
     },
     {
@@ -5055,12 +4687,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure -0.60, Contrast +29; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, White Balance"
     },
@@ -5104,11 +4731,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects"],
       "notes": [],
       "rawSettings": "Exposure +0.20, Contrast -27, Highlights -95, Shadows +83, Whites -12, Blacks +26, Texture +15, Clarity -24, Dehaze -5; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette)"
     },
@@ -5140,12 +4763,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Effects", "White Balance"],
       "notes": [],
       "rawSettings": "Exposure 0, Contrast +62, Highlights -62, Shadows +21, Whites +31, Blacks +48, Temp -7, Tint +42, Vibrance -12, Saturation +7, Texture 0, Clarity -31, Dehaze -21, Vignette -17; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), White Balance"
     },
@@ -5175,15 +4793,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Masking"
-      ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.24 vs +0.24"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Colour Grading wheels", "Masking"],
+      "notes": ["Value conflict in stored text (Exposure 0.24 vs +0.24"],
       "rawSettings": "Exposure 0.24, Contrast +19, Highlights -100, Shadows 81, Whites -33, Blacks 100, Temp 22, Tint 18, Saturation -30, Texture 0, Clarity 19, Dehaze -10; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Masking; Value conflict in stored text (Exposure 0.24 vs +0.24; Shadows 81 vs +81; Blacks 100 vs +100) — on-screen value listed first, verify in reel"
     },
     {
@@ -5220,9 +4831,7 @@
         "Masking",
         "White Balance"
       ],
-      "notes": [
-        "Value conflict in stored text (Saturation 10 vs -15"
-      ],
+      "notes": ["Value conflict in stored text (Saturation 10 vs -15"],
       "rawSettings": "Exposure 0.00, Contrast -40, Highlights -62, Shadows 76, Whites -12, Blacks 26, Temp 8, Tint -22, Vibrance 21, Saturation 10, Texture 15, Clarity -19, Dehaze -12; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Masking, White Balance; Value conflict in stored text (Saturation 10 vs -15; Saturation 10 vs -28; Saturation 10 vs -71) — on-screen value listed first, verify in reel"
     },
     {
@@ -5238,9 +4847,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -5257,9 +4864,7 @@
       "values": null,
       "hsl": null,
       "curve": null,
-      "panels": [
-        "White Balance"
-      ],
+      "panels": ["White Balance"],
       "notes": [],
       "rawSettings": "Panels: White Balance; Numeric values not captured in stored text — read them from the reel's settings screen"
     },
@@ -5315,9 +4920,7 @@
         "Masking",
         "White Balance"
       ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.48 vs -0.48"
-      ],
+      "notes": ["Value conflict in stored text (Exposure 0.48 vs -0.48"],
       "rawSettings": "Exposure 0.48, Contrast -36, Highlights -83, Shadows 88, Whites 31, Blacks -24, Temp 5, Tint 42, Vibrance 21, Saturation 31, Texture -19, Clarity -37, Dehaze -29, Vignette 0; Panels: Tone Curve, HSL / Color Mixer, Colour Grading wheels, Masking, White Balance; Value conflict in stored text (Exposure 0.48 vs -0.48; Shadows 88 vs +88; Whites 31 vs +31) — on-screen value listed first, verify in reel"
     },
     {
@@ -5338,9 +4941,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels"
-      ],
+      "panels": ["Colour Grading wheels"],
       "notes": [],
       "rawSettings": "Temp -25, Tint 24, Vibrance 24, Saturation 29; Panels: Colour Grading wheels"
     },
@@ -5372,12 +4973,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Tone Curve",
-        "HSL / Color Mixer",
-        "Effects",
-        "White Balance"
-      ],
+      "panels": ["Tone Curve", "HSL / Color Mixer", "Effects", "White Balance"],
       "notes": [
         "Value conflict in stored text (Saturation -40 vs -15) — on-screen value listed first, verify in reel"
       ],
@@ -5409,14 +5005,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Masking"
-      ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.00 vs -10"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Masking"],
+      "notes": ["Value conflict in stored text (Exposure 0.00 vs -10"],
       "rawSettings": "Exposure 0.00, Contrast -10, Highlights -28, Shadows +38, Whites -43, Temp 2, Tint -28, Vibrance -7, Saturation 5, Texture -12, Clarity -67, Dehaze 0; Panels: HSL / Color Mixer, Colour Grading wheels, Masking; Value conflict in stored text (Exposure 0.00 vs -10; Contrast -10 vs -64; Saturation 5 vs +5) — on-screen value listed first, verify in reel"
     },
     {
@@ -5464,12 +5054,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "HSL / Color Mixer",
-        "Colour Grading wheels",
-        "Masking",
-        "White Balance"
-      ],
+      "panels": ["HSL / Color Mixer", "Colour Grading wheels", "Masking", "White Balance"],
       "notes": [
         "Value conflict in stored text (Exposure 0.50 vs +0.50) — on-screen value listed first, verify in reel"
       ],
@@ -5627,10 +5212,7 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Effects",
-        "Masking"
-      ],
+      "panels": ["Effects", "Masking"],
       "notes": [],
       "rawSettings": "Exposure 0.48, Contrast 48, Highlights -100, Shadows 57, Whites 31, Blacks 48, Temp 5, Tint -36, Vibrance -12, Saturation 5, Texture 0, Clarity -36, Dehaze -10, Vignette -17; Panels: Effects (Grain/Vignette), Masking"
     },
@@ -5669,9 +5251,7 @@
         "Masking",
         "White Balance"
       ],
-      "notes": [
-        "Value conflict in stored text (Saturation 9 vs 38"
-      ],
+      "notes": ["Value conflict in stored text (Saturation 9 vs 38"],
       "rawSettings": "Exposure 0.44, Contrast 26, Highlights -100, Shadows 100, Whites 0, Blacks 0, Temp 9, Tint 1, Vibrance -10, Saturation 9, Texture 28, Clarity 28, Dehaze 20, Vignette -9; Panels: HSL / Color Mixer, Colour Grading wheels, Effects (Grain/Vignette), Masking, White Balance; Value conflict in stored text (Saturation 9 vs 38; Saturation 9 vs 17; Exposure 0.44 vs +0.44) — on-screen value listed first, verify in reel"
     },
     {
@@ -5702,15 +5282,8 @@
       },
       "hsl": null,
       "curve": null,
-      "panels": [
-        "Colour Grading wheels",
-        "Effects",
-        "Masking",
-        "White Balance"
-      ],
-      "notes": [
-        "Value conflict in stored text (Exposure 0.50 vs +0.50"
-      ],
+      "panels": ["Colour Grading wheels", "Effects", "Masking", "White Balance"],
+      "notes": ["Value conflict in stored text (Exposure 0.50 vs +0.50"],
       "rawSettings": "Exposure 0.50, Contrast 10, Highlights -95, Shadows 41, Whites 62, Blacks -13, Temp -14, Tint -22, Vibrance 11, Saturation 0, Texture 0, Clarity -24, Dehaze 17, Grain 40; Panels: Colour Grading wheels, Effects (Grain/Vignette), Masking, White Balance; Value conflict in stored text (Exposure 0.50 vs +0.50; Contrast 10 vs +10; Shadows 41 vs +41) — on-screen value listed first, verify in reel"
     }
   ],

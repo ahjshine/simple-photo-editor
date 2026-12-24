@@ -19,11 +19,7 @@ import {
   type PrintOrientation,
   type PrintStyle,
 } from '../engine/printLayout';
-import {
-  codecLabel,
-  exportSlideshowVideo,
-  pickSlideshowMime,
-} from '../engine/slideshowExport';
+import { codecLabel, exportSlideshowVideo, pickSlideshowMime } from '../engine/slideshowExport';
 import {
   isFileSystemAccessSupported,
   startWatchedFolder,
@@ -164,7 +160,9 @@ export function Versions() {
   const [chosenPresetIdx, setChosenPresetIdx] = useState(0);
   useEffect(() => {
     storage()
-      .then((items) => update(items.find((e) => e.id === (known.get(photoBlob!) ?? meta?.libraryId))))
+      .then((items) =>
+        update(items.find((e) => e.id === (known.get(photoBlob!) ?? meta?.libraryId))),
+      )
       .catch(failure);
   }, [photoBlob, meta]);
   const activeReport = pendingPresets?.[chosenPresetIdx];
@@ -324,7 +322,10 @@ export function Versions() {
               );
               setPendingPresets(null);
             } catch {
-              showToast('Choose an editor preset, LightCraft preset or supported XMP file.', 'error');
+              showToast(
+                'Choose an editor preset, LightCraft preset or supported XMP file.',
+                'error',
+              );
             } finally {
               e.target.value = '';
             }
@@ -349,8 +350,8 @@ export function Versions() {
             </label>
           )}
           <small>
-            Ready to apply <strong>{activeReport.name}</strong> ({Object.keys(activeReport.settings).length}{' '}
-            supported settings).
+            Ready to apply <strong>{activeReport.name}</strong> (
+            {Object.keys(activeReport.settings).length} supported settings).
           </small>
           {activeReport.unsupported.length > 0 && (
             <small className="preset-warn">
@@ -464,15 +465,19 @@ export function Library({ close }: { close: () => void }) {
   }
   const selectedEntries = filtered.filter((e) => marked.includes(e.id));
   const item = filtered.find((e) => e.id === selected) ?? filtered[0];
-  const [url, setUrl] = useState('');
+  const [urlState, setUrlState] = useState<{ key: string; url: string }>({ key: '', url: '' });
+  const itemKey = item ? `${item.id}:${slide}` : '';
+  const url = item && urlState.key === itemKey ? urlState.url : (item?.thumb ?? '');
   useEffect(() => {
-    if (!item) {
-      setUrl('');
-      return;
-    }
+    if (!item) return;
     let alive = true;
+    const key = `${item.id}:${slide}`;
     const u = URL.createObjectURL(item.file);
-    setUrl(slide ? u : item.thumb);
+    if (slide) {
+      queueMicrotask(() => {
+        if (alive) setUrlState({ key, url: u });
+      });
+    }
     if (
       slide ||
       item.edits.filter ||
@@ -481,16 +486,16 @@ export function Library({ close }: { close: () => void }) {
     )
       void renderEntry(item, slide ? 1280 : 360)
         .then((c) => {
-          if (alive) setUrl(c.toDataURL());
+          if (alive) setUrlState({ key, url: c.toDataURL() });
         })
         .catch(() => {
-          if (alive) setUrl(item.thumb);
+          if (alive) setUrlState({ key, url: item.thumb });
         });
     return () => {
       alive = false;
       URL.revokeObjectURL(u);
     };
-  }, [item?.file, slide, item?.edits]);
+  }, [item, slide]);
   useEffect(() => {
     if (!slide || !item) return;
     const id = setTimeout(
@@ -621,7 +626,9 @@ export function Library({ close }: { close: () => void }) {
         }
         mark(found);
         notify(
-          'Selected ' + found.length + ' possible matches, including this photo. Review before tagging.',
+          'Selected ' +
+            found.length +
+            ' possible matches, including this photo. Review before tagging.',
         );
         return;
       }
@@ -775,13 +782,21 @@ export function Library({ close }: { close: () => void }) {
           <X />
         </button>
       </header>
-      <div className="library-actions" hidden={trash} style={{ display: trash ? 'none' : undefined }}>
+      <div
+        className="library-actions"
+        hidden={trash}
+        style={{ display: trash ? 'none' : undefined }}
+      >
         {near && (
           <button className="btn-secondary" onClick={() => locate(undefined)}>
             Within 25 km ×
           </button>
         )}
-        <button className="btn-secondary" disabled={busy} onClick={() => importRef.current?.click()}>
+        <button
+          className="btn-secondary"
+          disabled={busy}
+          onClick={() => importRef.current?.click()}
+        >
           {busy ? 'Working…' : 'Import photos'}
         </button>
         <input
@@ -841,11 +856,7 @@ export function Library({ close }: { close: () => void }) {
         >
           Backup library
         </button>
-        <button
-          className="btn-ghost"
-          disabled={busy}
-          onClick={() => restoreRef.current?.click()}
-        >
+        <button className="btn-ghost" disabled={busy} onClick={() => restoreRef.current?.click()}>
           Restore backup
         </button>
         <button className="btn-ghost" disabled={busy} onClick={() => void run('migrate')}>
@@ -870,7 +881,9 @@ export function Library({ close }: { close: () => void }) {
             try {
               const handle = await startWatchedFolder(async (incoming) => {
                 await add(incoming);
-                notify(`Imported ${incoming.length} new photo${incoming.length === 1 ? '' : 's'} from watched folder.`);
+                notify(
+                  `Imported ${incoming.length} new photo${incoming.length === 1 ? '' : 's'} from watched folder.`,
+                );
               });
               watcherRef.current = handle;
               setWatchingName(handle.folderName);
@@ -915,10 +928,18 @@ export function Library({ close }: { close: () => void }) {
             }
           }}
         />
-        <button className="btn-ghost" disabled={busy || !items.length} onClick={() => gpxRef.current?.click()}>
+        <button
+          className="btn-ghost"
+          disabled={busy || !items.length}
+          onClick={() => gpxRef.current?.click()}
+        >
           Auto-tag GPX
         </button>
-        <select aria-label="Smart view" value={smartView} onChange={(e) => setSmartView(e.target.value)}>
+        <select
+          aria-label="Smart view"
+          value={smartView}
+          onChange={(e) => setSmartView(e.target.value)}
+        >
           <option value="all">All photos</option>
           <option value="picks">Picks</option>
           <option value="rejected">Rejected</option>
@@ -927,7 +948,10 @@ export function Library({ close }: { close: () => void }) {
           <option value="edited">Edited</option>
           <option value="gps">Has GPS</option>
         </select>
-        <label className="batch-check" title="Automatically advance to the next photo after rating or flagging">
+        <label
+          className="batch-check"
+          title="Automatically advance to the next photo after rating or flagging"
+        >
           <input
             type="checkbox"
             checked={autoAdvance}
@@ -980,9 +1004,11 @@ export function Library({ close }: { close: () => void }) {
           ))}
         </select>
         <select aria-label="Sort photos" value={sort} onChange={(e) => order(e.target.value)}>
-          {['Name', 'Rating', 'Date', 'Recently added', 'Last edited', 'Size', 'Shuffle'].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
+          {['Name', 'Rating', 'Date', 'Recently added', 'Last edited', 'Size', 'Shuffle'].map(
+            (s) => (
+              <option key={s}>{s}</option>
+            ),
+          )}
         </select>
       </div>
       <div className="library-actions batch" style={{ display: trash ? 'none' : undefined }}>
@@ -1051,7 +1077,11 @@ export function Library({ close }: { close: () => void }) {
                 >
                   Export HDR
                 </button>
-                <select aria-label="Exposure spacing" value={ev} onChange={(e) => step(+e.target.value)}>
+                <select
+                  aria-label="Exposure spacing"
+                  value={ev}
+                  onChange={(e) => step(+e.target.value)}
+                >
                   {[0.5, 1, 2, 3].map((v) => (
                     <option key={v} value={v}>
                       {v} EV
@@ -1092,7 +1122,10 @@ export function Library({ close }: { close: () => void }) {
                   <option value="spherical">Spherical</option>
                   <option value="perspective">Perspective</option>
                 </select>
-                <label className="batch-check" title="Pull curved borders outward and auto-crop blank corners">
+                <label
+                  className="batch-check"
+                  title="Pull curved borders outward and auto-crop blank corners"
+                >
                   <input
                     type="checkbox"
                     checked={panoWarp}
@@ -1100,7 +1133,10 @@ export function Library({ close }: { close: () => void }) {
                   />
                   Boundary warp
                 </label>
-                <label className="batch-check" title="Solve 2D spanning tree across overlapping multi-row frames">
+                <label
+                  className="batch-check"
+                  title="Solve 2D spanning tree across overlapping multi-row frames"
+                >
                   <input
                     type="checkbox"
                     checked={panoMultiRow}
@@ -1189,7 +1225,11 @@ export function Library({ close }: { close: () => void }) {
             <button
               className="btn-ghost"
               disabled={busy}
-              title={iccData ? `Embedded printer profile: ${iccData.name}` : 'Optional .icc/.icm printer profile (defaults to sRGB ICC v2.4)'}
+              title={
+                iccData
+                  ? `Embedded printer profile: ${iccData.name}`
+                  : 'Optional .icc/.icm printer profile (defaults to sRGB ICC v2.4)'
+              }
               onClick={() => iccRef.current?.click()}
             >
               {iccData ? `ICC: ${iccData.name.slice(0, 12)}` : 'Load ICC'}
@@ -1354,7 +1394,8 @@ export function Library({ close }: { close: () => void }) {
                   placeholder="Caption"
                   defaultValue={item.caption ?? ''}
                   onBlur={(e) => {
-                    if (e.target.value !== (item.caption ?? '')) update({ caption: e.target.value });
+                    if (e.target.value !== (item.caption ?? ''))
+                      update({ caption: e.target.value });
                   }}
                 />
                 <input
@@ -1363,7 +1404,8 @@ export function Library({ close }: { close: () => void }) {
                   placeholder="Copyright"
                   defaultValue={item.copyright ?? ''}
                   onBlur={(e) => {
-                    if (e.target.value !== (item.copyright ?? '')) update({ copyright: e.target.value });
+                    if (e.target.value !== (item.copyright ?? ''))
+                      update({ copyright: e.target.value });
                   }}
                 />
                 <input
@@ -1416,14 +1458,19 @@ export function Library({ close }: { close: () => void }) {
                     placeholder="Names"
                     defaultValue={item.people ?? ''}
                     onBlur={(e) => {
-                      if (e.target.value !== (item.people ?? '')) update({ people: e.target.value });
+                      if (e.target.value !== (item.people ?? ''))
+                        update({ people: e.target.value });
                     }}
                   />
                   <small>
                     Compare faces in this photo with visible photos on this device. Replaces your
                     selection. Face data stays in memory.
                   </small>
-                  <button className="btn-secondary" disabled={busy} onClick={() => void run('faces')}>
+                  <button
+                    className="btn-secondary"
+                    disabled={busy}
+                    onClick={() => void run('faces')}
+                  >
                     Find similar faces
                   </button>
                   <button
@@ -1443,7 +1490,9 @@ export function Library({ close }: { close: () => void }) {
                           name: item.faceTags?.[idx]?.name ?? '',
                         }));
                         update({ faceTags: tags });
-                        notify(`Found ${tags.length} face${tags.length === 1 ? '' : 's'}. Label each box below.`);
+                        notify(
+                          `Found ${tags.length} face${tags.length === 1 ? '' : 's'}. Label each box below.`,
+                        );
                       } catch (err) {
                         failure(err);
                       } finally {
@@ -1496,7 +1545,8 @@ export function Library({ close }: { close: () => void }) {
                                 .split(',')
                                 .map((s) => s.trim())
                                 .filter(Boolean);
-                              if (existing.some((x) => x.toLowerCase() === tag.toLowerCase())) return e;
+                              if (existing.some((x) => x.toLowerCase() === tag.toLowerCase()))
+                                return e;
                               const next = { ...e, people: [...existing, tag].join(', ') };
                               await storage(next, false);
                               return next;
@@ -1530,7 +1580,11 @@ export function Library({ close }: { close: () => void }) {
                     ))}
                   </select>
                   <label>
-                    <input type="checkbox" checked={shuffle} onChange={(e) => mix(e.target.checked)} />{' '}
+                    <input
+                      type="checkbox"
+                      checked={shuffle}
+                      onChange={(e) => mix(e.target.checked)}
+                    />{' '}
                     Shuffle
                   </label>
                   <button
@@ -1565,9 +1619,13 @@ export function Library({ close }: { close: () => void }) {
                           },
                         );
                         saveFile(blob, `slideshow-${codec.toLowerCase()}.webm`);
-                        notify(`Saved ${codec} slideshow video (${(blob.size / 1024).toFixed(0)} KB).`);
+                        notify(
+                          `Saved ${codec} slideshow video (${(blob.size / 1024).toFixed(0)} KB).`,
+                        );
                       } catch (err) {
-                        notify(err instanceof Error ? err.message : 'Could not export slideshow video.');
+                        notify(
+                          err instanceof Error ? err.message : 'Could not export slideshow video.',
+                        );
                       } finally {
                         videoAbortRef.current = null;
                         setVideoBusy(false);
@@ -1595,7 +1653,9 @@ export function Library({ close }: { close: () => void }) {
                       added: Date.now(),
                       id,
                       versions: [],
-                      file: new File([item.file], 'Copy of ' + item.file.name, { type: item.file.type }),
+                      file: new File([item.file], 'Copy of ' + item.file.name, {
+                        type: item.file.type,
+                      }),
                     })
                       .then(set)
                       .catch(failure);

@@ -103,7 +103,12 @@ type EditorStore = {
 
   addText: () => void;
   selectText: (id: string | null) => void;
-  updateText: (id: string, patch: Partial<TextItem>, recordHistory?: boolean, label?: string) => void;
+  updateText: (
+    id: string,
+    patch: Partial<TextItem>,
+    recordHistory?: boolean,
+    label?: string,
+  ) => void;
   commitTextChange: (label?: string) => void;
   deleteText: (id: string) => void;
   resetTexts: () => void;
@@ -236,7 +241,13 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         selectedTextId: null,
         cropDraft:
           get().activeTool === 'crop'
-            ? { crop: null, rotation: 0, straighten: 0, flip: { x: false, y: false }, ratio: 'free' }
+            ? {
+                crop: null,
+                rotation: 0,
+                straighten: 0,
+                flip: { x: false, y: false },
+                ratio: 'free',
+              }
             : null,
         sessionRestored: false,
       });
@@ -287,7 +298,11 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
         history: hasEdits
           ? [
               { label: 'Original', state: createDefaultEditState(), timestamp: saved.savedAt - 1 },
-              { label: 'Restored session', state: cloneEditState(restored), timestamp: saved.savedAt },
+              {
+                label: 'Restored session',
+                state: cloneEditState(restored),
+                timestamp: saved.savedAt,
+              },
             ]
           : [{ label: 'Original', state: createDefaultEditState(), timestamp: saved.savedAt }],
         historyIndex: hasEdits ? 1 : 0,
@@ -498,7 +513,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       align: 'center',
       opacity: 100,
     };
-    state.commitState({ ...state.editState, texts: [...state.editState.texts, newItem] }, 'Add text');
+    state.commitState(
+      { ...state.editState, texts: [...state.editState.texts, newItem] },
+      'Add text',
+    );
     set({ selectedTextId: id });
   },
 

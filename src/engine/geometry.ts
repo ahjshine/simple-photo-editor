@@ -46,10 +46,10 @@ export function clampCropRect(crop: Rect): Rect {
   if (![crop.width, crop.height, crop.x, crop.y].every(Number.isFinite))
     throw RangeError('Invalid crop');
   const minSize = 0.05;
-  let width = Math.max(minSize, Math.min(1, crop.width));
-  let height = Math.max(minSize, Math.min(1, crop.height));
-  let x = Math.max(0, Math.min(1 - width, crop.x));
-  let y = Math.max(0, Math.min(1 - height, crop.y));
+  const width = Math.max(minSize, Math.min(1, crop.width));
+  const height = Math.max(minSize, Math.min(1, crop.height));
+  const x = Math.max(0, Math.min(1 - width, crop.x));
+  const y = Math.max(0, Math.min(1 - height, crop.y));
   return { x, y, width, height };
 }
 

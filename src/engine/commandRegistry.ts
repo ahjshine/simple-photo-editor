@@ -3,14 +3,23 @@ import type { EditState, ToolId } from '../types/editor';
 export type CommandContext = {
   getPhotoMeta: () => { name: string; width: number; height: number; mimeType: string } | null;
   getEditState: () => EditState;
-  listControls: () => Array<{ path: string; label: string; group: string; min?: number; max?: number }>;
+  listControls: () => Array<{
+    path: string;
+    label: string;
+    group: string;
+    min?: number;
+    max?: number;
+  }>;
   listPresets: () => Array<{ id: string; name: string; group: string }>;
-  applyEdit: (patch: {
-    adjust?: Record<string, number>;
-    develop?: Record<string, unknown>;
-    rotation?: 0 | 90 | 180 | 270;
-    straighten?: number;
-  }, label: string) => void;
+  applyEdit: (
+    patch: {
+      adjust?: Record<string, number>;
+      develop?: Record<string, unknown>;
+      rotation?: 0 | 90 | 180 | 270;
+      straighten?: number;
+    },
+    label: string,
+  ) => void;
   setFilter: (id: string | null, intensity?: number) => void;
   setTool: (tool: ToolId) => void;
   setView: (view: { zoom?: 'fit' | number; sideBySide?: boolean; split?: boolean }) => void;
@@ -27,25 +36,60 @@ export type CommandResult = {
 };
 
 const VALID_TOOLS = new Set<ToolId>([
-  'tone', 'color', 'detail', 'optics', 'mask', 'repair', 'versions', 'crop', 'adjust', 'filters', 'text',
+  'tone',
+  'color',
+  'detail',
+  'optics',
+  'mask',
+  'repair',
+  'versions',
+  'crop',
+  'adjust',
+  'filters',
+  'text',
 ]);
 
 const VALID_ADJUST_KEYS = new Set([
-  'exposure', 'brightness', 'contrast', 'highlights', 'shadows', 'saturation', 'warmth', 'tint',
-  'sharpness', 'whites', 'blacks', 'vibrance', 'texture', 'clarity', 'dehaze', 'grain',
-  'blur', 'aperture', 'focusX', 'focusY', 'focusSize', 'vignette',
+  'exposure',
+  'brightness',
+  'contrast',
+  'highlights',
+  'shadows',
+  'saturation',
+  'warmth',
+  'tint',
+  'sharpness',
+  'whites',
+  'blacks',
+  'vibrance',
+  'texture',
+  'clarity',
+  'dehaze',
+  'grain',
+  'blur',
+  'aperture',
+  'focusX',
+  'focusY',
+  'focusSize',
+  'vignette',
 ]);
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf']);
 
 export const COMMAND_DOCS = [
   { name: 'command.list', description: 'List available JSONL control commands.' },
-  { name: 'control.list', description: 'List develop control definitions (optional query filter).' },
+  {
+    name: 'control.list',
+    description: 'List develop control definitions (optional query filter).',
+  },
   { name: 'preset.list', description: 'List built-in LightCraft presets.' },
   { name: 'photo.get', description: 'Inspect currently open photo dimensions and MIME type.' },
   { name: 'edit.get', description: 'Return the current EditState snapshot.' },
   { name: 'edit.set', description: 'Apply validated adjust/develop/rotation/straighten patches.' },
-  { name: 'filter.set', description: 'Select or clear a catalogue filter by id and optional intensity (0-100).' },
+  {
+    name: 'filter.set',
+    description: 'Select or clear a catalogue filter by id and optional intensity (0-100).',
+  },
   { name: 'tool.set', description: 'Switch the active editor panel.' },
   { name: 'view.set', description: 'Set zoom ("fit" or 0.1-8), sideBySide, or split preview.' },
   { name: 'history.undo', description: 'Undo the last committed edit.' },
@@ -90,16 +134,28 @@ export function executeCommand(
       return { ok: true, command, data: listCommands() };
     case 'control.list': {
       const q = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
-      const rows = ctx.listControls().filter((c) =>
-        !q || c.path.toLowerCase().includes(q) || c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q),
-      );
+      const rows = ctx
+        .listControls()
+        .filter(
+          (c) =>
+            !q ||
+            c.path.toLowerCase().includes(q) ||
+            c.label.toLowerCase().includes(q) ||
+            c.group.toLowerCase().includes(q),
+        );
       return { ok: true, command, data: rows };
     }
     case 'preset.list': {
       const q = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
-      const rows = ctx.listPresets().filter((p) =>
-        !q || p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.group.toLowerCase().includes(q),
-      );
+      const rows = ctx
+        .listPresets()
+        .filter(
+          (p) =>
+            !q ||
+            p.id.toLowerCase().includes(q) ||
+            p.name.toLowerCase().includes(q) ||
+            p.group.toLowerCase().includes(q),
+        );
       return { ok: true, command, data: rows };
     }
     case 'photo.get':
@@ -119,7 +175,8 @@ export function executeCommand(
         if (bad) return { ok: false, command, error: `Disallowed adjust key: ${bad}` };
         const clean: Record<string, number> = {};
         for (const [k, v] of Object.entries(args.adjust)) {
-          if (!VALID_ADJUST_KEYS.has(k)) return { ok: false, command, error: `Unknown adjust key: ${k}` };
+          if (!VALID_ADJUST_KEYS.has(k))
+            return { ok: false, command, error: `Unknown adjust key: ${k}` };
           if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 200) {
             return { ok: false, command, error: `Invalid adjust value for ${k}` };
           }
@@ -156,12 +213,19 @@ export function executeCommand(
         patch.rotation = Number(args.rotation) as 0 | 90 | 180 | 270;
       }
       if (args.straighten !== undefined) {
-        if (typeof args.straighten !== 'number' || !Number.isFinite(args.straighten) || Math.abs(args.straighten) > 45) {
+        if (
+          typeof args.straighten !== 'number' ||
+          !Number.isFinite(args.straighten) ||
+          Math.abs(args.straighten) > 45
+        ) {
           return { ok: false, command, error: 'straighten must be between -45 and 45.' };
         }
         patch.straighten = args.straighten;
       }
-      const label = typeof args.label === 'string' && args.label.trim() ? args.label.trim().slice(0, 60) : 'JSONL edit';
+      const label =
+        typeof args.label === 'string' && args.label.trim()
+          ? args.label.trim().slice(0, 60)
+          : 'JSONL edit';
       ctx.applyEdit(patch, label);
       return { ok: true, command, data: { applied: Object.keys(patch) } };
     }
@@ -194,18 +258,25 @@ export function executeCommand(
       const patch: Parameters<CommandContext['setView']>[0] = {};
       if (args.zoom !== undefined) {
         if (args.zoom === 'fit') patch.zoom = 'fit';
-        else if (typeof args.zoom === 'number' && Number.isFinite(args.zoom) && args.zoom >= 0.1 && args.zoom <= 8) {
+        else if (
+          typeof args.zoom === 'number' &&
+          Number.isFinite(args.zoom) &&
+          args.zoom >= 0.1 &&
+          args.zoom <= 8
+        ) {
           patch.zoom = args.zoom;
         } else {
           return { ok: false, command, error: 'zoom must be "fit" or a number between 0.1 and 8.' };
         }
       }
       if (args.sideBySide !== undefined) {
-        if (typeof args.sideBySide !== 'boolean') return { ok: false, command, error: 'sideBySide must be boolean.' };
+        if (typeof args.sideBySide !== 'boolean')
+          return { ok: false, command, error: 'sideBySide must be boolean.' };
         patch.sideBySide = args.sideBySide;
       }
       if (args.split !== undefined) {
-        if (typeof args.split !== 'boolean') return { ok: false, command, error: 'split must be boolean.' };
+        if (typeof args.split !== 'boolean')
+          return { ok: false, command, error: 'split must be boolean.' };
         patch.split = args.split;
       }
       ctx.setView(patch);
@@ -237,7 +308,12 @@ export function runJsonlBatch(input: string, ctx: CommandContext): CommandResult
         results.push({ ok: false, command: `line:${i + 1}`, error: 'Line must be a JSON object.' });
         continue;
       }
-      const cmd = typeof parsed.cmd === 'string' ? parsed.cmd : typeof parsed.command === 'string' ? parsed.command : '';
+      const cmd =
+        typeof parsed.cmd === 'string'
+          ? parsed.cmd
+          : typeof parsed.command === 'string'
+            ? parsed.command
+            : '';
       results.push(executeCommand(cmd, parsed.params, ctx));
     } catch (e) {
       results.push({

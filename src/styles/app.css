@@ -2586,8 +2586,8 @@ textarea.text-field {
   stroke-width: 0.8;
 }
 .map-land {
-  fill: #D9DDE8;
-  stroke: #C2C8D6;
+  fill: #d9dde8;
+  stroke: #c2c8d6;
   stroke-width: 0.6;
 }
 .map-pin-other {
@@ -2601,7 +2601,7 @@ textarea.text-field {
 }
 .map-pin-active {
   fill: var(--accent);
-  stroke: #FFFFFF;
+  stroke: #ffffff;
   stroke-width: 1.2;
 }
 .preset-review {
@@ -2668,7 +2668,7 @@ textarea.text-field {
   top: 10px;
   left: 10px;
   background: rgb(11 11 15 / 0.72);
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 4px 10px;
@@ -2759,7 +2759,7 @@ textarea.text-field {
   top: 9px;
   right: 9px;
   background: rgb(11 11 15 / 0.78);
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 0.6875rem;
   font-weight: 600;
   padding: 2px 6px;

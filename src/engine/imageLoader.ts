@@ -39,7 +39,8 @@ export function inferMimeType(file: File): string {
   if (lower.endsWith('.heic')) return 'image/heic';
   if (lower.endsWith('.heif')) return 'image/heif';
   if (lower.endsWith('.bmp')) return 'image/bmp';
-  if (/\.(cr2|cr3|arw|nef|nrw|raf|rw2|orf|pef|srw)$/i.test(lower)) return 'application/octet-stream';
+  if (/\.(cr2|cr3|arw|nef|nrw|raf|rw2|orf|pef|srw)$/i.test(lower))
+    return 'application/octet-stream';
   if (mime) return mime;
   return 'image/jpeg';
 }
@@ -65,7 +66,10 @@ function detectTransparency(bitmap: ImageBitmap, mimeType: string): boolean {
   return false;
 }
 
-export function createScaledBitmapCanvas(bitmap: ImageBitmap, maxLongEdge: number): HTMLCanvasElement {
+export function createScaledBitmapCanvas(
+  bitmap: ImageBitmap,
+  maxLongEdge: number,
+): HTMLCanvasElement {
   const longEdge = Math.max(bitmap.width, bitmap.height);
   const scale = longEdge > maxLongEdge ? maxLongEdge / longEdge : 1;
   const w = Math.max(1, Math.round(bitmap.width * scale));
@@ -106,7 +110,9 @@ export async function decodePhotoBlob(
         ),
       );
     } catch {
-      throw new PhotoLoadError('Could not decode this format or camera file. Try JPEG, PNG or WebP.');
+      throw new PhotoLoadError(
+        'Could not decode this format or camera file. Try JPEG, PNG or WebP.',
+      );
     }
   } else
     try {
@@ -117,7 +123,9 @@ export async function decodePhotoBlob(
       try {
         bitmap = await createImageBitmap(blob);
       } catch {
-        throw new PhotoLoadError("Couldn't open this photo. The file may be corrupted or unreadable.");
+        throw new PhotoLoadError(
+          "Couldn't open this photo. The file may be corrupted or unreadable.",
+        );
       }
     }
 
@@ -133,7 +141,9 @@ export async function decodePhotoBlob(
   const thumbCanvas = createScaledBitmapCanvas(bitmap, 112);
   const thumbDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.82);
 
-  const edge = native ? Math.max(native.width, native.height) : Math.max(bitmap.width, bitmap.height);
+  const edge = native
+    ? Math.max(native.width, native.height)
+    : Math.max(bitmap.width, bitmap.height);
   const ratio = edge / Math.max(bitmap.width, bitmap.height);
   const meta: PhotoMeta = {
     name,
