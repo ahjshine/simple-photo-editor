@@ -1,3 +1,5 @@
+import { hasControlCharacters } from './validate';
+
 export type TileCoord = { z: number; x: number; y: number };
 
 const TILE_PATH_RE = /(?:^|\/)(\d{1,2})\/(\d{1,7})\/(\d{1,7})\.(png|jpe?g|webp)$/i;
@@ -21,16 +23,10 @@ export function tileToLatLon(z: number, x: number, y: number): { lat: number; lo
   return { lat: (latRad * 180) / Math.PI, lon };
 }
 
-function hasControlChar(s: string): boolean {
-  for (let i = 0; i < s.length; i++) {
-    if (s.charCodeAt(i) <= 0x1f) return true;
-  }
-  return false;
-}
-
 export function parseTileArchivePath(path: string): TileCoord | null {
   const norm = path.replace(/\\/g, '/').trim();
-  if (!norm || norm.includes('..') || norm.startsWith('/') || hasControlChar(norm)) return null;
+  if (!norm || norm.includes('..') || norm.startsWith('/') || hasControlCharacters(norm))
+    return null;
   const m = norm.match(TILE_PATH_RE);
   if (!m) return null;
   const z = Number(m[1]);

@@ -1,4 +1,7 @@
 import type { EditState, PhotoMeta } from '../types/editor';
+import { createLogger } from './logger';
+
+const log = createLogger('persistence');
 
 const DB_NAME = 'simple-photo-editor-v1';
 const STORE_NAME = 'session';
@@ -40,8 +43,8 @@ export async function saveSession(
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-  } catch {
-    // Storage quota or private browsing mode: silently ignore without breaking editing
+  } catch (err) {
+    log.warn('Failed to save session to IndexedDB', { err });
   }
 }
 
@@ -56,7 +59,8 @@ export async function loadSession(): Promise<SavedSession | null> {
     });
     db.close();
     return result;
-  } catch {
+  } catch (err) {
+    log.warn('Failed to load session from IndexedDB', { err });
     return null;
   }
 }
@@ -71,7 +75,7 @@ export async function clearSession(): Promise<void> {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-  } catch {
-    // Ignore cleanup errors
+  } catch (err) {
+    log.warn('Failed to clear session from IndexedDB', { err });
   }
 }

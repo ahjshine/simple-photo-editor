@@ -1,5 +1,9 @@
 // LightCraft 0.23.0 WireJob protocol. Only the render worker is loaded.
 import type { EditState, PhotoMeta } from '../types/editor';
+import { createLogger } from './logger';
+import { isForbiddenKey } from './validate';
+
+const log = createLogger('develop');
 export const otherFormats =
   /\.(dng|cr2|cr3|arw|nef|nrw|raf|rw2|orf|pef|srw|tiff?|avif|jxl|bmp|heic|heif)$/i;
 export type Settings = Record<string, unknown>;
@@ -7,7 +11,7 @@ export function expand(flat: Settings) {
   const result: Settings = { process: 19 };
   for (const [path, value] of Object.entries(flat)) {
     const parts = path.split('.');
-    if (parts.some((k) => !/^\w+$/.test(k) || k in Object.prototype))
+    if (parts.some((k) => !/^\w+$/.test(k) || isForbiddenKey(k) || k in Object.prototype))
       throw Error('Invalid control');
     const last = parts.pop()!;
     let item = result;
@@ -134,6 +138,7 @@ async function run(
       if (staged) await stage(key).catch(() => {});
     }
   } catch (e) {
+    log.error('Develop worker job failed; resetting worker', { err: e, name, full });
     cached = '';
     worker?.terminate();
     worker = undefined;
