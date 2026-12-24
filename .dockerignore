@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.github
+.mutation-*
+.tls-*
+test-results
+playwright-report
+*.log
+*.trace.json
+.env
+.env.*
+!.env.example

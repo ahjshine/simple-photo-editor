@@ -4,6 +4,13 @@
 
 Install with `npm ci`, run `npm run dev` and open the Vite address. For a production build, use `npm run build` and `npm run preview`. Serve dist at the web root over HTTPS or localhost. The server must serve .wasm as application/wasm. Keep the LightCraft worker files, snippets, licences and notices together.
 
+### Reproducible setup (Docker / Dev Container)
+
+- **Docker production server:** `docker compose up --build` serves the built app at `http://localhost:8080` using [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf) (with `application/wasm`, Brotli `.wasm.br` negotiation, cache headers, and security headers). Enable the commented HSTS line in `docker/nginx.conf` only behind HTTPS where all subdomains support TLS.
+- **Docker dev server:** `docker compose --profile dev up dev` starts Vite on `http://localhost:5173`.
+- **Dev Container:** Open the repository in VS Code / Codespaces to use [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22, automatic `npm ci`, ESLint + Prettier extensions, forwarded ports `5173` and `4173`).
+- **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `CHROME_CHANNEL` or `EDITOR_URL` for browser verification scripts.
+
 ## One editing surface
 
 The left rail chooses the inspector. On mobile, swipe along the bottom tool list. The app uses a React canvas and a single edit history. LightCraft's WebAssembly render worker reads an original from a temporary IndexedDB entry and returns pixels directly. The LightCraft application, iframe and inter-editor transfers are gone. The engine is loaded when needed and can take several seconds on first use.
@@ -29,7 +36,17 @@ The left rail chooses the inspector. On mobile, swipe along the bottom tool list
 
 ## Verification and hosting
 
-Use Node 22.12 or newer, Chrome and OpenSSL. Run `npm run check` for math, mutation, build, local TLS, render and browser tests. Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set EDITOR_URL to override the preview address.
+Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
+
+- `npm run lint` / `npm run format:check` — ESLint and Prettier enforcement.
+- `npm run typecheck` — strict TypeScript check (`tsc -b --noEmit`).
+- `npm test` / `npm run test:coverage` — Node unit, binary, model, CLI, and MCP tests (with built-in coverage report).
+- `npm run test:mutation` — runs deliberate fault injection against `tests/math.test.ts`.
+- `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on every push and pull request. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
+
+Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set `EDITOR_URL` (see [`.env.example`](.env.example)) to override the preview address.
 
 Production preview and dist/_headers define the security policies. Configure your host to honor those rules on all responses, serve the .wasm.br variant to Brotli clients with application/wasm, Content-Encoding br and Vary Accept-Encoding, and revalidate unversioned worker assets. The development server allows inline styles for Vite. The production policy disallows inline scripts and styles. Only enable the one-year HSTS setting on domains where all subdomains support HTTPS. No preload registration is included. Verify the public responses after deployment. Vite preview is for local verification.
 
