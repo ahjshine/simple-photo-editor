@@ -485,7 +485,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   showToast: (text, kind = 'info') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, kind }] }));
-    if (kind === 'info') {
+    if (kind === 'info' && typeof window !== 'undefined') {
       window.setTimeout(() => {
         get().dismissToast(id);
       }, 3200);
