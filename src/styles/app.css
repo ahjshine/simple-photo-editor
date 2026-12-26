@@ -12,7 +12,7 @@
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--r-panel);
   padding: var(--s-35);
   box-shadow: var(--shadow-panel);
@@ -200,7 +200,7 @@
   background: var(--glass-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--r-toolbar);
   box-shadow: var(--shadow-toolbar);
   max-width: 100%;
@@ -388,7 +388,7 @@
 .canvas-shell {
   position: relative;
   background: var(--canvas);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--r-card);
   overflow: hidden;
   min-height: 0;
@@ -660,7 +660,7 @@
 /* Filter Strip */
 .filter-strip {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--r-strip);
   padding: var(--s-35);
   box-shadow: var(--shadow-panel);
@@ -1519,7 +1519,7 @@ textarea.text-field {
     background: var(--glass-bg);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid var(--border);
+    border: none;
     border-radius: var(--r-toolbar);
     padding: 4px;
     box-shadow: var(--shadow-panel);
