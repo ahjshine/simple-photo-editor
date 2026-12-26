@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
 import { useEditorStore as store } from './useEditorStore';
 import { develop } from '../engine/develop';
+
 export function useDevelop() {
   const photo = store((s) => s.photoBlob);
   const meta = store((s) => s.meta);
   const original = store((s) => s.previewSource);
-  const key = store((s) => JSON.stringify(s.editState.develop));
+  const settings = store((s) => s.editState.develop);
+
   useEffect(() => {
     let stale = false;
-    if (!photo || !original || !meta || key === '{}') {
+    if (!photo || !original || !meta || Object.keys(settings).length === 0) {
       store.setState({ developed: null, developing: false });
       return;
     }
@@ -17,7 +19,7 @@ export function useDevelop() {
       develop(
         photo,
         meta.name,
-        JSON.parse(key),
+        settings,
         Math.min(1024, Math.max(meta.width, meta.height)),
         false,
         meta.hasTransparency ? original : undefined,
@@ -43,5 +45,5 @@ export function useDevelop() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [photo, meta, key, original]);
+  }, [photo, original, meta, settings]);
 }

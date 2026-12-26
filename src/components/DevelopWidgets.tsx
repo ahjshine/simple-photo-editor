@@ -1,14 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useClipping } from '../engine/clipping';
 import { useEditorStore as store } from '../store/useEditorStore';
 import { change } from '../engine/developHelpers';
 import specs from '../data/controls.json';
 import type { Settings } from '../engine/develop';
 export function Chart() {
-  const { shadows, highlights } = useClipping();
+  const { shadows, highlights } = useClipping(
+    useShallow((s) => ({ shadows: s.shadows, highlights: s.highlights })),
+  );
   const [rgb, toggle] = useState(false);
   const ref = useRef<HTMLCanvasElement>(null);
-  const { editState, developed } = store();
+  const { editState, developed } = store(
+    useShallow((s) => ({ editState: s.editState, developed: s.developed })),
+  );
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       const src = document.querySelector<HTMLCanvasElement>('.photo-stage>canvas'),

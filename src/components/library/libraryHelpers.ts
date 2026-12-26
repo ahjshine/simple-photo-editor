@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { labels, searchPhotos, sortPhotos } from '../../engine/catalog';
 import { renderEntry } from '../../engine/collection';
 import { distance, type Position } from '../../engine/location';
-import { createDefaultEditState } from '../../types/editor';
+import { isDefaultEditState } from '../../types/editor';
 import type { Entry } from './storage';
 
 export function useLibraryPreviewUrl(item: Entry | undefined, slide: boolean): string {
@@ -18,12 +18,7 @@ export function useLibraryPreviewUrl(item: Entry | undefined, slide: boolean): s
         if (alive) setUrlState({ key, url: u });
       });
     }
-    if (
-      slide ||
-      item.edits.filter ||
-      Object.keys(item.edits.develop).length ||
-      JSON.stringify(item.edits) !== JSON.stringify(createDefaultEditState())
-    ) {
+    if (slide || !isDefaultEditState(item.edits)) {
       void renderEntry(item, slide ? 1280 : 360)
         .then((c) => {
           if (alive) setUrlState({ key, url: c.toDataURL() });
@@ -53,7 +48,6 @@ export function filterAndSortLibrary(
   },
 ): { filtered: Entry[]; stackCounts: Map<string, number> } {
   const matchesQuery = searchPhotos(opts.query);
-  const defaultStateJson = JSON.stringify(createDefaultEditState());
   const filtered = items
     .filter((e) => {
       if (!!e.deleted !== opts.trash) return false;
@@ -66,8 +60,7 @@ export function filterAndSortLibrary(
         if (opts.smartView === 'rejected' && e.flag !== 'Reject') return false;
         if (opts.smartView === 'unrated' && e.rating !== 0) return false;
         if (opts.smartView === 'five' && e.rating !== 5) return false;
-        if (opts.smartView === 'edited' && JSON.stringify(e.edits) === defaultStateJson)
-          return false;
+        if (opts.smartView === 'edited' && isDefaultEditState(e.edits)) return false;
         if (opts.smartView === 'gps' && !e.point) return false;
       }
       return matchesQuery(e);

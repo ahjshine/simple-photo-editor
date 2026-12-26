@@ -4,6 +4,7 @@ import { flatten } from '../engine/presetFiles';
 import { scalePresetSettings } from '../engine/enhance';
 import { useUiExtras } from '../store/useUiExtras';
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore as store } from '../store/useEditorStore';
 import specs from '../data/controls.json';
 import { AdjustmentSlider } from './AdjustmentSlider';
@@ -325,7 +326,14 @@ function Controls({ name }: { name: string }) {
 }
 export function DevelopPanel({ tool }: { tool: Panel }) {
   const [name, set] = useState(sections[tool][0]);
-  const { editState, meta, mobileSheetOpen, setMobileSheetOpen } = store();
+  const { editState, meta, mobileSheetOpen, setMobileSheetOpen } = store(
+    useShallow((s) => ({
+      editState: s.editState,
+      meta: s.meta,
+      mobileSheetOpen: s.mobileSheetOpen,
+      setMobileSheetOpen: s.setMobileSheetOpen,
+    })),
+  );
   const keys = Object.keys(editState.develop).filter((k) => belongs(tool, k));
   const title = {
     tone: 'Tone',

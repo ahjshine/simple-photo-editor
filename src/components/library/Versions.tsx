@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore as store } from '../../store/useEditorStore';
 import { cloneEditState } from '../../types/editor';
 import {
@@ -21,7 +22,15 @@ import {
 } from './storage';
 
 export function Versions() {
-  const { meta, editState, commitState, showToast, photoBlob } = store();
+  const { meta, editState, commitState, showToast, photoBlob } = store(
+    useShallow((s) => ({
+      meta: s.meta,
+      editState: s.editState,
+      commitState: s.commitState,
+      showToast: s.showToast,
+      photoBlob: s.photoBlob,
+    })),
+  );
   const [title, set] = useState('');
   const [entry, update] = useState<Entry>();
   const [saved, refresh] = useState(!!getCopiedSettings());

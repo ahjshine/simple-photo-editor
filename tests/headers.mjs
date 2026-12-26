@@ -34,7 +34,6 @@ try {
     ...Array.from(readFileSync('dist/index.html', 'utf8').matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
     '/lightcraft/worker.js',
     '/lightcraft/lightcraft_web_bg.wasm',
-    '/models/face-api.esm.js',
   ];
   for (const path of paths) {
     const r = await new Promise((resolve, reject) =>

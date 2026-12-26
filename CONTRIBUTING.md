@@ -52,7 +52,7 @@ Two large third-party files live in `public/` intentionally so the app works com
 | Path | Upstream & Version | License | Notes |
 |---|---|---|---|
 | `public/lightcraft/lightcraft_web.js` + `lightcraft_web_bg.wasm` | LightCraft 0.23.0 (`lightcraft-web-0.23.0.zip`, SHA-256 `faacfa9880e271130ddb2fa7f732a0fa5c9a10ce9cabe1b9aa8b193b4e60ed27`) | MIT / Apache-2.0 | Do not hand-edit; see `public/lightcraft/NOTICE` and font OFL files. |
-| `public/models/face-api.esm.js` + `*.bin` | `@vladmandic/face-api` 1.7.15 | MIT | Loaded dynamically only when the user invokes face matching; see `public/models/LICENSE`. |
+| `public/models/*.bin` + manifests | `@vladmandic/face-api` 1.7.15 | MIT | Weights loaded on demand when face matching runs; library is dynamically imported from npm (`@vladmandic/face-api`) rather than vendored. See `public/models/LICENSE`. |
 
 Both directories and `src/data/*.json` are marked in `.gitattributes` (`linguist-vendored` / `linguist-generated`) so diff views and LOC counts reflect first-party source code.
 

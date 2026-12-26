@@ -192,10 +192,71 @@ export function cloneEditState(state: EditState): EditState {
   };
 }
 
+function valuesEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!valuesEqual(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  const ra = a as Record<string, unknown>;
+  const rb = b as Record<string, unknown>;
+  const keysA = Object.keys(ra);
+  const keysB = Object.keys(rb);
+  if (keysA.length !== keysB.length) return false;
+  for (let i = 0; i < keysA.length; i++) {
+    const k = keysA[i];
+    if (!Object.hasOwn(rb, k) || !valuesEqual(ra[k], rb[k])) return false;
+  }
+  return true;
+}
+
+const DEFAULT_ADJUST_KEYS = Object.keys(DEFAULT_ADJUST) as AdjustKey[];
+
+export function isDefaultEditState(state: EditState): boolean {
+  if (
+    state.crop !== null ||
+    state.rotation !== 0 ||
+    state.straighten !== 0 ||
+    state.flip.x ||
+    state.flip.y ||
+    state.filter !== null ||
+    state.texts.length > 0 ||
+    Object.keys(state.develop).length > 0
+  ) {
+    return false;
+  }
+  for (let i = 0; i < DEFAULT_ADJUST_KEYS.length; i++) {
+    const k = DEFAULT_ADJUST_KEYS[i];
+    if (state.adjust[k] !== 0) return false;
+  }
+  return true;
+}
+
 export function editStatesEqual(a: EditState, b: EditState): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if (a === b) return true;
+  if (
+    a.rotation !== b.rotation ||
+    a.straighten !== b.straighten ||
+    a.flip.x !== b.flip.x ||
+    a.flip.y !== b.flip.y ||
+    a.texts.length !== b.texts.length
+  ) {
+    return false;
+  }
+  if (!valuesEqual(a.crop, b.crop)) return false;
+  if (!valuesEqual(a.filter, b.filter)) return false;
+  for (let i = 0; i < DEFAULT_ADJUST_KEYS.length; i++) {
+    const k = DEFAULT_ADJUST_KEYS[i];
+    if (a.adjust[k] !== b.adjust[k]) return false;
+  }
+  if (!valuesEqual(a.texts, b.texts)) return false;
+  return valuesEqual(a.develop, b.develop);
 }
 
 export function isEditStateDirty(state: EditState): boolean {
-  return !editStatesEqual(state, createDefaultEditState());
+  return !isDefaultEditState(state);
 }

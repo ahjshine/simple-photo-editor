@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Images } from 'lucide-react';
 import { metadata } from '../engine/catalog';
 import type { Position } from '../engine/location';
@@ -78,7 +78,8 @@ export function Library({ close }: { close: () => void }) {
   const importRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
   const gpxRef = useRef<HTMLInputElement>(null);
-  const { meta, showToast } = store();
+  const meta = store((s) => s.meta);
+  const showToast = store((s) => s.showToast);
 
   useEffect(() => {
     const node = dialog.current!;
@@ -92,15 +93,19 @@ export function Library({ close }: { close: () => void }) {
     };
   }, []);
 
-  const { filtered, stackCounts } = filterAndSortLibrary(items, {
-    trash,
-    near,
-    rank,
-    album,
-    smartView,
-    query,
-    sort,
-  });
+  const { filtered, stackCounts } = useMemo(
+    () =>
+      filterAndSortLibrary(items, {
+        trash,
+        near,
+        rank,
+        album,
+        smartView,
+        query,
+        sort,
+      }),
+    [items, trash, near, rank, album, smartView, query, sort],
+  );
   const selectedEntries = filtered.filter((e) => marked.includes(e.id));
   const item = filtered.find((e) => e.id === selected) ?? filtered[0];
   const url = useLibraryPreviewUrl(item, slide);

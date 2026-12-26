@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync, existsSync, createReadStream, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
 const headers = (dev = false) => ({
@@ -27,8 +28,26 @@ const headers = (dev = false) => ({
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 });
 const wasm = '/lightcraft/lightcraft_web_bg.wasm';
+const emptyModule = resolve(process.cwd(), 'src/engine/emptyModule.ts');
+
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
+  resolve: {
+    alias: {
+      html2canvas: emptyModule,
+      canvg: emptyModule,
+      dompurify: emptyModule,
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     {

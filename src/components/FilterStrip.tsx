@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ALL_TIER1_PRESETS as looks, formatPresetValues, getPresetById } from '../data/presets';
 import { useEditorStore } from '../store/useEditorStore';
+import { useShallow } from 'zustand/react/shallow';
 import { renderFilterThumbnail } from '../engine/renderer';
 import { drawOrientedFrame, getCroppedSize, getRotatedSize } from '../engine/geometry';
 import { DEFAULT_ADJUST, type Preset } from '../types/editor';
@@ -60,7 +61,20 @@ export function FilterStrip() {
     setFilterSort,
     filterQuery: query,
     setFilterQuery,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      previewSource: s.previewSource,
+      developed: s.developed,
+      editState: s.editState,
+      setFilter: s.setFilter,
+      filterCategory: s.filterCategory,
+      setFilterCategory: s.setFilterCategory,
+      filterSort: s.filterSort,
+      setFilterSort: s.setFilterSort,
+      filterQuery: s.filterQuery,
+      setFilterQuery: s.setFilterQuery,
+    })),
+  );
   const source = developed ?? original;
   const { crop, rotation, straighten, flip } = editState;
   const previewSource = useMemo(() => {

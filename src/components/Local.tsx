@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore as store } from '../store/useEditorStore';
 import { change } from '../engine/developHelpers';
 import { AdjustmentSlider as Slider } from './AdjustmentSlider';
@@ -12,11 +13,13 @@ export function LocalPanel() {
   const [threshold, setThreshold] = useState(50);
   const [modelNote, setModelNote] = useState('');
   const onnxRef = useRef<HTMLInputElement>(null);
-  const {
-    activeTool: tool,
-    editState: { develop: d },
-    commitAdjust,
-  } = store();
+  const { tool, d, commitAdjust } = store(
+    useShallow((s) => ({
+      tool: s.activeTool,
+      d: s.editState.develop,
+      commitAdjust: s.commitAdjust,
+    })),
+  );
   const { mode, size, feather, index, op, sample } = draw();
   const brushFlow = useUiExtras((s) => s.brushFlow);
   const brushDensity = useUiExtras((s) => s.brushDensity);
