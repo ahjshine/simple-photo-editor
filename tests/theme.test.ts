@@ -23,9 +23,9 @@ function memoryStorage(initial: Record<string, string> = {}): ThemeStorage {
   };
 }
 
-test('theme tokens match light and design.dark theme-color values', () => {
+test('theme tokens match light and dark theme-color values', () => {
   assert.equal(THEME_COLORS.light, '#F2F3F7');
-  assert.equal(THEME_COLORS.dark, '#0B0B0F');
+  assert.equal(THEME_COLORS.dark, '#000000');
   assert.equal(THEME_STORAGE_KEY, 'theme');
 });
 

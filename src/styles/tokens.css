@@ -59,8 +59,9 @@
   --s-6: 1.5rem; /* 24px */
   --s-8: 2rem; /* 32px */
 
-  /* Radii */
+  /* Radii — concentric geometry matching CALayer cornerRadius + masksToBounds */
   --r-control: 0.5rem; /* 8px */
+  --r-inner: 0.625rem; /* 10px = panel (24px) - padding (14px) */
   --r-card: 0.75rem; /* 12px */
   --r-toolbar: 0.875rem; /* 14px */
   --r-strip: 1.25rem; /* 20px */
@@ -80,15 +81,15 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    /* Color tokens — DESIGN.dark.md (Simple Photo Editor Dark) */
-    --app-bg: #0b0b0f;
-    --canvas: #0b0b0f;
-    --surface: #0b0b0f;
-    --surface-raised: #24242e;
-    --surface-high: #1d1d25;
-    --surface-highest: #24242e;
-    --fill: #1d1d25;
-    --border: #2c2c37;
+    /* Color tokens — dark theme (#000000 panels & background, elevated Apple charcoal chrome) */
+    --app-bg: #000000;
+    --canvas: #000000;
+    --surface: #000000;
+    --surface-raised: #1c1c1e;
+    --surface-high: #2c2c2e;
+    --surface-highest: #1c1c1e;
+    --fill: #1c1c1e;
+    --border: #2c2c2e;
     --border-strong: #6a6a78;
     --text: #f0f1f6;
     --text-muted: #a8a8b3;
@@ -110,21 +111,21 @@
     --toast-err-bg: #2e1719;
     --toast-err-text: #ff8a80;
     --toast-err-border: #ff8a80;
-    --loading-bg: rgb(11 11 15 / 0.86);
-    --alpha-a: #1d1d25;
-    --alpha-b: #15151b;
+    --loading-bg: rgb(0 0 0 / 0.86);
+    --alpha-a: #1c1c1e;
+    --alpha-b: #0b0b0f;
     --thumb-bg: #f0f1f6;
-    --map-land: #24242e;
+    --map-land: #1c1c1e;
     --map-land-stroke: #6a6a78;
     --map-radius-fill: rgb(138 176 255 / 0.16);
-    --backdrop-bg: rgb(11 11 15 / 0.64);
-    --mobile-backdrop-bg: rgb(11 11 15 / 0.56);
-    --curve-grad-start: #15151b;
-    --curve-grad-end: #15151b;
+    --backdrop-bg: rgb(0 0 0 / 0.68);
+    --mobile-backdrop-bg: rgb(0 0 0 / 0.6);
+    --curve-grad-start: #0b0b0f;
+    --curve-grad-end: #0b0b0f;
     --curve-rule: #6a6a78;
-    --hairline-tint: #2c2c37;
-    --modal-scrim: rgb(11 11 15 / 0.72);
-    --toast-bg: #24242e;
+    --hairline-tint: #2c2c2e;
+    --modal-scrim: rgb(0 0 0 / 0.72);
+    --toast-bg: #1c1c1e;
     --toast-text: #f0f1f6;
     --toast-border: #6a6a78;
     --swatch-sep: #6a6a78;
@@ -139,15 +140,15 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Color tokens — DESIGN.dark.md (Simple Photo Editor Dark) */
-  --app-bg: #0b0b0f;
-  --canvas: #0b0b0f;
-  --surface: #0b0b0f;
-  --surface-raised: #24242e;
-  --surface-high: #1d1d25;
-  --surface-highest: #24242e;
-  --fill: #1d1d25;
-  --border: #2c2c37;
+  /* Color tokens — dark theme (#000000 panels & background, elevated Apple charcoal chrome) */
+  --app-bg: #000000;
+  --canvas: #000000;
+  --surface: #000000;
+  --surface-raised: #1c1c1e;
+  --surface-high: #2c2c2e;
+  --surface-highest: #1c1c1e;
+  --fill: #1c1c1e;
+  --border: #2c2c2e;
   --border-strong: #6a6a78;
   --text: #f0f1f6;
   --text-muted: #a8a8b3;
@@ -169,21 +170,21 @@
   --toast-err-bg: #2e1719;
   --toast-err-text: #ff8a80;
   --toast-err-border: #ff8a80;
-  --loading-bg: rgb(11 11 15 / 0.86);
-  --alpha-a: #1d1d25;
-  --alpha-b: #15151b;
+  --loading-bg: rgb(0 0 0 / 0.86);
+  --alpha-a: #1c1c1e;
+  --alpha-b: #0b0b0f;
   --thumb-bg: #f0f1f6;
-  --map-land: #24242e;
+  --map-land: #1c1c1e;
   --map-land-stroke: #6a6a78;
   --map-radius-fill: rgb(138 176 255 / 0.16);
-  --backdrop-bg: rgb(11 11 15 / 0.64);
-  --mobile-backdrop-bg: rgb(11 11 15 / 0.56);
-  --curve-grad-start: #15151b;
-  --curve-grad-end: #15151b;
+  --backdrop-bg: rgb(0 0 0 / 0.68);
+  --mobile-backdrop-bg: rgb(0 0 0 / 0.6);
+  --curve-grad-start: #0b0b0f;
+  --curve-grad-end: #0b0b0f;
   --curve-rule: #6a6a78;
-  --hairline-tint: #2c2c37;
-  --modal-scrim: rgb(11 11 15 / 0.72);
-  --toast-bg: #24242e;
+  --hairline-tint: #2c2c2e;
+  --modal-scrim: rgb(0 0 0 / 0.72);
+  --toast-bg: #1c1c1e;
   --toast-text: #f0f1f6;
   --toast-border: #6a6a78;
   --swatch-sep: #6a6a78;
@@ -252,6 +253,44 @@ a {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: #98979b;
+    --border-strong: #0b0b0f;
+    --text-muted: #3c3c43;
+  }
+
+  :root[data-theme='dark'] {
+    --border: #636366;
+    --border-strong: #f0f1f6;
+    --text-muted: #d1d1d6;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --border: #636366;
+    --border-strong: #f0f1f6;
+    --text-muted: #d1d1d6;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .panel,
+  .toolbar,
+  .filter-strip,
+  .modal,
+  .gallery,
+  .file-thumb,
+  .thumb,
+  .photo-stage,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    corner-shape: squircle;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

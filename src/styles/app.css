@@ -4,7 +4,8 @@
   grid-template-columns: 245px minmax(0, 1fr) 245px;
   gap: var(--s-6);
   height: 100dvh;
-  padding: var(--s-6);
+  padding: max(var(--s-6), env(safe-area-inset-top)) max(var(--s-6), env(safe-area-inset-right))
+    max(var(--s-6), env(safe-area-inset-bottom)) max(var(--s-6), env(safe-area-inset-left));
   background: var(--app-bg);
   overflow: hidden;
 }
@@ -104,7 +105,7 @@
   padding: 0 var(--s-3);
   border: none;
   background: transparent;
-  border-radius: var(--r-control);
+  border-radius: var(--r-inner);
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 500;
@@ -1757,7 +1758,8 @@ textarea.text-field {
   position: relative;
   aspect-ratio: 1.35;
   background: var(--fill);
-  border-radius: 12px;
+  border-radius: var(--r-card);
+  overflow: hidden;
 }
 .thumb img {
   position: absolute;
@@ -2285,7 +2287,8 @@ textarea.text-field {
   border: none;
   text-align: left;
   padding: 8px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
+  overflow: hidden;
 }
 .photos span,
 .photos small {
