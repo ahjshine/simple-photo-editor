@@ -1,0 +1,5 @@
+# Mark third-party vendored bundles and generated data so repository stats
+# and diffs focus on first-party source code.
+public/lightcraft/** linguist-vendored
+public/models/** linguist-vendored
+src/data/*.json linguist-generated

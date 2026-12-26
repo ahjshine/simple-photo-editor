@@ -1,6 +1,6 @@
 # Simple Photo Editor
 
-[Remaining work](REMAINING.md) · [Verification report](VERIFICATION.md)
+[Live site](https://lighteditor.github.io/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Remaining work](REMAINING.md) · [Verification report](VERIFICATION.md)
 
 Install with `npm ci`, run `npm run dev` and open the Vite address. For a production build, use `npm run build` and `npm run preview`. Serve dist at the web root over HTTPS or localhost. The server must serve .wasm as application/wasm. Keep the LightCraft worker files, snippets, licences and notices together.
 
@@ -9,7 +9,8 @@ Install with `npm ci`, run `npm run dev` and open the Vite address. For a produc
 - **Docker production server:** `docker compose up --build` serves the built app at `http://localhost:8080` using [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf) (with `application/wasm`, Brotli `.wasm.br` negotiation, cache headers, and security headers). Enable the commented HSTS line in `docker/nginx.conf` only behind HTTPS where all subdomains support TLS.
 - **Docker dev server:** `docker compose --profile dev up dev` starts Vite on `http://localhost:5173`.
 - **Dev Container:** Open the repository in VS Code / Codespaces to use [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) (Node 22, automatic `npm ci`, ESLint + Prettier extensions, forwarded ports `5173` and `4173`).
-- **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `CHROME_CHANNEL` or `EDITOR_URL` for browser verification scripts.
+- **Environment variables:** Copy [`.env.example`](.env.example) if you need to override `VITE_BASE`, `CHROME_CHANNEL`, or `EDITOR_URL` for builds or browser verification scripts.
+- **Dark mode:** Follows `prefers-color-scheme` automatically using the neutral charcoal palette from `DESIGN.dark.md` (`#0B0B0F` canvas, `#15151B`/`#1D1D25`/`#24242E` tonal surfaces, `#F0F1F6` text, `#2563EB` primary, `#8AB0FF` links and 2px focus ring, flat 1px borders, dynamic `theme-color`). A manual Light/Dark toggle in the desktop sidebar and mobile toolbar persists in `localStorage` and overrides the OS setting.
 
 ## One editing surface
 
@@ -44,7 +45,7 @@ Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
 - `npm run test:mutation` — runs deliberate fault injection against `tests/math.test.ts`.
 - `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage, mutation tests, build, and HTTPS header verification on every push and pull request. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly.
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage (enforcing lines >= 85%, branches >= 75%, functions >= 75% with LCOV artifact upload), mutation tests, build, and HTTPS header verification on every push and pull request. An optional `deploy` job deploys `dist` to GitHub Pages when `ENABLE_PAGES_DEPLOY=true`. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly; major upgrades are reviewed monthly (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set `EDITOR_URL` (see [`.env.example`](.env.example)) to override the preview address.
 
