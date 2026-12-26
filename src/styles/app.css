@@ -2568,7 +2568,7 @@ textarea.text-field {
   position: sticky;
   top: -24px;
   z-index: 2;
-  background: var(--surface);
+  background: var(--surface-highest);
   margin-top: -12px;
   padding: 12px 0;
 }
