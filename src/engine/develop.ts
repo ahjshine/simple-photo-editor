@@ -48,8 +48,11 @@ function response(w: Worker) {
   });
 }
 async function init() {
-  const module = await WebAssembly.compileStreaming(fetch('/lightcraft/lightcraft_web_bg.wasm'));
-  worker = new Worker('/lightcraft/worker.js', { type: 'module' });
+  const base = import.meta.env.BASE_URL ?? '/';
+  const module = await WebAssembly.compileStreaming(
+    fetch(`${base}lightcraft/lightcraft_web_bg.wasm`),
+  );
+  worker = new Worker(`${base}lightcraft/worker.js`, { type: 'module' });
   const wait = response(worker);
   worker.postMessage({ module, store: 'idb' });
   if (!(await wait).ready) throw Error('The photo engine could not start.');

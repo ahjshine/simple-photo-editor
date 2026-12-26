@@ -1,6 +1,8 @@
 import { loadPhotoFile } from './imageLoader';
 async function init() {
-  const url = '/models/face-api.esm.js';
+  const base = import.meta.env.BASE_URL ?? '/';
+  const modelsUrl = `${base}models`;
+  const url = `${modelsUrl}/face-api.esm.js`;
   const api: typeof import('@vladmandic/face-api') = await import(/* @vite-ignore */ url);
   const tf = api.tf as unknown as {
     setBackend: (s: string) => Promise<boolean>;
@@ -10,7 +12,7 @@ async function init() {
   await tf.ready();
   await Promise.all(
     [api.nets.tinyFaceDetector, api.nets.faceLandmark68TinyNet, api.nets.faceRecognitionNet].map(
-      (n) => n.loadFromUri('/models'),
+      (n) => n.loadFromUri(modelsUrl),
     ),
   );
   return api;

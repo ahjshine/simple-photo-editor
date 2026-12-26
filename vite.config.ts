@@ -28,6 +28,7 @@ const headers = (dev = false) => ({
 });
 const wasm = '/lightcraft/lightcraft_web_bg.wasm';
 export default defineConfig({
+  base: process.env.VITE_BASE || '/',
   plugins: [
     react(),
     {
