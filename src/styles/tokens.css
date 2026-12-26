@@ -1,19 +1,21 @@
 :root {
   color-scheme: light;
 
-  /* Color tokens — light theme */
-  --app-bg: #f2f3f7;
-  --canvas: #f0f1f6;
-  --surface: #fcfcfe;
+  /* Color tokens — Apple HIG light semantic colors */
+  --app-bg: #f2f2f7;
+  --canvas: #f2f2f7;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-high: #f5f6fa;
+  --surface-high: #e5e5ea;
   --surface-highest: #ffffff;
-  --fill: #f5f6fa;
-  --border: #eceef3;
-  --border-strong: #c2c8d6;
-  --text: #0b0b0f;
-  --text-muted: #6b6b74;
-  --text-disabled: #98979b;
+  --fill: #f2f2f7;
+  --border: #d1d1d6;
+  --border-strong: #636366;
+  --text: #000000;
+  --text-muted: #636366;
+  --text-disabled: #8e8e93;
+  --glass-bg: rgb(255 255 255 / 0.8);
+  --glass-bg-solid: #ffffff;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-control: #2563eb;
@@ -81,7 +83,7 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    /* Color tokens — dark theme (#000000 panels & background, elevated Apple charcoal chrome) */
+    /* Color tokens — Apple HIG dark semantic colors with #000000 panels & background */
     --app-bg: #000000;
     --canvas: #000000;
     --surface: #000000;
@@ -89,11 +91,13 @@
     --surface-high: #2c2c2e;
     --surface-highest: #1c1c1e;
     --fill: #1c1c1e;
-    --border: #2c2c2e;
-    --border-strong: #6a6a78;
-    --text: #f0f1f6;
-    --text-muted: #a8a8b3;
-    --text-disabled: #85858f;
+    --border: #38383a;
+    --border-strong: #636366;
+    --text: #ffffff;
+    --text-muted: #aeaeb2;
+    --text-disabled: #8e8e93;
+    --glass-bg: rgb(28 28 30 / 0.78);
+    --glass-bg-solid: #1c1c1e;
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
     --accent-control: #2563eb;
@@ -140,7 +144,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Color tokens — dark theme (#000000 panels & background, elevated Apple charcoal chrome) */
+  /* Color tokens — Apple HIG dark semantic colors with #000000 panels & background */
   --app-bg: #000000;
   --canvas: #000000;
   --surface: #000000;
@@ -148,11 +152,13 @@
   --surface-high: #2c2c2e;
   --surface-highest: #1c1c1e;
   --fill: #1c1c1e;
-  --border: #2c2c2e;
-  --border-strong: #6a6a78;
-  --text: #f0f1f6;
-  --text-muted: #a8a8b3;
-  --text-disabled: #85858f;
+  --border: #38383a;
+  --border-strong: #636366;
+  --text: #ffffff;
+  --text-muted: #aeaeb2;
+  --text-disabled: #8e8e93;
+  --glass-bg: rgb(28 28 30 / 0.78);
+  --glass-bg-solid: #1c1c1e;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-control: #2563eb;
@@ -217,15 +223,18 @@ body {
   background: var(--app-bg);
   color: var(--text);
   font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter, system-ui, sans-serif;
   font-size: 0.875rem; /* 14px */
-  line-height: 1.45;
+  line-height: 1.43;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, system-ui, sans-serif;
 }
 
 button,
@@ -290,6 +299,19 @@ a {
   .btn-secondary,
   .btn-ghost {
     corner-shape: squircle;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme='dark'] {
+    --glass-bg: var(--glass-bg-solid);
+  }
+
+  .toolbar,
+  .mobile-bottom-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 

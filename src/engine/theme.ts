@@ -3,7 +3,7 @@ export type ThemePreference = ThemeMode | 'system';
 
 export const THEME_STORAGE_KEY = 'theme';
 export const THEME_COLORS: Record<ThemeMode, string> = {
-  light: '#F2F3F7',
+  light: '#F2F2F7',
   dark: '#000000',
 };
 

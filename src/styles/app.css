@@ -61,6 +61,12 @@
   display: block;
 }
 
+.file-thumb.is-app-icon {
+  border: none;
+  border-radius: 22.37%;
+  background: transparent;
+}
+
 .file-meta {
   min-width: 0;
   flex: 1;
@@ -157,7 +163,7 @@
   padding: 0 var(--s-3);
   border: none;
   background: transparent;
-  border-radius: var(--r-control);
+  border-radius: var(--r-inner);
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 500;
@@ -191,7 +197,9 @@
   align-items: center;
   gap: var(--s-1);
   padding: 6px;
-  background: var(--surface-raised);
+  background: var(--glass-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   border: 1px solid var(--border);
   border-radius: var(--r-toolbar);
   box-shadow: var(--shadow-toolbar);
@@ -1508,7 +1516,9 @@ textarea.text-field {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background: var(--surface-raised);
+    background: var(--glass-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
     border: 1px solid var(--border);
     border-radius: var(--r-toolbar);
     padding: 4px;

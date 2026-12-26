@@ -24,7 +24,6 @@ import {
   HelpCircle,
   Moon,
   Sun,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { DEFAULT_ADJUST, type ToolId } from '../types/editor';
@@ -85,12 +84,8 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
   return (
     <aside className="panel left-panel" aria-label="Tools and file">
       <div className="file-header">
-        <div className="file-thumb" aria-hidden="true">
-          {thumbDataUrl ? (
-            <img src={thumbDataUrl} alt="" />
-          ) : (
-            <ImageIcon size={18} strokeWidth={1.75} />
-          )}
+        <div className={`file-thumb${thumbDataUrl ? '' : ' is-app-icon'}`} aria-hidden="true">
+          <img src={thumbDataUrl || `${import.meta.env.BASE_URL ?? '/'}app-icon.png`} alt="" />
         </div>
         <div className="file-meta">
           <h1 className="file-name" title={meta?.name ?? 'Photo Editor'}>
