@@ -3,6 +3,7 @@ import type { Position } from './location';
 import type { EditState } from '../types/editor';
 import { createDefaultEditState } from '../types/editor';
 import { validatePreset, saveFile } from './presetFiles';
+import { isFiniteNumber, isRecord, parseJsonSafely } from './validate';
 
 export type BackupEntryRecord = Info & {
   id: string;
@@ -68,10 +69,10 @@ export function buildSafeBackupPath(id: string, name: string): string {
 }
 
 export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isRecord(raw)) {
     throw Error('Invalid backup manifest.');
   }
-  const obj = raw as Record<string, unknown>;
+  const obj = raw;
   if (
     obj.format !== 'simple-photo-editor.library' ||
     obj.version !== 1 ||
@@ -82,8 +83,8 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
   const entries: BackupEntryRecord[] = [];
   const seenIds = new Set<string>();
   for (const item of obj.entries) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-    const e = item as Record<string, unknown>;
+    if (!isRecord(item)) continue;
+    const e = item;
     if (
       typeof e.id !== 'string' ||
       !e.id.trim() ||
@@ -119,13 +120,10 @@ export function validateBackupManifest(raw: unknown): LibraryBackupManifest {
       }
     }
     const point =
-      e.point &&
-      typeof e.point === 'object' &&
-      Number.isFinite((e.point as Position).lat) &&
-      Number.isFinite((e.point as Position).lon) &&
-      Math.abs((e.point as Position).lat) <= 90 &&
-      Math.abs((e.point as Position).lon) <= 180
-        ? { lat: Number((e.point as Position).lat), lon: Number((e.point as Position).lon) }
+      isRecord(e.point) &&
+      isFiniteNumber(e.point.lat, -90, 90) &&
+      isFiniteNumber(e.point.lon, -180, 180)
+        ? { lat: e.point.lat, lon: e.point.lon }
         : undefined;
     entries.push({
       id: e.id,
@@ -260,7 +258,9 @@ export async function readLibraryBackup(
   });
   const manifestBytes = files['manifest.json'];
   if (!manifestBytes) throw Error('Backup ZIP is missing manifest.json.');
-  const manifest = validateBackupManifest(JSON.parse(strFromU8(manifestBytes)));
+  const parsedManifest = parseJsonSafely(strFromU8(manifestBytes), 20 * 1024 * 1024);
+  if (!parsedManifest.ok) throw Error('Invalid backup manifest JSON: ' + parsedManifest.error);
+  const manifest = validateBackupManifest(parsedManifest.value);
   const imported: BackupEntryInput[] = [];
   let skipped = 0;
   let invalid = 0;
