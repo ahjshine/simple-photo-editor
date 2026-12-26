@@ -1,7 +1,6 @@
 import {
   avif,
   dng,
-  encode,
   extension,
   gainMapJpeg,
   hdrMime,
@@ -10,58 +9,34 @@ import {
   tiff,
   tiff16,
   tiff32f,
-  watermark,
 } from '../engine/encoders';
 import { detectHdrDisplay, type HdrTransfer } from '../engine/colorOutput';
-import { exportSource } from '../engine/develop';
+import { runPhotoExport, sanitizeDownloadName, type ExportFormat } from '../engine/exportRunner';
 import { useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { getCroppedSize, getRotatedSize } from '../engine/geometry';
-import { getMaxExportLongEdge, renderPhoto } from '../engine/renderer';
+import { getMaxExportLongEdge } from '../engine/renderer';
 import { getSuggestedExportName } from '../engine/imageLoader';
 import { AdjustmentSlider } from './AdjustmentSlider';
 import { useDialogA11y } from './useDialogA11y';
-import { applyOutputSharpening, formatExportTemplate } from '../engine/enhance';
 
-function stripInvalidFileChars(raw: string): string {
-  let out = '';
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code <= 0x1f || code === 0x7f) continue;
-    const ch = raw[i];
-    if ('/\\:*?"<>|'.includes(ch)) continue;
-    out += ch;
-  }
-  return out;
-}
+export { sanitizeDownloadName };
 
-export function sanitizeDownloadName(raw: string, extWithDot: string): string {
-  const cleaned = stripInvalidFileChars(raw)
-    .replace(/\.{2,}/g, '.')
-    .replace(/^\.+/, '')
-    .trim();
-  const base =
-    cleaned
-      .replace(/\.[^/.]+$/, '')
-      .trim()
-      .slice(0, 120) || 'photo-edited';
-  return `${base}${extWithDot}`;
-}
-
-type ExportFormat =
-  | typeof psd
-  | typeof tiff
-  | typeof tiff16
-  | typeof tiff32f
-  | typeof dng
-  | typeof hdrMime
-  | typeof avif
-  | typeof jxl
-  | typeof gainMapJpeg
-  | 'image/jpeg'
-  | 'image/png'
-  | 'image/webp';
+const EXPORT_FORMATS: Array<{ id: ExportFormat; label: string }> = [
+  { id: 'image/jpeg', label: 'JPEG' },
+  { id: gainMapJpeg, label: 'HDR JPEG' },
+  { id: 'image/png', label: 'PNG' },
+  { id: 'image/webp', label: 'WebP' },
+  { id: avif, label: 'AVIF' },
+  { id: jxl, label: 'JXL' },
+  { id: tiff, label: 'TIFF' },
+  { id: tiff16, label: 'TIFF 16' },
+  { id: tiff32f, label: 'Float TIFF' },
+  { id: dng, label: 'DNG' },
+  { id: hdrMime, label: 'HDR' },
+  { id: psd, label: 'Flat PSD' },
+];
 
 export function ExportModal() {
   const open = useEditorStore((s) => s.exportOpen);
@@ -137,6 +112,13 @@ export function ExportModal() {
     };
   })();
 
+  const isLossy =
+    format === 'image/jpeg' ||
+    format === gainMapJpeg ||
+    format === 'image/webp' ||
+    format === avif ||
+    format === jxl;
+
   const handleFormatChange = (nextFormat: ExportFormat) => {
     setFormat(nextFormat);
     const ext = extension(nextFormat);
@@ -148,94 +130,46 @@ export function ExportModal() {
     setErrorMsg(null);
     setExportingText('Exporting… 20%');
     const snap = useEditorStore.getState();
-    const snapBlob = snap.photoBlob;
-    const snapMeta = snap.meta ?? meta;
-    const snapBitmap = snap.bitmap ?? bitmap;
-    const snapState = snap.editState;
-    if (!snapBlob) {
+    if (!snap.photoBlob) {
       setExportingText(null);
       setErrorMsg('No photo is currently open.');
       return;
     }
     await new Promise((r) => window.setTimeout(r, 20));
     try {
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = targetDims.width;
-      outCanvas.height = targetDims.height;
-
-      // Full-resolution render using the exact same pipeline as preview
-      renderPhoto({
-        source: await exportSource(snapBlob, snapMeta, snapState, snapBitmap),
-        target: outCanvas,
-        editState: snapState,
+      const result = await runPhotoExport({
+        blob: snap.photoBlob,
+        meta: snap.meta ?? meta,
+        bitmap: snap.bitmap ?? bitmap,
+        editState: snap.editState,
         width: targetDims.width,
         height: targetDims.height,
-        includeCrop: true,
-        includeText: true,
-        fillBackground: format === 'image/jpeg' || format === gainMapJpeg ? '#FFFFFF' : undefined,
+        format,
+        transfer,
+        sharpen,
+        mark,
+        quality,
+        limitKb: limit,
+        fileName,
+        onProgress: setExportingText,
       });
-
-      setExportingText('Exporting… 70%');
-
-      applyOutputSharpening(outCanvas, sharpen);
-      watermark(outCanvas, mark);
-      let blob = await encode(outCanvas, format, quality, { transfer });
-      const maxKb = Number(limit);
-      if (
-        Number.isFinite(maxKb) &&
-        maxKb > 0 &&
-        (format === 'image/jpeg' ||
-          format === gainMapJpeg ||
-          format === 'image/webp' ||
-          format === avif ||
-          format === jxl)
-      ) {
-        const max = maxKb * 1024;
-        for (let q = quality - 5; blob && blob.size > max && q >= 5; q -= 5)
-          blob = await encode(outCanvas, format, q, { transfer });
-        if (blob && blob.size > max) {
-          setExportingText(null);
-          setErrorMsg('Reduce the dimensions or increase the file size limit.');
-          return;
-        }
-      }
-      if (!blob) {
+      if (!result.ok) {
         setExportingText(null);
-        setErrorMsg(
-          "Couldn't encode the image at this size. Try choosing a smaller long edge or another format.",
-        );
+        setErrorMsg(result.error);
         return;
       }
-
-      // Check the file type the browser actually produced (e.g. WebP / AVIF / JXL fallback to PNG)
-      const actualMime = blob.type;
-      let fallbackNotice = '';
-      let expectedExt = extension(format);
-      if ((format === 'image/webp' || format === avif || format === jxl) && actualMime !== format) {
-        const ext = actualMime === 'image/png' ? 'png' : 'jpg';
-        const wanted = format === avif ? 'AVIF' : format === jxl ? 'JXL' : 'WebP';
-        expectedExt = `.${ext}`;
-        fallbackNotice = `This browser couldn't encode ${wanted}, so it saved as ${ext.toUpperCase()}.`;
-      }
-      const expandedName = formatExportTemplate(
-        fileName.trim() || getSuggestedExportName(meta.name, actualMime),
-        { name: snapMeta.name, filter: snapState.filter?.id ?? 'original' },
-      );
-      const finalName = sanitizeDownloadName(expandedName, expectedExt);
-
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = finalName;
+      a.download = result.finalName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-
       setExportingText(null);
       markExported();
       setOpen(false);
-      showToast(fallbackNotice || 'Photo saved');
+      showToast(result.fallbackNotice || 'Photo saved');
     } catch {
       setExportingText(null);
       setErrorMsg(
@@ -303,22 +237,7 @@ export function ExportModal() {
           <div className="form-field">
             <span className="form-label">Format</span>
             <div className="ratio-grid export-format-grid" role="group" aria-label="Export format">
-              {(
-                [
-                  { id: 'image/jpeg', label: 'JPEG' },
-                  { id: gainMapJpeg, label: 'HDR JPEG' },
-                  { id: 'image/png', label: 'PNG' },
-                  { id: 'image/webp', label: 'WebP' },
-                  { id: avif, label: 'AVIF' },
-                  { id: jxl, label: 'JXL' },
-                  { id: tiff, label: 'TIFF' },
-                  { id: tiff16, label: 'TIFF 16' },
-                  { id: tiff32f, label: 'Float TIFF' },
-                  { id: dng, label: 'DNG' },
-                  { id: hdrMime, label: 'HDR' },
-                  { id: psd, label: 'Flat PSD' },
-                ] as Array<{ id: ExportFormat; label: string }>
-              ).map((f) => (
+              {EXPORT_FORMATS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
@@ -332,11 +251,7 @@ export function ExportModal() {
             </div>
           </div>
 
-          {(format === 'image/jpeg' ||
-            format === gainMapJpeg ||
-            format === 'image/webp' ||
-            format === avif ||
-            format === jxl) && (
+          {isLossy && (
             <AdjustmentSlider
               id="exp-quality"
               label="Quality"
@@ -351,11 +266,7 @@ export function ExportModal() {
             />
           )}
 
-          {(format === 'image/jpeg' ||
-            format === gainMapJpeg ||
-            format === 'image/webp' ||
-            format === avif ||
-            format === jxl) && (
+          {isLossy && (
             <label className="field">
               Maximum size in KB
               <input

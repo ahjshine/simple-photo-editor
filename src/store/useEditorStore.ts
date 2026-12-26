@@ -1,21 +1,20 @@
 import { loadCatalogue } from '../data/presets';
 import { create } from 'zustand';
-import {
-  DEFAULT_ADJUST,
-  cloneEditState,
-  createDefaultEditState,
-  editStatesEqual,
-} from '../types/editor';
+import { cloneEditState, createDefaultEditState, editStatesEqual } from '../types/editor';
 import { decodePhotoBlob, loadPhotoFile, PhotoLoadError } from '../engine/imageLoader';
 import { clearSession, loadSession } from '../engine/persistence';
 import {
   clearPendingSave,
-  createDefaultTextItem,
   scheduleSave,
   type EditorStore,
   type HistoryEntry,
   type ToastMessage,
 } from './editorStoreTypes';
+import {
+  applyHistoryIndex,
+  createAdjustFilterActions,
+  createCropTextActions,
+} from './editorActionSlices';
 
 export type { HistoryEntry, ToastMessage };
 
@@ -243,225 +242,12 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     scheduleSave(state.photoBlob, state.meta, cloned);
   },
 
-  previewAdjust: (key, value) => {
-    const state = get();
-    set({
-      editState: {
-        ...state.editState,
-        adjust: { ...state.editState.adjust, [key]: value },
-      },
-    });
-  },
+  ...createAdjustFilterActions(set, get),
+  ...createCropTextActions(set, get),
 
-  commitAdjust: (label = 'Adjust') => {
-    const state = get();
-    state.commitState(state.editState, label);
-  },
-
-  resetAdjust: () => {
-    const state = get();
-    state.commitState({ ...state.editState, adjust: { ...DEFAULT_ADJUST } }, 'Reset adjustments');
-  },
-
-  setFilter: (presetId, name) => {
-    const state = get();
-    if (!presetId) {
-      state.commitState({ ...state.editState, filter: null }, 'Original filter');
-      return;
-    }
-    const currentIntensity = state.editState.filter?.intensity || 100;
-    state.commitState(
-      {
-        ...state.editState,
-        filter: { id: presetId, intensity: currentIntensity },
-      },
-      `Filter: ${name ?? presetId}`,
-    );
-  },
-
-  previewFilterIntensity: (intensity) => {
-    const state = get();
-    if (!state.editState.filter) return;
-    set({
-      editState: {
-        ...state.editState,
-        filter: { ...state.editState.filter, intensity },
-      },
-    });
-  },
-
-  commitFilterIntensity: () => {
-    const state = get();
-    if (!state.editState.filter) return;
-    state.commitState(state.editState, 'Filter intensity');
-  },
-
-  resetFilters: () => {
-    const state = get();
-    state.commitState({ ...state.editState, filter: null }, 'Reset filter');
-  },
-
-  initCropDraft: () => {
-    const state = get();
-    set({
-      cropDraft: {
-        crop: state.editState.crop ? { ...state.editState.crop } : null,
-        rotation: state.editState.rotation,
-        straighten: state.editState.straighten,
-        flip: { ...state.editState.flip },
-        ratio: 'free',
-      },
-    });
-  },
-
-  updateCropDraft: (patch) => {
-    const state = get();
-    const base = state.cropDraft ?? {
-      crop: state.editState.crop ? { ...state.editState.crop } : null,
-      rotation: state.editState.rotation,
-      straighten: state.editState.straighten,
-      flip: { ...state.editState.flip },
-      ratio: 'free' as const,
-    };
-    set({ cropDraft: { ...base, ...patch } });
-  },
-
-  applyCropDraft: () => {
-    const state = get();
-    if (!state.cropDraft) return;
-    state.commitState(
-      {
-        ...state.editState,
-        crop: state.cropDraft.crop ? { ...state.cropDraft.crop } : null,
-        rotation: state.cropDraft.rotation,
-        straighten: state.cropDraft.straighten,
-        flip: { ...state.cropDraft.flip },
-      },
-      'Crop & rotate',
-    );
-    set({ cropDraft: null, activeTool: 'adjust' });
-    get().showToast('Crop applied');
-  },
-
-  cancelCropDraft: () => {
-    set({ cropDraft: null, activeTool: 'adjust' });
-  },
-
-  resetCrop: () => {
-    const state = get();
-    if (state.cropDraft) {
-      set({
-        cropDraft: {
-          crop: null,
-          rotation: 0,
-          straighten: 0,
-          flip: { x: false, y: false },
-          ratio: 'free',
-        },
-      });
-    } else {
-      state.commitState(
-        {
-          ...state.editState,
-          crop: null,
-          rotation: 0,
-          straighten: 0,
-          flip: { x: false, y: false },
-        },
-        'Reset crop',
-      );
-    }
-  },
-
-  addText: () => {
-    const state = get();
-    const newItem = createDefaultTextItem();
-    state.commitState(
-      { ...state.editState, texts: [...state.editState.texts, newItem] },
-      'Add text',
-    );
-    set({ selectedTextId: newItem.id });
-  },
-
-  selectText: (id) => set({ selectedTextId: id }),
-
-  updateText: (id, patch, recordHistory = false, label = 'Edit text') => {
-    const state = get();
-    const nextTexts = state.editState.texts.map((t) => (t.id === id ? { ...t, ...patch } : t));
-    const next = { ...state.editState, texts: nextTexts };
-    if (recordHistory) {
-      state.commitState(next, label);
-    } else {
-      set({ editState: next });
-    }
-  },
-
-  commitTextChange: (label = 'Edit text') => {
-    const state = get();
-    state.commitState(state.editState, label);
-  },
-
-  deleteText: (id) => {
-    const state = get();
-    const nextTexts = state.editState.texts.filter((t) => t.id !== id);
-    state.commitState({ ...state.editState, texts: nextTexts }, 'Delete text');
-    set({ selectedTextId: nextTexts.length ? nextTexts[nextTexts.length - 1].id : null });
-  },
-
-  resetTexts: () => {
-    const state = get();
-    state.commitState({ ...state.editState, texts: [] }, 'Clear text');
-    set({ selectedTextId: null });
-  },
-
-  undo: () => {
-    const state = get();
-    if (state.historyIndex <= 0) return;
-    const nextIdx = state.historyIndex - 1;
-    const entry = state.history[nextIdx];
-    const cloned = cloneEditState(entry.state);
-    set({
-      historyIndex: nextIdx,
-      editState: cloned,
-      hasUnsavedChanges: !editStatesEqual(cloned, createDefaultEditState()),
-      selectedTextId: cloned.texts.some((t) => t.id === state.selectedTextId)
-        ? state.selectedTextId
-        : (cloned.texts[0]?.id ?? null),
-    });
-    scheduleSave(state.photoBlob, state.meta, cloned);
-  },
-
-  redo: () => {
-    const state = get();
-    if (state.historyIndex >= state.history.length - 1) return;
-    const nextIdx = state.historyIndex + 1;
-    const entry = state.history[nextIdx];
-    const cloned = cloneEditState(entry.state);
-    set({
-      historyIndex: nextIdx,
-      editState: cloned,
-      hasUnsavedChanges: !editStatesEqual(cloned, createDefaultEditState()),
-      selectedTextId: cloned.texts.some((t) => t.id === state.selectedTextId)
-        ? state.selectedTextId
-        : (cloned.texts[0]?.id ?? null),
-    });
-    scheduleSave(state.photoBlob, state.meta, cloned);
-  },
-
-  jumpToHistory: (index) => {
-    const state = get();
-    if (index < 0 || index >= state.history.length) return;
-    const cloned = cloneEditState(state.history[index].state);
-    set({
-      historyIndex: index,
-      editState: cloned,
-      hasUnsavedChanges: !editStatesEqual(cloned, createDefaultEditState()),
-      selectedTextId: cloned.texts.some((t) => t.id === state.selectedTextId)
-        ? state.selectedTextId
-        : (cloned.texts[0]?.id ?? null),
-    });
-    scheduleSave(state.photoBlob, state.meta, cloned);
-  },
+  undo: () => applyHistoryIndex(set, get, get().historyIndex - 1),
+  redo: () => applyHistoryIndex(set, get, get().historyIndex + 1),
+  jumpToHistory: (index) => applyHistoryIndex(set, get, index),
 
   setZoom: (zoom) => set({ zoom }),
   setComparing: (comparing) => set({ comparing }),
