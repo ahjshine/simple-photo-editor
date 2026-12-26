@@ -46,7 +46,7 @@ export type CropRect = {
 
 export type TextAlign = 'left' | 'center' | 'right';
 
-export type TextFont = 'Inter' | 'Georgia' | 'Courier New' | 'Impact' | 'system-ui';
+export type TextFont = 'Inter' | 'Georgia' | 'Courier New' | 'Impact' | 'system-ui' | (string & {});
 
 export type TextItem = {
   id: string;

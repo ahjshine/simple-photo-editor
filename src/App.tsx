@@ -13,6 +13,7 @@ import { ToastStack } from './components/ToastStack';
 import { useEditorStore } from './store/useEditorStore';
 import { useUiExtras } from './store/useUiExtras';
 import { loadCatalogue } from './data/presets';
+import { loadSavedCustomFonts } from './engine/customFonts';
 
 const Library = React.lazy(async () => ({
   default: (await import('./components/Library')).Library,
@@ -67,9 +68,10 @@ export function App() {
   const setComparing = useEditorStore((s) => s.setComparing);
   const setExportOpen = useEditorStore((s) => s.setExportOpen);
 
-  // Restore unfinished session from IndexedDB on mount
+  // Restore unfinished session and saved custom fonts from IndexedDB on mount
   useEffect(() => {
     void restoreSavedSession();
+    void loadSavedCustomFonts();
   }, [restoreSavedSession]);
 
   // Warn before closing tab with unsaved edits

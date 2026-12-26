@@ -3,6 +3,7 @@ import { lensBlur } from './blur';
 import type { AdjustValues, EditState, TextItem } from '../types/editor';
 import { getPresetById } from '../data/presets';
 import { drawOrientedFrame } from './geometry';
+import { formatCanvasFontFamily } from './customFonts';
 import { getGlBundle, packHslUniform, type Grade } from './webglShaders';
 
 export { getMaxExportLongEdge } from './webglShaders';
@@ -203,8 +204,7 @@ export function drawTextItems(
 
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, item.opacity / 100));
-    const fontFamily =
-      item.font === 'system-ui' ? 'system-ui, sans-serif' : `"${item.font}", system-ui, sans-serif`;
+    const fontFamily = formatCanvasFontFamily(item.font);
     ctx.font = `600 ${fontSize}px ${fontFamily}`;
     ctx.fillStyle = item.color;
     ctx.textAlign = item.align;
