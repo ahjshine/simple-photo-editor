@@ -28,8 +28,9 @@ export function Chart() {
           } else bins[0][Math.floor((d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722) / 2)]++;
         }
       const peak = Math.max(1, ...bins.flatMap((b) => Array.from(b)));
+      const monoColor = getComputedStyle(out).getPropertyValue('--text-muted').trim() || '#686c79';
       bins.forEach((bin, j) => {
-        c.fillStyle = rgb ? ['#d8374e88', '#20895e88', '#2563eb88'][j] : '#686c79';
+        c.fillStyle = rgb ? ['#d8374e88', '#20895e88', '#2563eb88'][j] : monoColor;
         bin.forEach((n, i) => c.fillRect(i * 3, h, 3, -Math.sqrt(n / peak) * h));
       });
     });

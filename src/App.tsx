@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Images, FolderOpen } from 'lucide-react';
+import { Images, FolderOpen, Moon, Sun } from 'lucide-react';
 import { useDevelop } from './store/useDevelop';
 import { sections, type Panel } from './engine/developHelpers';
+import { getCurrentTheme, subscribeSystemTheme, toggleTheme, type ThemeMode } from './engine/theme';
 import { LeftPanel, TOOLS } from './components/LeftPanel';
 import { FilterStrip } from './components/FilterStrip';
 import { Toolbar } from './components/Toolbar';
@@ -31,6 +32,8 @@ export function App() {
   useDevelop();
   const exportOpen = useEditorStore((s) => s.exportOpen);
   const [library, setLibrary] = React.useState(false);
+  const [theme, setTheme] = React.useState<ThemeMode>(() => getCurrentTheme());
+  useEffect(() => subscribeSystemTheme(setTheme), []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -227,6 +230,20 @@ export function App() {
               <span>{label}</span>
             </button>
           ))}
+        <button
+          type="button"
+          className="mobile-tab"
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={theme === 'dark'}
+          onClick={() => setTheme(toggleTheme())}
+        >
+          {theme === 'dark' ? (
+            <Sun size={18} strokeWidth={1.75} />
+          ) : (
+            <Moon size={18} strokeWidth={1.75} />
+          )}
+          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+        </button>
         <button
           className="mobile-tab"
           aria-label="Library"

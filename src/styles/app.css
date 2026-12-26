@@ -278,7 +278,7 @@
   border: none;
   border-radius: var(--r-control);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 0.875rem;
   font-weight: 600;
   display: inline-flex;
@@ -303,10 +303,10 @@
   height: 40px;
   min-height: 40px;
   padding: 0 var(--s-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--btn-secondary-border);
   border-radius: var(--r-control);
-  background: var(--surface-raised);
-  color: var(--text);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   font-size: 0.875rem;
   font-weight: 500;
   display: inline-flex;
@@ -424,17 +424,17 @@
 /* Subtle checkerboard only visible behind transparent PNGs */
 .photo-stage.has-alpha canvas {
   background-image:
-    linear-gradient(45deg, #e1e3ea 25%, transparent 25%),
-    linear-gradient(-45deg, #e1e3ea 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e1e3ea 75%),
-    linear-gradient(-45deg, transparent 75%, #e1e3ea 75%);
+    linear-gradient(45deg, var(--alpha-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--alpha-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--alpha-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--alpha-a) 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
     0 8px,
     8px -8px,
     -8px 0;
-  background-color: #f8f9fc;
+  background-color: var(--alpha-b);
 }
 
 .compare-pill {
@@ -493,7 +493,7 @@
 .loading-overlay {
   position: absolute;
   inset: 0;
-  background: rgb(240 241 246 / 0.86);
+  background: var(--loading-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -575,7 +575,7 @@
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--thumb-bg);
   border: 2px solid var(--accent);
   box-shadow: var(--shadow-thumb);
 }
@@ -950,7 +950,7 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--thumb-bg);
   border: 2px solid var(--accent-control);
   box-shadow: var(--shadow-thumb);
   margin-top: -6px;
@@ -970,7 +970,7 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--thumb-bg);
   border: 2px solid var(--accent-control);
   box-shadow: var(--shadow-thumb);
 }
@@ -1098,22 +1098,22 @@ textarea.text-field {
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 1px solid rgb(11 11 15 / 0.16);
+  border: 1px solid var(--border-strong);
   padding: 0;
   background: transparent;
 }
 
 .swatch[aria-pressed='true'] {
   box-shadow:
-    0 0 0 2px #ffffff,
-    0 0 0 4px var(--accent);
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--focus-ring);
 }
 
 .color-input {
   width: 32px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   background: transparent;
   cursor: pointer;
@@ -1153,7 +1153,7 @@ textarea.text-field {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(11 11 15 / 0.36);
+  background: var(--backdrop-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1165,7 +1165,7 @@ textarea.text-field {
   width: 100%;
   max-width: 440px;
   max-height: calc(100dvh - 32px);
-  background: var(--surface);
+  background: var(--surface-highest);
   border: 1px solid var(--border);
   border-radius: var(--r-panel);
   box-shadow: var(--shadow-toolbar);
@@ -1367,21 +1367,24 @@ textarea.text-field {
   gap: var(--s-3);
   padding: 10px 14px;
   border-radius: var(--r-toolbar);
-  background: var(--text);
-  color: #ffffff;
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  border: 1px solid var(--toast-border);
   font-size: 0.875rem;
   font-weight: 500;
   box-shadow: var(--shadow-toolbar);
 }
 
 .toast.error {
-  background: var(--danger);
+  background: var(--toast-err-bg);
+  color: var(--toast-err-text);
+  border-color: var(--toast-err-border);
 }
 
 .toast-close {
   border: none;
   background: transparent;
-  color: #ffffff;
+  color: inherit;
   padding: 4px;
   display: inline-flex;
   align-items: center;
@@ -1492,7 +1495,7 @@ textarea.text-field {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgb(11 11 15 / 0.2);
+    background: var(--mobile-backdrop-bg);
     z-index: 40;
   }
 
@@ -1614,7 +1617,8 @@ textarea.text-field {
   padding: 6px;
 }
 .split:focus-within svg {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* Catalogue strip */
@@ -1666,7 +1670,8 @@ textarea.text-field {
   font-size: 0.75rem;
 }
 .find label:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 .order {
   position: relative;
@@ -1770,7 +1775,7 @@ textarea.text-field {
   color: var(--accent-ink);
 }
 .pick[aria-pressed='true'] .thumb {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .thumb svg,
@@ -1843,7 +1848,7 @@ textarea.text-field {
   flex-shrink: 0;
 }
 .slider-track {
-  background: #9498a3;
+  background: var(--swatch-sep);
   border: none;
   height: 3px;
 }
@@ -2165,8 +2170,8 @@ textarea.text-field {
   width: 100%;
   height: 60px;
   flex: none;
-  background: linear-gradient(90deg, #e6e7ee, #fff);
-  border-bottom: 1px solid #aeb0ba;
+  background: linear-gradient(90deg, var(--curve-grad-start), var(--curve-grad-end));
+  border-bottom: 1px solid var(--curve-rule);
 }
 .curve svg {
   background:
@@ -2220,15 +2225,15 @@ textarea.text-field {
   height: 18px;
   width: 18px;
   border-radius: 50%;
-  border: 1px solid #0002;
+  border: 1px solid var(--hairline-tint);
 }
 .band button[aria-pressed='true'] span {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .gallery {
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-highest);
   color: var(--text);
   border-radius: 24px;
   width: min(960px, 96vw);
@@ -2237,7 +2242,7 @@ textarea.text-field {
   box-shadow: var(--shadow-panel);
 }
 .gallery::backdrop {
-  background: #10162855;
+  background: var(--modal-scrim);
 }
 .gallery header {
   gap: 10px;
@@ -2502,7 +2507,7 @@ textarea.text-field {
 }
 .app .btn-ghost:not(:disabled),
 .gallery .btn-ghost:not(:disabled) {
-  color: #535564;
+  color: var(--ghost-text);
 }
 .photo-stage canvas.clipping {
   position: absolute;
@@ -2586,8 +2591,8 @@ textarea.text-field {
   stroke-width: 0.8;
 }
 .map-land {
-  fill: #d9dde8;
-  stroke: #c2c8d6;
+  fill: var(--map-land);
+  stroke: var(--map-land-stroke);
   stroke-width: 0.6;
 }
 .map-pin-other {
@@ -2595,13 +2600,13 @@ textarea.text-field {
   opacity: 0.72;
 }
 .map-radius {
-  fill: rgb(37 99 235 / 0.14);
-  stroke: var(--accent);
+  fill: var(--map-radius-fill);
+  stroke: var(--accent-text);
   stroke-width: 0.8;
 }
 .map-pin-active {
   fill: var(--accent);
-  stroke: #ffffff;
+  stroke: var(--surface);
   stroke-width: 1.2;
 }
 .preset-review {

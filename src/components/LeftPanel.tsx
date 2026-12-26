@@ -1,4 +1,11 @@
+import { useEffect, useState } from 'react';
 import { belongs, sections, type Panel } from '../engine/developHelpers';
+import {
+  getCurrentTheme,
+  subscribeSystemTheme,
+  toggleTheme,
+  type ThemeMode,
+} from '../engine/theme';
 import {
   Images,
   Spline,
@@ -15,6 +22,8 @@ import {
   FolderOpen,
   History,
   HelpCircle,
+  Moon,
+  Sun,
   Image as ImageIcon,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
@@ -48,6 +57,9 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
   const setHistoryOpen = useEditorStore((s) => s.setHistoryOpen);
   const setHelpOpen = useEditorStore((s) => s.setHelpOpen);
+  const [theme, setTheme] = useState<ThemeMode>(() => getCurrentTheme());
+
+  useEffect(() => subscribeSystemTheme(setTheme), []);
 
   const hasCropEdits =
     editState.crop !== null ||
@@ -138,6 +150,21 @@ export function LeftPanel({ onOpenPhoto, onLibrary }: LeftPanelProps) {
         >
           <History size={18} strokeWidth={1.75} />
           <span className="tool-label">History</span>
+        </button>
+        <button
+          type="button"
+          className="footer-btn"
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={theme === 'dark'}
+          onClick={() => setTheme(toggleTheme())}
+        >
+          {theme === 'dark' ? (
+            <Sun size={18} strokeWidth={1.75} />
+          ) : (
+            <Moon size={18} strokeWidth={1.75} />
+          )}
+          <span className="tool-label">{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
         </button>
         <button
           type="button"

@@ -70,7 +70,7 @@ export function Places({
     const n = 2 ** z;
     const w = canvas.width;
     const h = canvas.height;
-    ctx.fillStyle = '#e6eef8';
+    ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--fill').trim() || '#e6eef8';
     ctx.fillRect(0, 0, w, h);
     let active = true;
     const urls: string[] = [];
