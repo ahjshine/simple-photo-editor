@@ -64,7 +64,11 @@ export function isQuotaError(err: unknown): boolean {
 
 export function buildSafeBackupPath(id: string, name: string): string {
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'item';
-  const safeName = name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 96) || 'photo';
+  const safeName =
+    name
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .replace(/\.{2,}/g, '_')
+      .slice(0, 96) || 'photo';
   return `files/${safeId}-${safeName}`;
 }
 

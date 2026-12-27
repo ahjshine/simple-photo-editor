@@ -2874,3 +2874,41 @@ textarea.text-field {
   margin-top: 4px;
   color: var(--text-muted);
 }
+.error-boundary {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--s-6);
+  background: var(--app-bg);
+  color: var(--text);
+}
+.error-boundary-card {
+  width: min(460px, 100%);
+  padding: var(--s-6);
+  border-radius: var(--r-panel);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-panel);
+}
+.error-boundary-card h1 {
+  margin: 0 0 var(--s-2);
+  font-size: 1.25rem;
+}
+.error-boundary-card p {
+  margin: 0 0 var(--s-3);
+  color: var(--text-muted);
+}
+.error-boundary-detail {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  background: var(--danger-tint);
+  color: var(--danger);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  word-break: break-word;
+}
+.error-boundary-actions {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
