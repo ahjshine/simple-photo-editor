@@ -9,7 +9,7 @@ import controlSpecs from '../data/controls.json';
 import { flatten } from '../engine/presetFiles';
 import { runJsonlBatch, type CommandContext } from '../engine/commandRegistry';
 import { change } from '../engine/developHelpers';
-import { TOOLS } from './LeftPanel';
+import { TOOLS } from './tools';
 import { useDialogA11y } from './useDialogA11y';
 
 type CommandItem = {

@@ -3,8 +3,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { useClipping } from '../engine/clipping';
 import { useEditorStore as store } from '../store/useEditorStore';
 import { change } from '../engine/developHelpers';
-import specs from '../data/controls.json';
-import type { Settings } from '../engine/develop';
 export function Chart() {
   const { shadows, highlights } = useClipping(
     useShallow((s) => ({ shadows: s.shadows, highlights: s.highlights })),
@@ -191,18 +189,4 @@ export function Wheel({ band }: { band: string }) {
       <i style={{ left: 50 + r * Math.cos(angle) + '%', top: 50 + r * Math.sin(angle) + '%' }} />
     </div>
   );
-}
-export const specDefaults = Object.fromEntries(
-  specs.map((s) => [s.path, { defaultValue: s.defaultValue, min: s.min, max: s.max }]),
-);
-export type UserPreset = { id: string; name: string; settings: Settings };
-export function readUserPresets(): UserPreset[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem('luma-user-presets') || '[]');
-    return Array.isArray(raw)
-      ? raw.filter((x) => x && typeof x.name === 'string' && x.settings)
-      : [];
-  } catch {
-    return [];
-  }
 }

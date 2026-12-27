@@ -77,10 +77,19 @@ export function FilterStrip() {
   );
   const source = developed ?? original;
   const { crop, rotation, straighten, flip } = editState;
+  const { x: flipX, y: flipY } = flip;
+  const cropX = crop?.x;
+  const cropY = crop?.y;
+  const cropW = crop?.width;
+  const cropH = crop?.height;
   const previewSource = useMemo(() => {
     if (!source) return null;
+    const activeCrop =
+      cropX === undefined || cropY === undefined || cropW === undefined || cropH === undefined
+        ? null
+        : { x: cropX, y: cropY, width: cropW, height: cropH };
     const rotated = getRotatedSize(source.width, source.height, rotation);
-    const size = getCroppedSize(rotated.width, rotated.height, crop);
+    const size = getCroppedSize(rotated.width, rotated.height, activeCrop);
     const scale = Math.min(1, 480 / Math.max(size.width, size.height));
     const frame = document.createElement('canvas');
     frame.width = Math.max(1, Math.round(size.width * scale));
@@ -90,13 +99,13 @@ export function FilterStrip() {
       source,
       rotation,
       straighten,
-      flip,
-      crop,
+      { x: flipX, y: flipY },
+      activeCrop,
       frame.width,
       frame.height,
     );
     return frame;
-  }, [source, rotation, straighten, flip.x, flip.y, crop?.x, crop?.y, crop?.width, crop?.height]);
+  }, [source, rotation, straighten, flipX, flipY, cropX, cropY, cropW, cropH]);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('luma-favorites') || '[]');

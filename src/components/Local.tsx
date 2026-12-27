@@ -5,7 +5,8 @@ import { change } from '../engine/developHelpers';
 import { AdjustmentSlider as Slider } from './AdjustmentSlider';
 import { inspectLocalOnnxHeader, OPTIONAL_AI_MODELS } from '../engine/aiModels';
 import { useUiExtras } from '../store/useUiExtras';
-import { Drawing, addShape, draw, masks, patch, retouch, type Mask } from './LocalDrawing';
+import { Drawing } from './LocalDrawing';
+import { addShape, draw, masks, patch, retouch, type Mask } from './localTools';
 
 export { Drawing };
 
@@ -30,14 +31,15 @@ export function LocalPanel() {
   const setBrushErase = useUiExtras((s) => s.setBrushErase);
   const setVisualizeSpots = useUiExtras((s) => s.setVisualizeSpots);
   const options = tool === 'mask' ? masks : tool === 'repair' ? retouch : ['Point color'];
+  const firstOption = options[0];
   useEffect(() => {
-    patch({ enabled: true, mode: options[0], index: 0, op: 'New', sample: null });
+    patch({ enabled: true, mode: firstOption, index: 0, op: 'New', sample: null });
     setBrushErase(false);
     return () => {
       patch({ enabled: false });
       setVisualizeSpots(false);
     };
-  }, [tool]);
+  }, [tool, firstOption, setBrushErase, setVisualizeSpots]);
   const list = (d.masks ?? []) as Mask[];
   const active = list[index];
   const point = tool === 'color';

@@ -8,7 +8,8 @@ const Drawing = React.lazy(async () => ({
 import { ChevronsLeftRight } from 'lucide-react';
 import { CropOverlay } from './CropOverlay';
 import { TextOverlay } from './TextOverlay';
-import { CanvasEmptyState, usePinchZoom } from './canvasHelpers';
+import { CanvasEmptyState } from './canvasHelpers';
+import { usePinchZoom } from './usePinchZoom';
 import { useEditorStore } from '../store/useEditorStore';
 import { useCustomFontStore } from '../engine/customFonts';
 import { renderPhoto } from '../engine/renderer';

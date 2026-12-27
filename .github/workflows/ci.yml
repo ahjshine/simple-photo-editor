@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Audit, Lint, Typecheck, Test & Build
+  audit:
+    name: Security audit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,12 +24,38 @@ jobs:
         run: npm ci
       - name: Security audit
         run: npm audit --audit-level=high
+
+  quality:
+    name: Lint, format & typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Lint (ESLint)
         run: npm run lint
       - name: Format check (Prettier)
         run: npm run format:check
       - name: Typecheck (TypeScript)
         run: npm run typecheck
+
+  test:
+    name: Unit, coverage & mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Unit tests with coverage threshold
         run: npm run test:coverage
       - name: Upload coverage report
@@ -41,6 +67,19 @@ jobs:
           if-no-files-found: warn
       - name: Mutation tests
         run: npm run test:mutation
+
+  build:
+    name: Production build & headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Production build
         run: npm run build
       - name: Verify HTTPS and Brotli security headers
@@ -48,7 +87,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: verify
+    needs: [audit, quality, test, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'
     runs-on: ubuntu-latest
     permissions:

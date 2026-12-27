@@ -39,13 +39,13 @@ The left rail chooses the inspector. On mobile, swipe along the bottom tool list
 
 Use Node 22.12 or newer, Chrome and OpenSSL. Available scripts:
 
-- `npm run lint` / `npm run format:check` — ESLint and Prettier enforcement.
+- `npm run lint` / `npm run format:check` — ESLint (`--max-warnings 0`) and Prettier enforcement.
 - `npm run typecheck` — strict TypeScript check (`tsc -b --noEmit`).
 - `npm test` / `npm run test:coverage` — Node unit, binary, model, CLI, and MCP tests (with built-in coverage report).
 - `npm run test:mutation` — runs deliberate fault injection against `tests/math.test.ts`.
-- `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests.
+- `npm run check` — full pipeline: lint, format check, typecheck, unit tests, mutation tests, production build, local TLS/Brotli header verification, render checks, browser/axe/CSP checks, and end-to-end workflow tests. `tests/headers.mjs`, `tests/render.mjs`, `tests/browser.mjs`, and `tests/workflow.mjs` each start an ephemeral localhost Vite server (no external network or pre-running server required).
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `npm audit --audit-level=high`, lint, format check, typecheck, coverage (enforcing lines >= 85%, branches >= 75%, functions >= 75% with LCOV artifact upload), mutation tests, build, and HTTPS header verification on every push and pull request. An optional `deploy` job deploys `dist` to GitHub Pages when `ENABLE_PAGES_DEPLOY=true`. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly; major upgrades are reviewed monthly (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+GitHub Actions (`.github/workflows/ci.yml`) runs parallel `audit` (`npm audit --audit-level=high`), `quality` (lint, format check, typecheck), `test` (coverage enforcing lines >= 85%, branches >= 75%, functions >= 75% with LCOV artifact upload, plus mutation tests), and `build` (production build and HTTPS header verification) jobs on every push and pull request. An optional `deploy` job runs after all four succeed when `ENABLE_PAGES_DEPLOY=true`. Dependabot (`.github/dependabot.yml`) checks npm and GitHub Actions weekly; major upgrades are reviewed monthly (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 Use `npm run preview` after building, then `node tests/measure.mjs` in a second terminal for desktop and throttled mobile traces. Set `EDITOR_URL` (see [`.env.example`](.env.example)) to override the preview address.
 

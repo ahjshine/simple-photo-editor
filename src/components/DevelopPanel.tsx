@@ -12,7 +12,6 @@ import { LocalPanel } from './Local';
 import { Versions } from './Library';
 
 import { belongs, change, sections, type Panel } from '../engine/developHelpers';
-export { belongs, change, sections, type Panel };
 const colors = ['Red', 'Orange', 'Yellow', 'Green', 'Aqua', 'Blue', 'Purple', 'Magenta'];
 const titles: Record<string, string> = {
   'Tone curve': 'curve',
@@ -31,14 +30,8 @@ const titles: Record<string, string> = {
   Defringe: 'optics.defringe',
   'Focus blur': 'lens_blur',
 };
-import {
-  Chart,
-  Curve,
-  Wheel,
-  specDefaults,
-  readUserPresets,
-  type UserPreset,
-} from './DevelopWidgets';
+import { Chart, Curve, Wheel } from './DevelopWidgets';
+import { specDefaults, readUserPresets, type UserPreset } from '../engine/userPresets';
 function Controls({ name }: { name: string }) {
   const [band, setBand] = useState(0);
   const [customName, setCustomName] = useState('');

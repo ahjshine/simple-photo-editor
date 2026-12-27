@@ -11,7 +11,7 @@ import {
   tiff32f,
 } from '../engine/encoders';
 import { detectHdrDisplay, type HdrTransfer } from '../engine/colorOutput';
-import { runPhotoExport, sanitizeDownloadName, type ExportFormat } from '../engine/exportRunner';
+import { runPhotoExport, type ExportFormat } from '../engine/exportRunner';
 import { useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
@@ -20,8 +20,6 @@ import { getMaxExportLongEdge } from '../engine/renderer';
 import { getSuggestedExportName } from '../engine/imageLoader';
 import { AdjustmentSlider } from './AdjustmentSlider';
 import { useDialogA11y } from './useDialogA11y';
-
-export { sanitizeDownloadName };
 
 const EXPORT_FORMATS: Array<{ id: ExportFormat; label: string }> = [
   { id: 'image/jpeg', label: 'JPEG' },

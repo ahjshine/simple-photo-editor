@@ -83,12 +83,13 @@ export function Library({ close }: { close: () => void }) {
 
   useEffect(() => {
     const node = dialog.current!;
+    const video = videoAbortRef;
     node.showModal();
     storage().then(set).catch(failure);
     return () => {
       watcherRef.current?.stop();
       watcherRef.current = null;
-      videoAbortRef.current?.abort();
+      video.current?.abort();
       node.close();
     };
   }, []);

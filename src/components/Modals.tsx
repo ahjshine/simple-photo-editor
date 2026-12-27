@@ -162,9 +162,11 @@ export function CatalogueModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(open, dialogRef, () => setOpen(false));
 
+  const presets = open ? ALL_TIER1_PRESETS : null;
+  const demos = open ? TIER2_DEMOS : null;
   const tier1Filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let list = ALL_TIER1_PRESETS.filter((p) => {
+    let list = (presets ?? []).filter((p) => {
       if (tab === 'runnable' && !p.runnable) return false;
       if (tab === 'panels' && p.runnable) return false;
       if (q && !p.name.toLowerCase().includes(q) && !p.rawSettings.toLowerCase().includes(q)) {
@@ -176,13 +178,14 @@ export function CatalogueModal() {
     else if (sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     else list = [...list].sort((a, b) => b.date.localeCompare(a.date));
     return list;
-  }, [open, tab, query, sort]);
+  }, [presets, tab, query, sort]);
 
   const tier2Filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return TIER2_DEMOS;
-    return TIER2_DEMOS.filter((d) => d.caption.toLowerCase().includes(q));
-  }, [open, query]);
+    if (!demos) return [];
+    if (!q) return demos;
+    return demos.filter((d) => d.caption.toLowerCase().includes(q));
+  }, [demos, query]);
 
   if (!open) return null;
 
